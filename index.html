@@ -11,6 +11,20 @@
   <meta name="apple-mobile-web-app-title" content="Learn More">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#FDFDFB">
+  <script>
+    (function () {
+      var DEV_URL = 'https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev';
+      var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
+      var q = location.search || '';
+      var isStandalone = (window.navigator.standalone === true) ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      var target = (q.indexOf('exec=1') !== -1) ? EXEC_URL : DEV_URL;
+      // 除非明確帶 ?add=1（用來停在這裡按「加至主畫面」），否則一律立即直跳最新測試版（/dev）
+      if (isStandalone || q.indexOf('add=1') === -1) {
+        window.location.replace(target);
+      }
+    })();
+  </script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -70,27 +84,15 @@
       line-height: 1.5;
     }
   </style>
-  <script>
-    (function () {
-      var DEV_URL = 'https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev';
-      var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
-      var isStandalone = (window.navigator.standalone === true) ||
-        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-      var target = (location.search.indexOf('exec=1') !== -1) ? EXEC_URL : DEV_URL;
-      if (isStandalone || location.search.indexOf('go=1') !== -1) {
-        window.location.replace(target);
-      }
-    })();
-  </script>
 </head>
 <body>
   <div class="card">
     <img class="icon" src="./icons/app-icon-180.png" alt="Learn More">
     <h1>Learn More 認字</h1>
-    <p>點下方「分享 → 加入主畫面」，即可在桌面建立專屬圖示。</p>
+    <p>點下方「分享 → 加至主畫面」（保持「開啟為網頁 App」開啟），即可在桌面建立專屬圖示。</p>
     <a class="btn" href="https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev">立即打開測試版（最新）</a>
     <a class="btn sub" href="https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec">打開正式版 (/exec)</a>
-    <div class="tip">建立主畫面捷徑後，從桌面點開圖示會自動直接進入最新測試版（日後每次更新都會自動同步，不需重加圖示）。</div>
+    <div class="tip">加入主畫面後，每次點桌面的圖示便會立即直達最新測試版。</div>
   </div>
 </body>
 </html>
