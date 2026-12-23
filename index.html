@@ -71,9 +71,10 @@
   ></iframe>
   <script>
     (function () {
-      var DEV_URL = 'https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev';
-      var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
-      var target = (location.search.indexOf('exec=1') !== -1) ? EXEC_URL : DEV_URL;
+      var TEST_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwW1F4ZyLg7b0lxZhS0KoaBpi1i4E1q1gMKCcTl8ulX5fQlurb_fUmtwxhe50juQ_bS4w/exec';
+      var PROD_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
+      var q = location.search || '';
+      var target = (q.indexOf('prod=1') !== -1 || q.indexOf('exec=1') !== -1) ? PROD_EXEC_URL : TEST_EXEC_URL;
       var frame = document.getElementById('app-frame');
       var mask = document.getElementById('loading-mask');
       frame.onload = function () {
