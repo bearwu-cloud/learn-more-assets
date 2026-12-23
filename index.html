@@ -2,89 +2,101 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Learn More 認字</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/app-icon-180.png">
   <link rel="icon" type="image/png" sizes="512x512" href="./icons/app-icon-512.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Learn More">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#FFFFFF">
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #F6F4EE;
-    }
-    #app-frame {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      border: none;
-      display: block;
-      background: #FFFFFF;
-    }
-    #loading-mask {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: #F6F4EE;
-      color: #475569;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      z-index: 10;
-      transition: opacity 0.25s ease;
-    }
-    #loading-mask.hide {
-      opacity: 0;
-      pointer-events: none;
-    }
-    #loading-mask img {
-      width: 84px;
-      height: 84px;
-      border-radius: 20px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
-    }
-  </style>
-</head>
-<body>
-  <div id="loading-mask">
-    <img src="./icons/app-icon-180.png" alt="Learn More">
-    <div>正在載入 Learn More 認字…</div>
-  </div>
-  <iframe
-    id="app-frame"
-    title="Learn More 認字"
-    allow="microphone; camera; clipboard-read; clipboard-write; autoplay; fullscreen"
-    allowfullscreen
-  ></iframe>
+  <meta name="theme-color" content="#FDFDFB">
   <script>
     (function () {
       var TEST_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwW1F4ZyLg7b0lxZhS0KoaBpi1i4E1q1gMKCcTl8ulX5fQlurb_fUmtwxhe50juQ_bS4w/exec';
       var PROD_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
       var q = location.search || '';
-      var target = (q.indexOf('prod=1') !== -1 || q.indexOf('exec=1') !== -1) ? PROD_EXEC_URL : TEST_EXEC_URL;
-      var frame = document.getElementById('app-frame');
-      var mask = document.getElementById('loading-mask');
-      frame.onload = function () {
-        if (mask) mask.classList.add('hide');
-      };
-      frame.src = target;
-      setTimeout(function () {
-        if (mask) mask.classList.add('hide');
-      }, 4500);
+      var target = (q.indexOf('prod=1') !== -1) ? PROD_EXEC_URL : TEST_EXEC_URL;
+
+      if (q.indexOf('add=1') !== -1) {
+        // 停在此頁方便點「分享 → 加至主畫面」，並自動把網址列清成乾淨的主網址（去除 ?add=1）
+        try {
+          var cleanUrl = location.pathname.replace(/index\.html$/, '');
+          history.replaceState(null, '', cleanUrl || './');
+        } catch (e) {}
+        return;
+      }
+
+      // 正常點開主網址或從手機桌面圖示進入：0 秒直接跳轉最新測試版（/exec）
+      window.location.replace(target);
     })();
   </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #F6F4EE;
+      color: #1E293B;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 28px 22px 24px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.10);
+    }
+    .icon {
+      width: 108px;
+      height: 108px;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
+    p { margin: 0 0 20px; font-size: 14px; color: #64748B; line-height: 1.5; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: #1D4ED8;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      margin-bottom: 10px;
+    }
+    .btn.sub {
+      background: #F1F5F9;
+      color: #334155;
+      font-size: 14px;
+      margin-bottom: 0;
+    }
+    .tip {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="icon" src="./icons/app-icon-180.png" alt="Learn More">
+    <h1>Learn More 認字</h1>
+    <p>點下方「分享 → 加至主畫面」（<strong>關閉</strong>「開啟為網頁 App」），即可在桌面建立專屬圖示並直接進入最新測試版。</p>
+    <a class="btn" href="https://script.google.com/macros/s/AKfycbwW1F4ZyLg7b0lxZhS0KoaBpi1i4E1q1gMKCcTl8ulX5fQlurb_fUmtwxhe50juQ_bS4w/exec">立即打開測試版（最新）</a>
+    <a class="btn sub" href="https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec">打開正式版</a>
+    <div class="tip">加入後，每次點手機桌面的筆記本圖示便會在 Safari 直接開啟最新測試版，不會出現 401 權限錯誤。</div>
+  </div>
 </body>
 </html>
