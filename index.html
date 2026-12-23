@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Learn More 認字</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/app-icon-180.png">
@@ -10,89 +10,80 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Learn More">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#FDFDFB">
-  <script>
-    (function () {
-      var DEV_URL = 'https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev';
-      var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
-      var q = location.search || '';
-      var isStandalone = (window.navigator.standalone === true) ||
-        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-      var target = (q.indexOf('exec=1') !== -1) ? EXEC_URL : DEV_URL;
-      // 除非明確帶 ?add=1（用來停在這裡按「加至主畫面」），否則一律立即直跳最新測試版（/dev）
-      if (isStandalone || q.indexOf('add=1') === -1) {
-        window.location.replace(target);
-      }
-    })();
-  </script>
+  <meta name="theme-color" content="#FFFFFF">
   <style>
-    * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      min-height: 100dvh;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #F6F4EE;
+    }
+    #app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: none;
+      display: block;
+      background: #FFFFFF;
+    }
+    #loading-mask {
+      position: fixed;
+      inset: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      gap: 14px;
       background: #F6F4EE;
-      color: #1E293B;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
-    }
-    .card {
-      width: 100%;
-      max-width: 360px;
-      background: #FFFFFF;
-      border-radius: 28px;
-      padding: 28px 22px 24px;
-      text-align: center;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.10);
-    }
-    .icon {
-      width: 108px;
-      height: 108px;
-      border-radius: 24px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
-      margin-bottom: 14px;
-    }
-    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
-    p { margin: 0 0 20px; font-size: 14px; color: #64748B; line-height: 1.5; }
-    .btn {
-      display: block;
-      width: 100%;
-      padding: 13px 18px;
-      border-radius: 14px;
-      background: #1D4ED8;
-      color: #FFFFFF;
-      font-size: 16px;
-      font-weight: 700;
-      text-decoration: none;
-      margin-bottom: 10px;
-    }
-    .btn.sub {
-      background: #F1F5F9;
-      color: #334155;
-      font-size: 14px;
-      margin-bottom: 0;
-    }
-    .tip {
-      margin-top: 16px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #F8FAFC;
-      font-size: 12.5px;
       color: #475569;
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+    #loading-mask.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #loading-mask img {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <img class="icon" src="./icons/app-icon-180.png" alt="Learn More">
-    <h1>Learn More 認字</h1>
-    <p>點下方「分享 → 加至主畫面」（保持「開啟為網頁 App」開啟），即可在桌面建立專屬圖示。</p>
-    <a class="btn" href="https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev">立即打開測試版（最新）</a>
-    <a class="btn sub" href="https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec">打開正式版 (/exec)</a>
-    <div class="tip">加入主畫面後，每次點桌面的圖示便會立即直達最新測試版。</div>
+  <div id="loading-mask">
+    <img src="./icons/app-icon-180.png" alt="Learn More">
+    <div>正在載入 Learn More 認字…</div>
   </div>
+  <iframe
+    id="app-frame"
+    title="Learn More 認字"
+    allow="microphone; camera; clipboard-read; clipboard-write; autoplay; fullscreen"
+    allowfullscreen
+  ></iframe>
+  <script>
+    (function () {
+      var DEV_URL = 'https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev';
+      var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
+      var target = (location.search.indexOf('exec=1') !== -1) ? EXEC_URL : DEV_URL;
+      var frame = document.getElementById('app-frame');
+      var mask = document.getElementById('loading-mask');
+      frame.onload = function () {
+        if (mask) mask.classList.add('hide');
+      };
+      frame.src = target;
+      setTimeout(function () {
+        if (mask) mask.classList.add('hide');
+      }, 4500);
+    })();
+  </script>
 </body>
 </html>
