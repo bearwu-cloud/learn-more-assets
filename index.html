@@ -72,12 +72,12 @@
   </style>
   <script>
     (function () {
-      var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
       var DEV_URL = 'https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev';
+      var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec';
       var isStandalone = (window.navigator.standalone === true) ||
         (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-      var target = (location.search.indexOf('dev=1') !== -1) ? DEV_URL : EXEC_URL;
-      if (isStandalone) {
+      var target = (location.search.indexOf('exec=1') !== -1) ? EXEC_URL : DEV_URL;
+      if (isStandalone || location.search.indexOf('go=1') !== -1) {
         window.location.replace(target);
       }
     })();
@@ -88,9 +88,9 @@
     <img class="icon" src="./icons/app-icon-180.png" alt="Learn More">
     <h1>Learn More 認字</h1>
     <p>點下方「分享 → 加入主畫面」，即可在桌面建立專屬圖示。</p>
-    <a class="btn" href="https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec">立即打開正式版</a>
-    <a class="btn sub" href="https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev">打開測試版 (/dev)</a>
-    <div class="tip">建立主畫面捷徑後，從桌面點開圖示會自動直接進入 Learn More。</div>
+    <a class="btn" href="https://script.google.com/macros/s/AKfycbxmjes-F7dOoPG_CMpt09XCV_LQqQKxMKPQyWFPeU79/dev">立即打開測試版（最新）</a>
+    <a class="btn sub" href="https://script.google.com/macros/s/AKfycbzfs22N45qnguGxC4HVezi9LDolz7YGe0yHyCQghBp8futLlF8sARjhDksbAh0NSuyJZA/exec">打開正式版 (/exec)</a>
+    <div class="tip">建立主畫面捷徑後，從桌面點開圖示會自動直接進入最新測試版（日後每次更新都會自動同步，不需重加圖示）。</div>
   </div>
 </body>
 </html>
