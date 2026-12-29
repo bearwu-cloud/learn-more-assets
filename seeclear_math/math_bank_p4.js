@@ -96,21 +96,46 @@
       seen[s] = true;
       list.push(s);
     });
-    // 若干擾項碰撞不足 4 個，自動補生成合理鄰近數值
+    // 若干擾項碰撞不足 4 個，依題型語意自動補生成合理干擾選項（絕不出現「以上皆非 (1)」！）
     var guard = 0;
-    var numM = ansStr.match(/^(-?\d+(?:\.\d+)?)(.*)$/);
-    while (list.length < 4 && guard < 20) {
+    var DIRS8 = ['北方', '東北方', '東方', '東南方', '南方', '西南方', '西方', '西北方'];
+    var SOLIDS8 = ['三角錐', '四角錐', '五角錐', '六角錐', '三角柱', '四角柱', '五角柱', '六角柱'];
+    var twoDirM = ansStr.match(/^先向([東南西北]{1,2}方)，再向([東南西北]{1,2}方)$/);
+    var fracM = ansStr.match(/^(.*?)(\d+)\s*\/\s*(\d+)(.*)$/);
+    var prefNumM = ansStr.match(/^([^\d-]*)(-?\d+(?:\.\d+)?)(.*)$/);
+    while (list.length < 4 && guard < 30) {
       guard++;
-      if (numM) {
-        var base = parseFloat(numM[1]);
-        var suf = numM[2];
-        var delta = (guard % 2 === 1 ? 1 : -1) * Math.ceil(guard / 2) * (Math.abs(base) >= 50 ? 5 : (Math.abs(base) >= 10 ? 2 : 1));
-        var cand = fmt(Math.max(0.1, base + delta), (numM[1].split('.')[1] || '').length) + suf;
-        if (!seen[cand]) { seen[cand] = true; list.push(cand); }
+      var cand = '';
+      if (DIRS8.indexOf(ansStr) !== -1) {
+        cand = DIRS8[(DIRS8.indexOf(ansStr) + guard) % 8];
+      } else if (twoDirM) {
+        var i1 = DIRS8.indexOf(twoDirM[1]), i2 = DIRS8.indexOf(twoDirM[2]);
+        if (i1 !== -1 && i2 !== -1) {
+          cand = '先向' + DIRS8[(i1 + guard) % 8] + '，再向' + DIRS8[(i2 + guard + 1) % 8];
+        }
+      } else if (SOLIDS8.indexOf(ansStr) !== -1) {
+        cand = SOLIDS8[(SOLIDS8.indexOf(ansStr) + guard) % SOLIDS8.length];
+      } else if (fracM) {
+        var fn = parseInt(fracM[2], 10), fd = parseInt(fracM[3], 10);
+        var stepF = (guard % 2 === 1 ? 1 : -1) * Math.ceil(guard / 2);
+        var nn = Math.max(1, fn + stepF);
+        var nd = (nn === fn) ? (fd + 1) : fd;
+        if (nd > 1 && nn !== nd) cand = fracM[1] + frac(nn, nd) + fracM[4];
+        else cand = fracM[1] + frac(Math.max(1, fn + guard), fd + 1) + fracM[4];
+      } else if (prefNumM) {
+        var pre = prefNumM[1], rawNum = prefNumM[2], suf = prefNumM[3];
+        var base = parseFloat(rawNum);
+        var dp = (rawNum.split('.')[1] || '').length;
+        var step = dp > 0 ? Math.pow(10, -dp) * (dp === 2 ? 10 : 1) : (Math.abs(base) >= 50 ? 5 : (Math.abs(base) >= 10 ? 2 : 1));
+        var delta = (guard % 2 === 1 ? 1 : -1) * Math.ceil(guard / 2) * step;
+        var nextVal = base + delta;
+        if (base >= 0 && nextVal <= 0) nextVal = base + Math.abs(delta) + step;
+        var numStr = dp > 0 ? rd(nextVal, dp).toFixed(dp) : String(Math.round(nextVal));
+        cand = pre + numStr + suf;
       } else {
-        var fb = '以上皆非 (' + guard + ')';
-        if (!seen[fb]) { seen[fb] = true; list.push(fb); }
+        cand = ansStr + '（' + guard + '）';
       }
+      if (cand && !seen[cand]) { seen[cand] = true; list.push(cand); }
     }
     return shuffle(list.slice(0, 4));
   }
