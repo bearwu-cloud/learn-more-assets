@@ -18,10 +18,10 @@
   var CLUBS = ['合唱團', '籃球隊', '編程班', '奧數隊', '繪畫班', '田徑隊', '游泳隊', '棋藝學會'];
 
   function ri(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
+    return Math.floor((root.__LM_MATH_RAND__ ? root.__LM_MATH_RAND__() : Math.random()) * (max - min + 1)) + min;
   }
   function pick(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
+    return arr[Math.floor((root.__LM_MATH_RAND__ ? root.__LM_MATH_RAND__() : Math.random()) * arr.length)];
   }
   function pickTwo(arr) {
     var a = pick(arr);
@@ -33,7 +33,7 @@
   function pickN(arr, n) {
     var cp = arr.slice();
     for (var i = cp.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor((root.__LM_MATH_RAND__ ? root.__LM_MATH_RAND__() : Math.random()) * (i + 1));
       var t = cp[i]; cp[i] = cp[j]; cp[j] = t;
     }
     return cp.slice(0, n);
@@ -41,7 +41,7 @@
   function shuffle(arr) {
     var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
+      var j = Math.floor((root.__LM_MATH_RAND__ ? root.__LM_MATH_RAND__() : Math.random()) * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
@@ -3376,4 +3376,7 @@
         { mode: 'mc', trap: '四捨五入反推上下限（+49 / -50）' });
     }
   ];
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  root.LM_MATH_BANKS_BY_LANG['zh-HK'] = root.LM_MATH_BANKS_BY_LANG['zh-HK'] || {};
+  root.LM_MATH_BANKS_BY_LANG['zh-HK']['P4'] = root.LM_MATH_BANKS['P4'];
 })(typeof window !== 'undefined' ? window : globalThis);
