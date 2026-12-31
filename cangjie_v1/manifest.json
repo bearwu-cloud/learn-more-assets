@@ -1,11 +1,12 @@
 {
-  "version": 1,
+  "version": 3,
   "buckets": 32,
   "totalChars": 4762,
   "curatedCount": 24,
-  "idsGuidedCount": 4604,
-  "piercingChars": 244,
-  "totalBytes": 743187,
-  "maxBucketBytes": 26564,
-  "generatedAt": "2026-12-31T04:29:19.195Z"
+  "idsGuidedCount": 4692,
+  "piercingChars": 379,
+  "fallbackRescueCount": 45,
+  "totalBytes": 745555,
+  "maxBucketBytes": 26673,
+  "generatedAt": "2026-12-31T04:49:20.490Z"
 }
