@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "buckets": 32,
   "totalChars": 4762,
   "curatedCount": 24,
@@ -8,10 +8,11 @@
   "fallbackRescueCount": 45,
   "totalBytes": 745555,
   "maxBucketBytes": 26673,
-  "generatedAt": "2026-12-31T05:35:00.717Z",
+  "generatedAt": "2026-12-31T05:39:48.217Z",
   "pendingCount": 187,
   "pendingFile": "pending_187.json",
   "cj5OnlyCount": 114,
   "cj3OnlyCount": 5,
-  "cj5File": "cj5_114.json"
+  "cj5File": "cj5_114.json",
+  "cj5Paused": true
 }
