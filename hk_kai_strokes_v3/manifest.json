@@ -1,12 +1,14 @@
 {
-  "version": 3,
+  "version": 5,
   "buckets": 128,
   "totalChars": 4762,
   "freeHkKaiChars": 4760,
   "v2FallbackChars": 2,
-  "emptyStrokeFallbacks": 1,
-  "totalBytes": 20777906,
-  "maxBucketBytes": 221238,
-  "generatedAt": "2026-12-31T02:43:06.759Z",
-  "optimized": "dp_eps_2.0_compact"
+  "emptyStrokeFallbacks": 95,
+  "totalBytes": 38051875,
+  "maxBucketBytes": 405366,
+  "optimized": "dp_eps_2.0_compact",
+  "generatedAt": "2026-12-31T02:57:47.358Z",
+  "fullGlyphPaths": 4760,
+  "updatedAt": "2026-12-31T03:04:16.053Z"
 }
