@@ -1,18 +1,17 @@
 {
-  "version": 6,
+  "version": 5,
   "buckets": 32,
   "totalChars": 4762,
   "curatedCount": 24,
   "idsGuidedCount": 4692,
   "piercingChars": 379,
-  "fallbackRescueCount": 45,
-  "totalBytes": 745555,
-  "maxBucketBytes": 26673,
-  "generatedAt": "2026-12-31T05:39:48.217Z",
-  "pendingCount": 187,
+  "fallbackRescueCount": 43,
+  "totalBytes": 745274,
+  "maxBucketBytes": 26654,
+  "generatedAt": "2026-12-31T05:45:34.308Z",
+  "pendingCount": 180,
   "pendingFile": "pending_187.json",
-  "cj5OnlyCount": 114,
-  "cj3OnlyCount": 5,
-  "cj5File": "cj5_114.json",
-  "cj5Paused": true
+  "cj5OnlyCount": 0,
+  "cj3OnlyCount": 104,
+  "cj5File": "cj5_114.json"
 }
