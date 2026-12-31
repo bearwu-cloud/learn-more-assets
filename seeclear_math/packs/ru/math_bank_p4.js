@@ -3378,3 +3378,580 @@
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* __LM_HK_EXAM_ADDON_START__ */
+/* ============================================================================
+   LearnMore HK Primary Math — Universal Real-Exam Vector SVG Renderer (P2–P6)
+   Zero-spoiler crisp exam-grade <svg> diagrams for all 105 P2–P6 real-exam SVG specs.
+   Supports all 16 LearnMore languages via H.SVG_EXAM.render(spec, lang).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS = root.LM_MATH_HELPERS || {};
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var SVG_I18N = {
+    'zh-HK': { cols:['百','十','個'], addBeads:'（另加 {n} 粒算珠）', hr:'時', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 個後', pcs:'個', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'陰影', depth:'深', reflex:'反角', inner:'內角', angle:'角', card:'卡紙 1 m × 60 cm（橫 4 格 × 直 3 格）', eachR:'每圓半徑', smallR:'小圓半徑', diag:'📐 試題示意圖' },
+    'zh-CN': { cols:['百','十','个'], addBeads:'（另加 {n} 颗算珠）', hr:'时', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 个后', pcs:'个', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'阴影', depth:'深', reflex:'优角', inner:'内角', angle:'角', card:'卡纸 1 m × 60 cm（横 4 格 × 竖 3 格）', eachR:'每圆半径', smallR:'小圆半径', diag:'📐 试题示意图' },
+    'en':    { cols:['H','T','U'], addBeads:'(+ {n} beads)', hr:':00', ym:'{m}/{y}', wds:['Su','Mo','Tu','We','Th','Fr','Sa'], north:'N', cup:'Cup', before:'Before', after:'After ({n})', pcs:'×', base:'Base', height:'h', top:'Top', bottom:'Base', shaded:'Shaded', depth:'Depth', reflex:'Reflex', inner:'Inner', angle:'∠', card:'Card 1 m × 60 cm (4 × 3)', eachR:'Radius', smallR:'Small r', diag:'📐 Diagram' },
+    'ja':    { cols:['百','十','一'], addBeads:'（＋{n} 玉）', hr:'時', ym:'{y}年{m}月', wds:['日','月','火','水','木','金','土'], north:'北', cup:'カップ', before:'入れる前', after:'{n}個入れた後', pcs:'個', base:'底辺', height:'高さ', top:'上底', bottom:'下底', shaded:'斜線', depth:'深さ', reflex:'優角', inner:'内角', angle:'角', card:'厚紙 1 m × 60 cm（4×3）', eachR:'各半径', smallR:'小円半径', diag:'📐 図' },
+    'ko':    { cols:['백','십','일'], addBeads:'(+{n}알)', hr:'시', ym:'{y}년 {m}월', wds:['일','월','화','수','목','금','토'], north:'북', cup:'비커', before:'넣기 전', after:'{n}개 넣은 후', pcs:'개', base:'밑변', height:'높이', top:'윗변', bottom:'아랫변', shaded:'색칠', depth:'깊이', reflex:'우각', inner:'내각', angle:'각', card:'종이 1 m × 60 cm (4×3)', eachR:'반지름', smallR:'작은 반지름', diag:'📐 그림' },
+    'es':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','X','J','V','S'], north:'N', cup:'Vaso', before:'Antes', after:'Después ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Cóncavo', inner:'Int.', angle:'∠', card:'Cartón 1 m × 60 cm (4×3)', eachR:'Radio', smallR:'Radio p.', diag:'📐 Diagrama' },
+    'it':    { cols:['h','da','u'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['D','L','M','M','G','V','S'], north:'N', cup:'Bicch.', before:'Prima', after:'Dopo ({n})', pcs:'×', base:'Base', height:'h', top:'Base min.', bottom:'Base mag.', shaded:'Area', depth:'Prof.', reflex:'Concavo', inner:'Int.', angle:'∠', card:'Foglio 1 m × 60 cm (4×3)', eachR:'Raggio', smallR:'Raggio p.', diag:'📐 Figura' },
+    'fr':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','M','J','V','S'], north:'N', cup:'Verre', before:'Avant', after:'Après ({n})', pcs:'×', base:'Base', height:'h', top:'Petite b.', bottom:'Grande b.', shaded:'Grisé', depth:'Prof.', reflex:'Rent.', inner:'Int.', angle:'∠', card:'Carton 1 m × 60 cm (4×3)', eachR:'Rayon', smallR:'Petit r', diag:'📐 Schéma' },
+    'de':    { cols:['H','Z','E'], addBeads:'(+{n})', hr:'Uhr', ym:'{m}/{y}', wds:['So','Mo','Di','Mi','Do','Fr','Sa'], north:'N', cup:'Becher', before:'Vorher', after:'Nachher ({n})', pcs:'×', base:'Basis', height:'h', top:'Oben', bottom:'Unten', shaded:'Fläche', depth:'Tiefe', reflex:'Überst.', inner:'Innen', angle:'∠', card:'Pappe 1 m × 60 cm (4×3)', eachR:'Radius', smallR:'Klein r', diag:'📐 Skizze' },
+    'ru':    { cols:['С','Д','Е'], addBeads:'(+{n})', hr:'ч', ym:'{m}.{y}', wds:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], north:'С', cup:'Сосуд', before:'До', after:'После ({n})', pcs:'×', base:'Осн.', height:'h', top:'Верх', bottom:'Низ', shaded:'Закр.', depth:'Глуб.', reflex:'Вып.', inner:'Внутр.', angle:'∠', card:'Картон 1 м × 60 см (4×3)', eachR:'Радиус', smallR:'Мал. r', diag:'📐 Схема' },
+    'pt':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','S','T','Q','Q','S','S'], north:'N', cup:'Copo', before:'Antes', after:'Depois ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Côncavo', inner:'Int.', angle:'∠', card:'Cartão 1 m × 60 cm (4×3)', eachR:'Raio', smallR:'Raio p.', diag:'📐 Diagrama' },
+    'nl':    { cols:['H','T','E'], addBeads:'(+{n})', hr:'u', ym:'{m}/{y}', wds:['Zo','Ma','Di','Wo','Do','Vr','Za'], north:'N', cup:'Maat', before:'Voor', after:'Na ({n})', pcs:'×', base:'Basis', height:'h', top:'Boven', bottom:'Onder', shaded:'Vlak', depth:'Diepte', reflex:'Inspr.', inner:'Binnen', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Straal', smallR:'Kleine r', diag:'📐 Figuur' },
+    'pl':    { cols:['S','D','J'], addBeads:'(+{n})', hr:':00', ym:'{m}.{y}', wds:['Nd','Pn','Wt','Śr','Cz','Pt','So'], north:'N', cup:'Nacz.', before:'Przed', after:'Po ({n})', pcs:'×', base:'Podst.', height:'h', top:'Góra', bottom:'Dół', shaded:'Pole', depth:'Głęb.', reflex:'Wklęsły', inner:'Wewn.', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Promień', smallR:'Mały r', diag:'📐 Rysunek' },
+    'el':    { cols:['Ε','Δ','Μ'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Κ','Δ','Τ','Τ','Π','Π','Σ'], north:'Β', cup:'Δοχ.', before:'Πριν', after:'Μετά ({n})', pcs:'×', base:'Βάση', height:'υ', top:'Άνω β.', bottom:'Κάτω β.', shaded:'Σκιασ.', depth:'Βάθος', reflex:'Μη κυρτή', inner:'Εσωτ.', angle:'∠', card:'Χαρτόνι 1 m × 60 cm (4×3)', eachR:'Ακτίνα', smallR:'Μικρή r', diag:'📐 Σχήμα' },
+    'fi':    { cols:['S','K','Y'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Su','Ma','Ti','Ke','To','Pe','La'], north:'P', cup:'Mitta', before:'Ennen', after:'Jälkeen ({n})', pcs:'×', base:'Kanta', height:'h', top:'Ylä', bottom:'Ala', shaded:'Ala', depth:'Syvyys', reflex:'Kupera', inner:'Sisä', angle:'∠', card:'Pahvi 1 m × 60 cm (4×3)', eachR:'Säde', smallR:'Pieni r', diag:'📐 Kaavio' },
+    'tr':    { cols:['Y','O','B'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], north:'K', cup:'Kap', before:'Önce', after:'Sonra ({n})', pcs:'×', base:'Taban', height:'h', top:'Üst', bottom:'Alt', shaded:'Taralı', depth:'Derin.', reflex:'Geniş+', inner:'İç', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Yarıçap', smallR:'Küçük r', diag:'📐 Şekil' }
+  };
+
+  function getL(lang) {
+    return SVG_I18N[lang] || SVG_I18N['zh-HK'];
+  }
+
+  function renderExamSvg(spec, lang) {
+    if (!spec || !spec.kind) return '';
+    var k = spec.kind;
+    var L = getL(lang || 'zh-HK');
+
+    // 1. Abacus (3/5/6 columns)
+    if (k === 'abacus_3col' || k === 'abacus_5col' || k === 'abacus_6col') {
+      var cols = spec.columns || L.cols;
+      var beads = spec.beads || [];
+      var n = cols.length;
+      var gap = n >= 6 ? 40 : (n === 5 ? 44 : 52);
+      var w = 36 + n * gap;
+      var body = '<rect x="14" y="92" width="' + (w - 28) + '" height="8" rx="3" fill="#92400E" stroke="#1E293B" stroke-width="1.4"/>';
+      for (var i = 0; i < n; i++) {
+        var x = 18 + gap / 2 + i * gap;
+        body += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="92" stroke="#475569" stroke-width="2.2"/>' +
+          '<text x="' + x + '" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(cols[i]) + '</text>';
+        var cnt = Math.min(9, beads[i] || 0);
+        for (var b = 0; b < cnt; b++) {
+          var by = 86 - b * 7.6;
+          body += '<ellipse cx="' + x + '" cy="' + by.toFixed(1) + '" rx="9.5" ry="3.2" fill="#0284C7" stroke="#0F172A" stroke-width="0.9"/>';
+        }
+      }
+      if (spec.addBeads) {
+        body += '<text x="' + (w / 2) + '" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">' + esc(L.addBeads.replace('{n}', spec.addBeads)) + '</text>';
+      }
+      return '<svg viewBox="0 0 ' + w + ' 122" width="' + Math.min(310, w) + '" height="118" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
+
+    // 2. Ruler measurement (cm or mm)
+    if (k === 'ruler_measure' || k === 'ruler_measure_mm') {
+      var maxCm = spec.rulerMaxCm || 15;
+      var items = spec.items || [];
+      var scale = 280 / maxCm;
+      var h = 72 + items.length * 24;
+      var s = '<rect x="18" y="' + (h - 38) + '" width="284" height="28" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>';
+      for (var c = 0; c <= maxCm; c++) {
+        var cx = 20 + c * scale;
+        s += '<line x1="' + cx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + cx.toFixed(1) + '" y2="' + (h - 24) + '" stroke="#1E293B" stroke-width="1.3"/>';
+        if (maxCm <= 10 || c % 2 === 0 || c === maxCm) {
+          s += '<text x="' + cx.toFixed(1) + '" y="' + (h - 13) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">' + c + '</text>';
+        }
+        if (c < maxCm) {
+          var mx = cx + scale / 2;
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + mx.toFixed(1) + '" y2="' + (h - 30) + '" stroke="#64748B" stroke-width="0.9"/>';
+        }
+      }
+      var colors = ['#3B82F6', '#10B981', '#F59E0B'];
+      items.forEach(function (it, idx) {
+        var st = it.startCm != null ? it.startCm : (it.startMm / 10);
+        var en = it.endCm != null ? it.endCm : (it.endMm / 10);
+        var x1 = 20 + st * scale, x2 = 20 + en * scale, y = 14 + idx * 24;
+        s += '<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(8, x2 - x1).toFixed(1) + '" height="14" rx="4" fill="' + colors[idx % 3] + '" opacity="0.85" stroke="#1E293B" stroke-width="1.2"/>' +
+          '<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y + 10.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">' + esc(it.name) + '</text>' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x1.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>' +
+          '<line x1="' + x2.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x2.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      });
+      return '<svg viewBox="0 0 320 ' + h + '" width="310" height="' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 3. Analog clock & clock angle MC
+    if (k === 'analog_clock' || k === 'clock_angle_mc') {
+      function drawClock(cx, cy, r, hr, mn, lbl) {
+        var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var tx = cx + (r - 11) * Math.cos(ang), ty = cy + (r - 11) * Math.sin(ang) + 3.5;
+          out += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (r < 36 ? 7.5 : 10) + '" font-weight="800" fill="#1E293B">' + n + '</text>';
+        }
+        var hAng = (((hr % 12) + mn / 60) * 30 - 90) * Math.PI / 180;
+        var mAng = (mn * 6 - 90) * Math.PI / 180;
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.52 * Math.cos(hAng)).toFixed(1) + '" y2="' + (cy + r * 0.52 * Math.sin(hAng)).toFixed(1) + '" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>';
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.76 * Math.cos(mAng)).toFixed(1) + '" y2="' + (cy + r * 0.76 * Math.sin(mAng)).toFixed(1) + '" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#0F172A"/>';
+        if (lbl) out += '<text x="' + cx + '" y="' + (cy + r + 14) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + esc(lbl) + '</text>';
+        return out;
+      }
+      if (k === 'analog_clock') {
+        return '<svg viewBox="0 0 150 130" width="142" height="124" xmlns="http://www.w3.org/2000/svg">' + drawClock(75, 64, 52, spec.hour || 4, spec.minute || 0, '') + '</svg>';
+      }
+      var clks = spec.clocks || ['2:00', '3:00', '5:00', '6:00'];
+      var letters = ['A', 'B', 'C', 'D'];
+      var allC = clks.map(function (t, i) {
+        var ps = String(t).split(':');
+        return drawClock(42 + i * 78, 44, 32, parseInt(ps[0], 10) || 12, parseInt(ps[1], 10) || 0, letters[i] + '. ' + ps[0] + L.hr);
+      }).join('');
+      return '<svg viewBox="0 0 320 96" width="312" height="94" xmlns="http://www.w3.org/2000/svg">' + allC + '</svg>';
+    }
+
+    // 4. Monthly calendar
+    if (k === 'calendar_month') {
+      var days = spec.days || 31, fw = spec.firstWeekday || 0;
+      var wds = L.wds;
+      var ymTxt = L.ym.replace('{y}', spec.year || 2026).replace('{m}', spec.month || 5);
+      var s = '<rect x="10" y="6" width="238" height="22" rx="4" fill="#7C583B"/>' +
+        '<text x="129" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">' + esc(ymTxt) + '</text>';
+      for (var i = 0; i < 7; i++) {
+        s += '<text x="' + (27 + i * 34) + '" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="' + (i === 0 ? '#DC2626' : '#334155') + '">' + esc(wds[i]) + '</text>';
+      }
+      var row = 0, col = fw;
+      for (var d = 1; d <= days; d++) {
+        s += '<text x="' + (27 + col * 34) + '" y="' + (60 + row * 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (col === 0 ? '#DC2626' : '#0F172A') + '">' + d + '</text>';
+        col++;
+        if (col === 7) { col = 0; row++; }
+      }
+      var ch = 66 + (row + 1) * 19;
+      return '<svg viewBox="0 0 258 ' + ch + '" width="248" height="' + ch + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 5. Compass 4-dir / 8-dir grid map & bus route
+    if (k === 'grid_map_4dir' || k === 'grid_map_8dir' || k === 'bus_route_8dir') {
+      var grid = spec.grid || [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      var arrow = spec.northArrow || 'up';
+      var rot = arrow === 'left' ? -90 : (arrow === 'up_left' ? -45 : (arrow === 'right' ? 90 : (arrow === 'down' ? 180 : 0)));
+      var s = '<g transform="translate(278,34) rotate(' + rot + ')"><circle cx="0" cy="0" r="18" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/><path d="M0 -13 L5 2 L0 -1 L-5 2 Z" fill="#DC2626"/><text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400E">' + esc(L.north) + '</text></g>';
+      if (k === 'bus_route_8dir' && Array.isArray(spec.stops)) {
+        var pts = spec.stops.map(function (st) { return [40 + st.pos[0] * 85, 28 + st.pos[1] * 42, st.name]; });
+        for (var i = 0; i < pts.length - 1; i++) {
+          s += '<line x1="' + pts[i][0] + '" y1="' + pts[i][1] + '" x2="' + pts[i + 1][0] + '" y2="' + pts[i + 1][1] + '" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="4,2"/>';
+        }
+        pts.forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#0284C7"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">' + esc(p[2]) + '</text>';
+        });
+        return '<svg viewBox="0 0 310 135" width="300" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 0; c < grid[r].length; c++) {
+          var gx = 12 + c * 80, gy = 10 + r * 38;
+          var txt = String(grid[r][c] || '');
+          var fsz = txt.length > 9 ? 8 : (txt.length > 6 ? 9 : 10.5);
+          s += '<rect x="' + gx + '" y="' + gy + '" width="74" height="32" rx="6" fill="#FFFDF9" stroke="#94A3B8" stroke-width="1.3"/>' +
+            '<text x="' + (gx + 37) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="800" fill="#0F172A">' + esc(txt) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 310 132" width="304" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 6. Bar chart / Compound bar chart / Pictogram
+    if (k === 'bar_chart' || k === 'compound_bar_chart' || k === 'pictogram_1to1') {
+      var items = spec.items || [];
+      var title = spec.title || '';
+      var s = '<text x="160" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(title) + '</text>';
+      if (k === 'pictogram_1to1') {
+        var ph = 32 + items.length * 22;
+        items.forEach(function (it, idx) {
+          var y = 34 + idx * 22;
+          var lb = String(it.label || '');
+          s += '<text x="74" y="' + y + '" text-anchor="end" font-size="' + (lb.length > 8 ? 8.5 : 10) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+          for (var j = 0; j < Math.min(12, it.count || 0); j++) {
+            s += '<circle cx="' + (88 + j * 17) + '" cy="' + (y - 3.5) + '" r="5.8" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>';
+          }
+        });
+        return '<svg viewBox="0 0 310 ' + ph + '" width="302" height="' + ph + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'compound_bar_chart') {
+        var maxV = 10;
+        items.forEach(function (it) { maxV = Math.max(maxV, it.v1 || 0, it.v2 || 0, spec.style === 'stacked' ? (it.v1 + it.v2) : 0); });
+        var ser = spec.series || ['A', 'B'];
+        s += '<rect x="175" y="20" width="9" height="9" fill="#2563EB"/><text x="187" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[0]) + '</text>' +
+          '<rect x="245" y="20" width="9" height="9" fill="#F59E0B"/><text x="257" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[1]) + '</text>' +
+          '<line x1="36" y1="32" x2="36" y2="112" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="112" x2="302" y2="112" stroke="#334155" stroke-width="1.4"/>';
+        var bw = 250 / Math.max(1, items.length);
+        items.forEach(function (it, i) {
+          var bx = 46 + i * bw;
+          var h1 = Math.round(((it.v1 || 0) / maxV) * 72);
+          var h2 = Math.round(((it.v2 || 0) / maxV) * 72);
+          if (spec.style === 'stacked') {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="24" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + bx + '" y="' + (112 - h1 - h2) + '" width="24" height="' + h2 + '" fill="#F59E0B"/>';
+          } else {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="14" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + (bx + 16) + '" y="' + (112 - h2) + '" width="14" height="' + h2 + '" fill="#F59E0B"/>';
+          }
+          s += '<text x="' + (bx + 14) + '" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">' + esc(it.label) + '</text>';
+        });
+        return '<svg viewBox="0 0 320 134" width="310" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var mx = 1;
+      items.forEach(function (it) { mx = Math.max(mx, it.value || 0); });
+      s += '<line x1="38" y1="24" x2="38" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="38" y1="108" x2="304" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var stepX = 256 / Math.max(1, items.length);
+      items.forEach(function (it, i) {
+        var x = 48 + i * stepX, bh = Math.round(((it.value || 0) / mx) * 74);
+        var lb = String(it.label || '');
+        s += '<rect x="' + x + '" y="' + (108 - bh) + '" width="' + Math.min(28, stepX - 14) + '" height="' + bh + '" rx="2" fill="#0284C7"/>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="' + (104 - bh) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">' + it.value + '</text>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="122" text-anchor="middle" font-size="' + (lb.length > 7 ? 8 : 9) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 7. Line chart & Travel graph
+    if (k === 'line_chart' || k === 'travel_graph') {
+      var pts = k === 'travel_graph'
+        ? (spec.points || []).map(function (p) { return { label: p[0], value: p[1] }; })
+        : (spec.items || []);
+      var mx = 1;
+      pts.forEach(function (p) { mx = Math.max(mx, p.value || 0); });
+      var s = '<text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>' +
+        '<line x1="36" y1="24" x2="36" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="108" x2="302" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var coords = pts.map(function (p, i) {
+        var x = 44 + (pts.length > 1 ? i * (248 / (pts.length - 1)) : 0);
+        var y = 108 - ((p.value || 0) / mx) * 76;
+        return [x, y, p.label, p.value];
+      });
+      s += '<polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="' + coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + '"/>';
+      coords.forEach(function (c) {
+        s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.4" fill="#DC2626"/>' +
+          '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F172A">' + c[3] + '</text>' +
+          '<text x="' + c[0].toFixed(1) + '" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">' + esc(c[2]) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 8. Pie chart (pct or angles)
+    if (k === 'pie_chart' || k === 'pie_chart_angles') {
+      var slices = spec.slices || [];
+      var cols = ['#3B82F6', '#F59E0B', '#10B981', '#EC4899', '#8B5CF6'];
+      var cx = 74, cy = 66, r = 46, cur = -90;
+      var s = '<text x="155" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>';
+      slices.forEach(function (sl, idx) {
+        var sweep = sl.deg != null ? sl.deg : (sl.pct * 3.6);
+        var a1 = cur * Math.PI / 180, a2 = (cur + sweep) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="' + cols[idx % cols.length] + '" stroke="#FFF" stroke-width="1.4"/>';
+        var ly = 32 + idx * 18;
+        s += '<rect x="142" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + cols[idx % cols.length] + '"/>' +
+          '<text x="157" y="' + ly + '" font-size="10" font-weight="800" fill="#1E293B">' + esc(sl.label) + ' ' + (sl.deg != null ? (sl.deg + '°') : (sl.pct + '%')) + '</text>';
+        cur += sweep;
+      });
+      return '<svg viewBox="0 0 310 124" width="300" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 9. Measuring cups & Displacement
+    if (k === 'measuring_cup' || k === 'measuring_cup_compare' || k === 'measuring_cup_multi' || k === 'displacement_cup') {
+      function cup(x, maxMl, wMl, lbl) {
+        var h = Math.round(Math.min(1, wMl / maxMl) * 66);
+        return '<rect x="' + x + '" y="24" width="58" height="72" rx="3" fill="#FFF" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="' + (x + 1.5) + '" y="' + (95 - h) + '" width="55" height="' + h + '" fill="#7DD3FC" opacity="0.85"/>' +
+          '<text x="' + (x + 29) + '" y="18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">' + esc(lbl || (maxMl + ' mL')) + '</text>' +
+          '<text x="' + (x + 29) + '" y="' + (92 - h) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">' + wMl + ' mL</text>';
+      }
+      if (k === 'measuring_cup') {
+        return '<svg viewBox="0 0 140 108" width="136" height="104" xmlns="http://www.w3.org/2000/svg">' + cup(41, spec.maxMl || 500, spec.waterMl || 350, (spec.maxMl || 500) + ' mL ' + L.cup) + '</svg>';
+      }
+      if (k === 'displacement_cup') {
+        return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          cup(22, spec.maxMl || 1000, spec.beforeMl || 450, L.before) +
+          '<text x="115" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#64748B">→</text>' +
+          cup(142, spec.maxMl || 1000, spec.afterMl || 790, L.after.replace('{n}', spec.itemCount || 1)) + '</svg>';
+      }
+      if (k === 'measuring_cup_compare') {
+        return '<svg viewBox="0 0 230 110" width="224" height="106" xmlns="http://www.w3.org/2000/svg">' +
+          cup(26, spec.cupA.maxMl, spec.cupA.waterMl, spec.cupA.name) +
+          cup(136, spec.cupB.maxMl, spec.cupB.waterMl, spec.cupB.name) + '</svg>';
+      }
+      var cs = (spec.cups || []).map(function (c, i) { return cup(28 + i * 86, c.maxMl, c.waterMl, L.cup + ' ' + (i + 1)); }).join('');
+      return '<svg viewBox="0 0 210 108" width="204" height="104" xmlns="http://www.w3.org/2000/svg">' + cs + '</svg>';
+    }
+
+    // 10. Circles, Semicircles, Quarter-circles, Annulus, Square-minus-circle
+    if (k === 'semicircle_perimeter' && H.SVG) return H.SVG.semiOrTrack('semi_d', spec.diameterM || 28, 0, 'm');
+    if (k === 'quarter_circle_perimeter' && H.SVG) return H.SVG.semiOrTrack('quarter', spec.radiusCm || 10, 0, 'cm');
+    if (k === 'concentric_ring_area' && H.SVG) return H.SVG.ringOrSquare('ring', spec.outerRCm || 10, spec.innerRCm || 6, 'm');
+    if (k === 'square_minus_circle_corners' && H.SVG) return H.SVG.ringOrSquare('sq_minus_c', spec.squareSideCm || 20, 0, 'cm');
+    if (k === 'circle_parts' && H.SVG) return H.SVG.circle(spec.radiusCm || 8, false, 'cm');
+
+    // 11. Balance scale / symbols
+    if (k === 'balance_scale' || k === 'balance_symbols') {
+      var lTxt = k === 'balance_scale'
+        ? (spec.left[0].count + ' × ' + spec.left[0].item)
+        : (spec.left.count + ' ' + L.pcs + ' ' + spec.left.symbol);
+      var rTxt = k === 'balance_scale'
+        ? (spec.rightWeightsG || []).map(function (w) { return w + 'g'; }).join(' + ')
+        : (spec.right.count + ' ' + L.pcs + ' ' + spec.right.symbol);
+      return '<svg viewBox="0 0 280 94" width="272" height="92" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="140,48 124,84 156,84" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>' +
+        '<line x1="36" y1="48" x2="244" y2="48" stroke="#1E293B" stroke-width="3"/>' +
+        '<rect x="20" y="20" width="96" height="26" rx="6" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/>' +
+        '<text x="68" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">' + esc(lTxt) + '</text>' +
+        '<rect x="156" y="20" width="112" height="26" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>' +
+        '<text x="212" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A">' + esc(rTxt) + '</text>' +
+      '</svg>';
+    }
+
+    // 12. Fraction grids & Decimal hundred grid
+    if (k === 'fraction_grid' || k === 'equivalent_fraction_bars' || k === 'decimal_hundred_grid' || k === 'fraction_grid_diagonal') {
+      if (k === 'fraction_grid') {
+        var r = spec.rows || 2, c = spec.cols || 5, sh = spec.shaded || 3, cells = '';
+        for (var i = 0; i < r * c; i++) {
+          var rx = 20 + (i % c) * 34, ry = 14 + Math.floor(i / c) * 34;
+          cells += '<rect x="' + rx + '" y="' + ry + '" width="34" height="34" fill="' + (i < sh ? '#60A5FA' : '#FFFFFF') + '" stroke="#1E293B" stroke-width="1.5"/>';
+        }
+        return '<svg viewBox="0 0 ' + (40 + c * 34) + ' ' + (28 + r * 34) + '" width="205" height="94" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+      }
+      if (k === 'equivalent_fraction_bars') {
+        var s = '';
+        [spec.bar1, spec.bar2].forEach(function (b, row) {
+          var bw = 200 / b.parts;
+          for (var i = 0; i < b.parts; i++) {
+            s += '<rect x="' + (24 + i * bw).toFixed(1) + '" y="' + (14 + row * 36) + '" width="' + bw.toFixed(1) + '" height="24" fill="' + (i < b.shaded ? '#38BDF8' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+          }
+        });
+        return '<svg viewBox="0 0 248 84" width="242" height="82" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'decimal_hundred_grid') {
+        var wg = spec.wholeGrids || 2, shH = spec.shadedHundredths || 6, s = '';
+        for (var g = 0; g < wg; g++) {
+          s += '<rect x="' + (14 + g * 72) + '" y="14" width="60" height="60" fill="#2563EB" stroke="#1E293B" stroke-width="1.6"/>' +
+            '<text x="' + (44 + g * 72) + '" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">1</text>';
+        }
+        var gx = 14 + wg * 72;
+        s += '<rect x="' + gx + '" y="14" width="60" height="60" fill="#FFF" stroke="#1E293B" stroke-width="1.6"/>';
+        for (var i = 0; i < shH; i++) {
+          s += '<rect x="' + (gx + (i % 10) * 6) + '" y="' + (14 + Math.floor(i / 10) * 6) + '" width="6" height="6" fill="#2563EB"/>';
+        }
+        for (var l = 1; l < 10; l++) {
+          s += '<line x1="' + (gx + l * 6) + '" y1="14" x2="' + (gx + l * 6) + '" y2="74" stroke="#CBD5E1" stroke-width="0.6"/>' +
+               '<line x1="' + gx + '" y1="' + (14 + l * 6) + '" x2="' + (gx + 60) + '" y2="' + (14 + l * 6) + '" stroke="#CBD5E1" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 ' + (gx + 76) + ' 88" width="230" height="86" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var s3 = '';
+      for (var i = 0; i < 9; i++) {
+        var cx = 24 + (i % 3) * 32, cy = 10 + Math.floor(i / 3) * 32;
+        s3 += '<rect x="' + cx + '" y="' + cy + '" width="32" height="32" fill="' + (i < (spec.fullCells || 3) ? '#60A5FA' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+      }
+      s3 += '<polygon points="24,42 56,42 24,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>' +
+        '<polygon points="56,42 88,42 56,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>';
+      return '<svg viewBox="0 0 144 114" width="138" height="110" xmlns="http://www.w3.org/2000/svg">' + s3 + '</svg>';
+    }
+
+    // 13. Polygons & Area
+    if (k === 'parallelogram_area' || k === 'parallelogram_find_base' || k === 'parallelogram_find_h' || k === 'parallelogram_alg_area' || k === 'parallelogram_sides') {
+      var bLbl = spec.baseCm ? (spec.baseCm + ' cm') : (spec.baseM ? (spec.baseM + ' m') : (spec.ab ? ('AB=' + spec.ab + ' cm') : (L.base + ' = ?')));
+      var hLbl = spec.heightCm ? (spec.heightCm + ' cm') : (spec.heightM ? (spec.heightM + ' m') : (spec.heightExpr ? (spec.heightExpr + ' m') : ''));
+      var sLbl = spec.slantCm ? (spec.slantCm + ' cm') : (spec.slantM ? (spec.slantM + ' m') : (spec.bc ? ('BC=' + spec.bc + ' cm') : ''));
+      return '<svg viewBox="0 0 240 112" width="232" height="108" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="54,22 204,22 174,88 24,88" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+        (hLbl ? '<line x1="54" y1="22" x2="54" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/><rect x="54" y="78" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.4"/><text x="72" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hLbl) + '</text>' : '') +
+        '<text x="100" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + esc(bLbl) + '</text>' +
+        (sLbl ? '<text x="200" y="62" font-size="10.5" font-weight="800" fill="#475569">' + esc(sLbl) + '</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'obtuse_triangle_ext_height' || k === 'triangle_area_basic') {
+      var bT = (spec.baseCm || 25) + ' cm', hT = (spec.heightCm || 24) + ' cm';
+      if (k === 'obtuse_triangle_ext_height') {
+        return '<svg viewBox="0 0 260 114" width="250" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="44,20 130,86 236,86" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="44" y1="86" x2="130" y2="86" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>' +
+          '<line x1="44" y1="20" x2="44" y2="86" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+          '<rect x="44" y="76" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.3"/>' +
+          '<text x="22" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(hT) + '</text>' +
+          '<text x="87" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">' + (spec.extCm || 20) + ' cm</text>' +
+          '<text x="183" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 220 110" width="212" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="104,18 28,88 192,88" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+        '<line x1="104" y1="18" x2="104" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+        '<text x="128" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hT) + '</text>' +
+        '<text x="110" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+      '</svg>';
+    }
+    if (k === 'trapezium_area' || k === 'trapezium_shaded_tri_height' || k === 'isosceles_trapezium' || k === 'isosceles_trapezium_alg') {
+      var u = spec.topM ? 'm' : 'cm';
+      var topV = (spec.topM || spec.topCm || 12) + ' ' + u;
+      var botV = (spec.bottomM || spec.bottomCm || (spec.topCm && spec.bottomRatio ? '?' : 18)) + (spec.bottomRatio ? '' : (' ' + u));
+      var hV = spec.heightM ? (spec.heightM + ' m') : (spec.heightCm ? (spec.heightCm + ' cm') : '');
+      return '<svg viewBox="0 0 240 114" width="232" height="110" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="62,24 178,24 212,88 28,88" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>' +
+        (k === 'trapezium_shaded_tri_height' ? '<polygon points="62,24 212,88 28,88" fill="#93C5FD" opacity="0.65" stroke="#1D4ED8" stroke-width="1.4"/><text x="112" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#1E3A8A">' + esc(L.shaded) + ' ' + spec.triAreaCm2 + ' cm²</text>' : '') +
+        (hV ? '<line x1="62" y1="24" x2="62" y2="88" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="82" y="60" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hV) + '</text>' : '') +
+        '<text x="120" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.top) + ' ' + esc(topV) + '</text>' +
+        '<text x="120" y="105" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.bottom) + ' ' + esc(botV) + '</text>' +
+        (spec.legExpr ? '<text x="34" y="58" font-size="11" font-weight="800" fill="#DC2626">' + esc(spec.legExpr) + ' cm</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'staircase_perimeter' || k === 'concaved_u_perimeter' || k === 'composite_l_area' || k === 'hollow_frame_area' || k === 'overlapping_rects_cross') {
+      if (k === 'staircase_perimeter') {
+        return '<svg viewBox="0 0 210 116" width="202" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 48 16 L 106 16 L 106 44 L 146 44 L 146 68 L 178 68 L 178 96 L 48 96 Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="24" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalH || 24) + ' cm</text>' +
+          '<text x="113" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalW || 18) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'concaved_u_perimeter') {
+        return '<svg viewBox="0 0 220 116" width="212" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 38 18 L 86 18 L 86 48 L 134 48 L 134 18 L 182 18 L 182 96 L 38 96 Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="18" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerW || 14) + ' cm</text>' +
+          '<text x="110" y="111" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerL || 20) + ' cm</text>' +
+          '<text x="110" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">' + esc(L.depth) + ' ' + (spec.cutDepth || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'overlapping_rects_cross') {
+        return '<svg viewBox="0 0 180 116" width="174" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="44" width="128" height="28" fill="#93C5FD" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="10" width="28" height="96" fill="#FDE68A" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="44" width="28" height="28" fill="#86EFAC" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="164" y="62" font-size="10" font-weight="800" fill="#0F172A">' + (spec.rectWid || 2) + '</text>' +
+        '</svg>';
+      }
+      if (k === 'hollow_frame_area') {
+        return '<svg viewBox="0 0 210 114" width="202" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="35" y="16" width="140" height="80" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>' +
+          '<rect x="65" y="34" width="80" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="105" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.outerL + ' × ' + spec.outerW + ' cm</text>' +
+          '<text x="105" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">' + spec.innerL + ' × ' + spec.innerW + ' cm</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 210 110" width="202" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="36" y="18" width="84" height="60" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>' +
+        '<rect x="120" y="30" width="48" height="48" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>' +
+        '<text x="78" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectA[0] + '×' + spec.rectA[1] + '</text>' +
+        '<text x="144" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectB[0] + '×' + spec.rectB[1] + '</text>' +
+      '</svg>';
+    }
+
+    // 14. Reflex angle / Angle compare
+    if (k === 'reflex_angle_measure' || k === 'angle_compare') {
+      if (k === 'reflex_angle_measure') {
+        return '<svg viewBox="0 0 200 112" width="194" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="100" y1="60" x2="166" y2="60" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<line x1="100" y1="60" x2="64" y2="18" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<path d="M 128 60 A 28 28 0 1 1 82 38" fill="none" stroke="#DC2626" stroke-width="2.2"/>' +
+          '<text x="100" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.reflex) + ' ' + esc(spec.label || 'PQR') + ' (' + esc(L.inner) + ' ' + (spec.innerDeg || 115) + '°)</text>' +
+        '</svg>';
+      }
+      var angs = spec.angles || [{ label: 'A', deg: 55 }, { label: 'B', deg: 125 }, { label: 'C', deg: 90 }];
+      var s = angs.map(function (a, i) {
+        var x = 44 + i * 96, y = 74, rad = a.deg * Math.PI / 180, len = i === 0 ? 44 : 34;
+        return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(rad)).toFixed(1) + '" y2="' + (y - len * Math.sin(rad)).toFixed(1) + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="' + (x + 12) + '" y="94" font-size="11" font-weight="800" fill="#0F172A">' + esc(L.angle) + ' ' + esc(a.label) + '</text>';
+      }).join('');
+      return '<svg viewBox="0 0 300 104" width="292" height="100" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 15. Cube net / Circles
+    if (k === 'cube_net_opposite_face' || k === 'paper_cut_cube_net') {
+      var sz = 28, ox = 60, oy = 14;
+      var lb = spec.labels || { top: 'A', row: ['B', 'C', 'D', 'E'], bottom: 'F' };
+      var cells = [[1, 0, lb.top], [0, 1, lb.row[0]], [1, 1, lb.row[1]], [2, 1, lb.row[2]], [3, 1, lb.row[3]], [1, 2, lb.bottom]];
+      var s = cells.map(function (c) {
+        var x = ox + c[0] * sz, y = oy + c[1] * sz;
+        return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#E0F2FE" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="' + (x + sz / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0F172A">' + esc(k === 'paper_cut_cube_net' ? '' : c[2]) + '</text>';
+      }).join('');
+      if (k === 'paper_cut_cube_net') {
+        s = '<rect x="44" y="8" width="150" height="96" fill="#FFFDF9" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,2"/>' + s +
+          '<text x="119" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#78350F">' + esc(L.card) + '</text>';
+        return '<svg viewBox="0 0 240 124" width="234" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+    if (k === 'four_overlapping_circles_line' || k === 'square_four_circles' || k === 'rect_two_circles' || k === 'three_tangent_circles_triangle' || k === 'nested_3_circles_in_square') {
+      if (k === 'four_overlapping_circles_line') {
+        var s = '';
+        for (var i = 0; i < 4; i++) {
+          var cx = 56 + i * 38;
+          s += '<circle cx="' + cx + '" cy="52" r="38" fill="none" stroke="#0284C7" stroke-width="2"/><circle cx="' + cx + '" cy="52" r="2.5" fill="#DC2626"/>';
+        }
+        s += '<line x1="18" y1="98" x2="208" y2="98" stroke="#1E293B" stroke-width="1.6"/><text x="113" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">AB = ' + (spec.totalLenCm || 80) + ' cm</text>';
+        return '<svg viewBox="0 0 226 118" width="220" height="114" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'square_four_circles') {
+        return '<svg viewBox="0 0 140 124" width="136" height="120" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="10" width="88" height="88" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="48" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="48" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.eachR) + ' ' + (spec.radiusCm || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'rect_two_circles') {
+        return '<svg viewBox="0 0 200 108" width="194" height="104" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="24" y="14" width="144" height="72" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="60" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="132" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="184" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + (spec.rectWidthBC || 12) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'three_tangent_circles_triangle') {
+        return '<svg viewBox="0 0 220 120" width="212" height="116" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="64" cy="64" r="42" fill="#E0F2FE" opacity="0.65" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="134" cy="64" r="28" fill="#FEF3C7" opacity="0.7" stroke="#D97706" stroke-width="1.6"/>' +
+          '<circle cx="116" cy="24" r="16" fill="#DCFCE7" opacity="0.75" stroke="#16A34A" stroke-width="1.6"/>' +
+          '<polygon points="64,64 134,64 116,24" fill="none" stroke="#DC2626" stroke-width="2"/>' +
+          '<text x="64" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">X</text>' +
+          '<text x="134" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Y</text>' +
+          '<text x="116" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Z</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 140 120" width="136" height="116" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="24" y="10" width="92" height="92" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+        '<circle cx="70" cy="56" r="46" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+        '<circle cx="93" cy="56" r="23" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+        '<circle cx="104.5" cy="56" r="11.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>' +
+        '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.smallR) + ' ' + (spec.smallRadiusCm || 3) + ' cm</text>' +
+      '</svg>';
+    }
+
+    // 16. Clean schematic fallback
+    var labelParts = [];
+    Object.keys(spec).forEach(function (key) {
+      if (key === 'kind') return;
+      var v = spec[key];
+      if (typeof v === 'string' || typeof v === 'number') labelParts.push(key + ': ' + v);
+    });
+    return '<svg viewBox="0 0 280 54" width="272" height="52" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="4" y="4" width="272" height="46" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,3"/>' +
+      '<text x="140" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">' + esc(L.diag) + ' (' + esc(k) + ')</text>' +
+      '<text x="140" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">' + esc(labelParts.slice(0, 4).join(' | ')) + '</text>' +
+    '</svg>';
+  }
+
+  H.SVG_EXAM = { render: renderExamSvg };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS;
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  var B = root.LM_MATH_BANKS_BY_LANG["ru"] = root.LM_MATH_BANKS_BY_LANG["ru"] || {};
+  B["P4"] = B["P4"] || {};
+  var ADDON = {"MATH-P4-01-MUL2D":[[1,"64 × 48 = ?","3072",[],"64 × 8 = 512; 64 × 40 = 2560; 512 + 2560 = 3072. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Умножение двузначного числа на двузначное с переходом через разряд",null],[1,"70 × 136 = ?","9520",[],"Сначала вычислим 7 × 136 = 952, затем допишем один 0 и получим 9520. | Критерии оценивания: пропуск 0 в конце даёт 0 баллов.","fill","Умножение трёхзначного числа на число, кратное 10 (ноль в конце)",null],[2,"Используя удобный способ умножения, заполните пропуски: 32 × 125 = ( ___ ) × ( 8 × 125 ) = ______","4, 4000",[],"Разложим 32 на 4 × 8, сначала вычислим 8 × 125 = 1000, затем умножим на 4 и получим 4000. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Сочетательное свойство умножения (получение 1000)",null],[1,"Чи Чун откладывает по $45 каждый месяц. На все свои сбережения за один год он покупает машинку на радиоуправлении. Сколько стоит машинка на радиоуправлении?","$540",[],"В одном году 12 месяцев.\nСтоимость машинки на радиоуправлении: 45 × 12 = 540 (долларов)\nОтвет: Машинка на радиоуправлении стоит $540. | Критерии оценивания: требуются выражение в строчку, ответ и итоговое предложение.","word","Скрытая величина: 1 год = 12 месяцев",null],[1,"Средняя выручка круглосуточного магазина составляет $265 в час. Какова общая выручка этого магазина за «полдня»?","$3180",[],"В сутках 24 часа, значит полдня — это 12 часов.\nВыручка за полдня: 265 × 12 = 3180 (долларов)\nОтвет: Общая выручка за полдня составляет $3180. | Критерии оценивания: умножение на 24 (невнимательное чтение «полдня») даёт 0 баллов за всю задачу.","word","Скрытая величина: полдня = 12 часов",null],[1,"Помощник в кофейне зарабатывает $55 в час и работает по 8 часов в день. В прошлом месяце он отработал 22 дня. Сколько всего он заработал?","$9680",[],"Общий заработок: 55 × 8 × 22 = 440 × 22 = 9680 (долларов)\nОтвет: Всего помощник заработал $9680. | Критерии оценивания: баллы выставляются за правильное выражение в строчку.","word","Последовательное умножение трёх чисел для расчёта заработка",null],[1,"В каждом ящике свежего молока по 25 пакетов, и каждый пакет вмещает 236 mL молока. Сколько mL свежего молока всего в 4 ящиках?","23600 mL",[],"Общий объём молока: 236 × 25 × 4 = 236 × 100 = 23600 (mL)\nОтвет: Всего в 4 ящиках 23600 mL свежего молока. | Критерии оценивания: баллы выставляются за правильное выражение в строчку; вычисление 25 × 4 = 100 в первую очередь снижает вероятность ошибки.","word","Умножение трёх чисел (группировка 25 × 4 = 100)",null]],"MATH-P4-02-DIV2D":[[1,"756 ÷ 28 = ?","27",[],"28 × 20 = 560; 756 - 560 = 196; 196 ÷ 28 = 7; значит, частное равно 27. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Деление нацело на двузначный делитель",null],[1,"943 ÷ 26 = ? (Запишите частное и остаток)","36 … 7",[],"26 × 36 = 936; 943 - 936 = 7, поэтому ответ: 36 … 7. | Критерии оценивания: должны быть верны и частное, и остаток.","fill","Деление на двузначный делитель с остатком",null],[1,"689 ÷ 34 = ? (Запишите частное и остаток)","20 … 9",[],"34 × 20 = 680 и остаток 9. После получения 2 в разряде десятков 9 не делится на 34, поэтому в разряд единиц нужно поставить 0, что даёт 20 … 9. | Критерии оценивания: пропуск 0 в разряде единиц (запись 2 … 9) даёт 0 баллов.","fill","Деление трёхзначного числа на двузначное с нулём в разряде единиц частного",null],[2,"Мама использует 4 банкноты по $50, чтобы купить полотенца по цене $18 за штуку. Какое наибольшее количество полотенец она может купить? (Запишите выражение в строчку, вычисления, ответ и итоговое предложение)","11 полотенец",[],"Наибольшее количество полотенец: 50 × 4 ÷ 18 = 200 ÷ 18 = 11 (полотенец) … 2 (доллара)\nОставшихся $2 недостаточно для покупки ещё одного полотенца.\nОтвет: Она может купить не более 11 полотенец. | Критерии оценивания: округление с недостатком даёт 11 полотенец; ошибочное округление с избытком до 12 лишает балла за ответ.","word","Логика остатка: округление в меньшую сторону («не более»), скрытая сумма (4 × $50)",null],[3,"Разделите 490 на «наибольшее двузначное чётное число». Частное равно ______.","5",[],"Наибольшее двузначное число — 99 (нечётное), значит наибольшее двузначное чётное число — 98; 490 ÷ 98 = 5. | Критерии оценивания: деление на 99 или 90 даёт 0 баллов.","fill","Скрытое знание: наибольшее двузначное чётное число = 98",null]],"MATH-P4-05-DISTRIB":[[1,"520 - 864 ÷ 18 = ?","472",[],"Сначала делим: 864 ÷ 18 = 48; затем вычитаем: 520 - 48 = 472. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Порядок действий: деление перед вычитанием",null],[1,"315 - 216 ÷ (12 × 3) = ?","309",[],"Сначала вычисляем в скобках: 12 × 3 = 36; затем делим: 216 ÷ 36 = 6; наконец 315 - 6 = 309. | Критерии оценивания: игнорирование скобок и вычисление 216 ÷ 12 × 3 = 54 даёт 0 баллов.","fill","Многошаговые смешанные действия со скобками",null],[1,"175 + (14 × 9 ÷ 21) - 46 = ?","135",[],"В скобках: 14 × 9 = 126, 126 ÷ 21 = 6; затем 175 + 6 - 46 = 135. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Умножение и деление в скобках, затем сложение и вычитание",null],[2,"В каждой коробке манго по 16 манго, а в каждой коробке киви по 28 киви. Тётя делит 1 коробку манго и 2 коробки киви поровну между 4 семьями. Сколько плодов получит каждая семья? (Необходимо записать одно выражение со скобками)","18 плодов",[],"Плодов на одну семью: (16 + 28 × 2) ÷ 4 = (16 + 56) ÷ 4 = 72 ÷ 4 = 18 (плодов)\nОтвет: Каждая семья получит 18 плодов. | Критерии оценивания: пропуск скобок (запись 16 + 28 × 2 ÷ 4) делает выражение в строчку неверным и даёт 0 баллов за всю задачу!","word","Обязательные скобки в составном выражении (сложить, затем разделить поровну)",null],[2,"Обычная цена ланч-бокса — $38, и у Янь И как раз хватает денег на покупку 3 ланч-боксов. Сегодня ланч-боксы продаются со скидкой по $29 за штуку. После покупки 2 ланч-боксов по цене со скидкой у Янь И останется $______.","56",[],"Сколько денег было у Янь И сначала: 38 × 3 = $114; потрачено на 2 ланч-бокса со скидкой: 29 × 2 = $58; осталось: 114 - 58 = $56. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Найти исходный бюджет по обычной цене, затем найти сдачу по цене со скидкой",null],[2,"У младшего брата есть банка с 320 фруктовыми конфетами. Съев 264 конфеты, остальные он доедает ровно за две недели. В течение этих двух недель он съедает в среднем по ______ конфеты в день.","4",[],"Две недели = 14 дней; оставшиеся конфеты = 320 - 264 = 56; в среднем в день съедается = 56 ÷ 14 = 4 конфеты. | Критерии оценивания: деление на 2 или на 7 даёт 0 баллов.","fill","Сначала вычесть, затем разделить на две недели (14 дней)",null],[3,"Известно, что 2008 год был високосным. Сколько всего дней в пяти годах: «2008, 2012, 2016, 2020, 2024»? ______","1830",[],"Все пять лет кратны 4 (все являются високосными), в каждом по 366 дней; всего дней = 366 × 5 = 1830 дней. | Критерии оценивания: использование 365 × 5 = 1825 даёт 0 баллов.","fill","Ловушка на общее число дней в пяти последовательных високосных годах",null],[1,"Обычная цена набора энциклопедий — $420, а специальная цена на книжной ярмарке — $355. Старший и младший братья делят расходы поровну, чтобы купить один набор по специальной цене. В среднем каждый из них платит ______ долларов ______ центов.","177, 50",[],"Обычная цена $420 — лишнее условие. 355 ÷ 2 = $177.5, то есть 177 долларов 50 центов. | Критерии оценивания: полный балл ставится только если оба пропуска заполнены верно; запись $0.5 как 5 центов даёт 0 баллов.","fill","Разделение стоимости набора по специальной цене поровну в долларах и центах (лишнее данное — обычная цена)",null],[2,"Чой-сум стоит $16 за 1 kg, а бок-чой стоит вдвое дешевле за 1 kg, чем чой-сум. Мама покупает «по 2 kg» чой-сума и бок-чоя. Сколько всего ей нужно заплатить?","$48",[],"Цена бок-чоя за 1 kg: 16 ÷ 2 = $8; Общая стоимость: (16 + 16 ÷ 2) × 2 = 24 × 2 = 48 (долларов)\nОтвет: Всего ей нужно заплатить $48. | Критерии оценивания: пропуск условия «по 2 kg» и ответ $24 даёт 0 баллов за всю задачу.","word","Покупка по 2 kg каждого вида + половинная цена за единицу (двухшаговое вычисление)",null]],"MATH-P4-03-FACTORS":[[1,"Какие из следующих чисел делятся на 3? (Запишите все правильные буквы; для получения балла должны быть указаны все верные буквы)\nA. 1245   B. 2468   C. 5070   D. 6214","A, C",[],"A: 1+2+4+5=12 (да); B: 2+4+6+8=20 (нет); C: 5+0+7+0=12 (да); D: 6+2+1+4=13 (нет). | Критерии оценивания: для получения балла все ответы должны быть верными.","fill","Признак делимости на 3 (сумма цифр кратна 3); всё или ничего",null],[1,"(a) Какое наименьшее число нужно прибавить к 782, чтобы оно делилось на 5? ______; (b) Какое наименьшее число нужно вычесть из 3067, чтобы оно делилось на 10? ______.","(a) 3; (b) 7",[],"(a) Прибавление 3 к цифре единиц 2 даёт 5 (785), что делится на 5; (b) Вычитание 7 из цифры единиц даёт 0 (3060), что делится на 10. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Наименьшее число для прибавления/вычитания для делимости на 5 и 10",null],[2,"Запишите наименьшее четырёхзначное нечётное число, которое «делится на 5»: ______","1005",[],"Число, делящееся на 5, оканчивается на 0 или 5. Поскольку оно должно быть нечётным, цифра единиц равна 5. Для наименьшего четырёхзначного числа поставим 1 в разряд тысяч и 0 в разряды сотен и десятков, получим 1005. | Критерии оценивания: запись 1000 (чётное) или 1025 даёт 0 баллов.","fill","Наименьшее четырёхзначное нечётное число, делящееся на 5",null],[2,"Трёхзначное число «★52» делится на 3. Наибольшее возможное значение ★ равно ______.","8",[],"Сумма цифр ★ + 5 + 2 = ★ + 7 должна быть кратна 3. ★ может быть равно 2, 5 или 8, значит наибольшее — 8 (852 ÷ 3 = 284). | Критерии оценивания: ответ 2 или 5 (не наибольшее) даёт 0 баллов.","fill","Неизвестная цифра в трёхзначном числе, делящемся на 3 (найти максимум)",null],[3,"Четырёхзначное число «2 □ 4 △» делится одновременно на 2 и на 3. Вставьте подходящие цифры так, чтобы это четырёхзначное число было как можно больше: 2 ______ 4 ______","2946",[],"Чтобы сделать число наибольшим, сначала поставим в разряд сотен □ наибольшую цифру 9. Сумма цифр равна 2 + 9 + 4 + △ = 15 + △. Чтобы число делилось и на 2 (чётное), и на 3, цифра △ должна быть чётной и делать 15 + △ кратным 3, поэтому △ может быть 0 или 6. Выбирая наибольшую, получаем 6, то есть 2946. | Критерии оценивания: запись 2848 (не делится на 3) или 2940 (не наибольшее) даёт 0 баллов.","fill","Наибольшее четырёхзначное число, делящееся на 2 и на 3",null],[2,"Чему равна разность между наибольшим двузначным числом и наименьшим двузначным числом, которые делятся на 3? ______","87",[],"Наибольшее двузначное число, делящееся на 3, равно 99, а наименьшее двузначное число, делящееся на 3, равно 12; разность равна 99 - 12 = 87. | Критерии оценивания: ошибочный выбор 3 как наименьшего двузначного числа (99 - 3 = 96) даёт 0 баллов.","fill","Разность между наибольшим и наименьшим двузначными кратными 3",null],[1,"Перечислите все делители числа 24 (для получения балла должны быть указаны все): ______","1, 2, 3, 4, 6, 8, 12, 24",[],"Пары делителей: 1×24, 2×12, 3×8, 4×6 — всего 8 делителей. | Критерии оценивания: пропуск любого делителя (особенно 1 или 24) даёт 0 баллов за всю задачу.","fill","Перечисление всех делителей без пропуска 1 или самого числа; всё или ничего",null],[1,"7-е кратное некоторого числа равно 63. Среди всех делителей этого числа наименьшим является ______, а наибольшим — ______.","1, 9",[],"Это число равно 63 ÷ 7 = 9. Для любого натурального числа наименьшим делителем всегда является 1, а наибольшим делителем — само это число (9). | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Нахождение числа по его k-му кратному, затем его наименьшего и наибольшего делителей",null],[1,"Перечислите все простые числа между 10 и 25 (для получения балла должны быть указаны все): ______","11, 13, 17, 19, 23",[],"Проверим по порядку: 11, 13, 17, 19 и 23 имеют только по два делителя (1 и само число); 15 = 3×5 и 21 = 3×7 — составные числа. | Критерии оценивания: для получения балла должны быть указаны все верные числа; ученики часто ошибочно считают 21 простым числом.","fill","Перечисление простых чисел в диапазоне (избегая ловушки 15/21/27); всё или ничего",null],[2,"Если P — простое число, какое из следующих утверждений является «НЕВЕРНЫМ»?","P обязательно является нечётным числом",["У P ровно два делителя","1 является делителем P","Число 2 × P — составное число"],"2 — простое число, но при этом 2 является чётным числом, поэтому утверждение «P обязательно является нечётным числом» неверно! Все остальные утверждения верны. | Критерии оценивания: балл выставляется за выбор «P обязательно является нечётным числом».","mc","2 — единственное чётное простое число (разрушение мифа «все простые числа нечётные»)",null],[1,"Если перемножить любые два простых числа, каким числом обязательно будет произведение?","Составным числом",["Простым числом","Чётным числом","Нечётным числом"],"Пусть два простых числа — p и q. Их произведение p×q имеет как минимум делители 1, p, q и p×q (а если p = q, то всё равно 3 делителя: 1, p, p²), поэтому оно обязательно является составным числом. | Критерии оценивания: балл выставляется за выбор «Составным числом».","mc","Произведение двух простых чисел всегда является составным числом",null]],"MATH-P4-04-HCFLCM":[[1,"Найдите методом перечисления наибольший общий делитель (НОД) чисел 18 и 24:\n(a) Все делители числа 18: ______; (b) Все делители числа 24: ______; (c) НОД чисел 18 и 24 равен ______.","(a) 1, 2, 3, 6, 9, 18; (b) 1, 2, 3, 4, 6, 8, 12, 24; (c) 6",[],"Их общие делители — 1, 2, 3 и 6, поэтому наибольший общий делитель (НОД) равен 6. | Критерии оценивания: для получения баллов за пункты (a) и (b) должны быть указаны все делители.","fill","Нахождение НОД методом перечисления",null],[1,"Найдите коротким делением НОД чисел 24 и 36: ______","12",[],"Разделим 24 и 36 на 2, получим 12 и 18; ещё раз разделим на 2, получим 6 и 9; разделим на 3, получим 2 и 3 (взаимно простые). НОД = 2 × 2 × 3 = 12. | Критерии оценивания: балл выставляется за правильный ответ; ученики часто забывают разделить на последний общий делитель 3 и пишут 4.","fill","Нахождение НОД коротким делением",null],[1,"Найдите наименьшее общее кратное (НОК) чисел 12 и 18: ______","36",[],"НОД чисел 12 и 18 равен 6, оставшиеся частные — 2 и 3, поэтому НОК = 6 × 2 × 3 = 36. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Нахождение НОК коротким делением",null],[1,"Известно, что 45 кратно 9: (a) НОД чисел 9 и 45 равен ______; (b) НОК чисел 9 и 45 равно ______.","(a) 9; (b) 45",[],"Когда большее число кратно меньшему, НОД = меньшему числу (9), а НОК = большему числу (45). | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Быстрый способ нахождения НОД и НОК, когда одно число кратно другому",null],[1,"(a) НОД чисел 8 и 9 равен ______; (b) НОК чисел 8 и 9 равно ______.","(a) 1; (b) 72",[],"Два последовательных натуральных числа (8 и 9) взаимно просты: их НОД равен 1, а НОК равно их произведению 8 × 9 = 72. | Критерии оценивания: по 1 баллу за каждый пропуск; ученики часто пишут 0 для НОД взаимно простых чисел.","fill","Взаимно простые числа: НОД = 1 и НОК = произведение",null],[1,"Первое общее кратное (НОК) чисел 14 и 9 равно 126. Их третье общее кратное равно ______.","378",[],"Все общие кратные являются кратными НОК, поэтому третье общее кратное = 126 × 3 = 378. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Нахождение k-го общего кратного через НОК",null],[2,"Автобус маршрута A отправляется каждые 12 минут, а автобус маршрута B — каждые 15 минут. Оба автобуса отправляются вместе в 8:00 утра. В следующий раз они отправятся вместе в ______ : ______ утра.","9:00 утра (9 ч 0 мин)",[],"НОК чисел 12 и 15 равно 60 минутам (то есть 1 часу); 8:00 утра + 1 час = 9:00 утра. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Практическая задача на НОК: совместное отправление автобусов",null],[2,"У учительницы есть 30 карандашей и 45 ластиков. Она хочет разложить все канцтовары поровну в несколько одинаковых подарочных наборов без остатка. Какое наибольшее количество подарочных наборов можно составить? ______","15",[],"Наибольшее число подарочных наборов равно НОД чисел 30 и 45 = 15 наборов (в каждом по 2 карандаша и 3 ластика). | Критерии оценивания: путаница между НОД и НОК с ответом 90 даёт 0 баллов.","fill","Практическая задача на НОД: наибольшее число одинаковых подарочных наборов",null],[3,"НОД двух чисел равен 6, а их НОК равно 36. Известно, что одно из чисел равно 12. Другое число равно ______.","18",[],"Используя свойство «Первое число × Второе число = НОД × НОК»: 6 × 36 = 216, значит другое число = 216 ÷ 12 = 18. Проверка: НОД(12, 18) = 6, НОК(12, 18) = 36. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Нахождение неизвестного числа по известным НОД и НОК",null]],"MATH-P4-06-IMPROPER":[[1,"Какая из следующих дробей «НЕ» является неправильной дробью?","7/8",["8/8","19/7","15/6"],"У неправильной дроби числитель больше или равен знаменателю (поэтому 8/8 тоже неправильная дробь). Только у дроби 7/8 числитель меньше знаменателя, что делает её правильной дробью. | Критерии оценивания: балл выставляется за выбор 7/8; ученики часто ошибочно считают 8/8 правильной дробью.","mc","Дробь с числителем, равным знаменателю (8/8), является неправильной дробью",null],[1,"Преобразуйте смешанное число 12 5/8 в неправильную дробь: ______","101/8",[],"Числитель = 12 × 8 + 5 = 96 + 5 = 101; знаменатель остаётся 8, получаем 101/8. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Преобразование смешанного числа в неправильную дробь",null],[1,"Преобразуйте дробь 42/8 в смешанное число в несократимом виде: ______","5 1/4",[],"42 ÷ 8 = 5 … 2, что даёт 5 2/8. Разделим числитель и знаменатель на 2, чтобы привести к несократимому виду: 5 1/4. | Критерии оценивания: отсутствие сокращения (запись 5 2/8) приводит к снижению баллов или 0 баллов (строгое правило P4+!).","fill","Преобразование неправильной дроби в смешанное число в несократимом виде",null],[1,"Сравните и поставьте «>», «<» или «=»: (a) 6 ___ 48/8; (b) 13/13 ___ 5/6.","(a) =; (b) >",[],"(a) 48 ÷ 8 = 6, поэтому они равны; (b) 13/13 = 1, что больше правильной дроби 5/6. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Распознавание равенства между натуральными числами и неправильными дробями",null],[3,"Расположите 7/8, 9/10 и 5/6 в порядке убывания (для получения балла всё должно быть верно): ______ > ______ > ______","9/10 > 7/8 > 5/6",[],"Каждой дроби не хватает 1 части до 1: 9/10 отличается от 1 на 1/10 (наименьший недостаток), 7/8 — на 1/8, а 5/6 — на 1/6 (наибольший недостаток). Чем ближе к 1, тем больше дробь, поэтому 9/10 > 7/8 > 5/6. | Критерии оценивания: для получения балла всё должно быть верно; классическая гонконгская задача повышенного уровня на чувство числа.","fill","Сравнение дробей с разными знаменателями по расстоянию до 1",null]],"MATH-P4-07-EQUIV":[[1,"Вставьте подходящие числа в пропуски: (a) 5/9 = ( ___ )/18 = ( ___ )/54; (b) 7 = ( ___ )/4.","(a) 10, 30; (b) 28",[],"(a) Умножим числитель и знаменатель на 2, получим 10/18, и на 6, получим 30/54; (b) 7 × 4 = 28, то есть 28/4. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Равные дроби путём умножения; представление натурального числа в виде неправильной дроби",null],[1,"Сократите дробь 36/48 до несократимого вида: ______","3/4",[],"НОД чисел 36 и 48 равен 12; разделив числитель и знаменатель на 12, получаем 3/4. | Критерии оценивания: несокращённый до конца ответ (например, 6/8 или 9/12) даёт 0 баллов.","fill","Сокращение дроби до несократимого вида",null],[2,"Расположите 0.28, 1.105 и 1 2/10 в порядке убывания (для получения балла всё должно быть верно): ______ > ______ > ______","1 2/10 > 1.105 > 0.28",[],"Преобразуем 1 2/10 в десятичную дробь 1.2 (то есть 1.200). Сравнивая цифру десятых: 1.200 > 1.105 > 0.28. | Критерии оценивания: для получения балла всё должно быть верно; частая ошибка — считать 1.105 больше из-за большего числа знаков после запятой.","fill","Упорядочивание смешанных дробей и десятичных дробей; всё или ничего",null],[2,"В феврале этого года 28 дней, из которых 1/4 составляют государственные и школьные праздники, а остальные дни — учебные. Сколько учебных дней в феврале этого года? ______","21",[],"Количество выходных дней: 28 ÷ 4 = 7 дней; учебных дней: 28 - 7 = 21 день (или учебные дни составляют 3/4: 28 ÷ 4 × 3 = 21 день). | Критерии оценивания: ответ 7 дней (невнимательное чтение «учебных дней») даёт 0 баллов.","fill","Нахождение дополняющей дроби (учебные дни, если выходные составляют 1/4)",null],[3,"На рисунке справа изображена квадратная сетка 3×3 (всего 9 одинаковых маленьких квадратов), в которой закрашены 3 целых маленьких квадрата и 2 половинки квадрата, разделённых по диагонали. Какая часть всей фигуры закрашена?","4/9",[],"2 половинки квадрата образуют 1 целый маленький квадрат; общая закрашенная площадь = 3 + 1 = 4 квадрата, что составляет 4/9 всей фигуры. | Критерии оценивания: подсчёт половинок как целых квадратов (ответ 5/9) даёт 0 баллов.","fill","Соединение диагональных половинок квадрата на сетке для нахождения несократимой дроби",{"kind":"fraction_grid_diagonal","size":3,"fullCells":3,"halfCells":2}],[1,"Если 4/7 = 8/14 = y/21, то y = ______.","12",[],"Знаменатель увеличивается с 7 до 21 (× 3), поэтому умножаем числитель 4 на 3 и получаем y = 12. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Нахождение неизвестного числителя с помощью равных дробей",null]],"MATH-P4-08-FRACMIX":[[1,"7/16 + 13/16 = ? (Запишите ответ в несократимом виде)","1 1/4",[],"7/16 + 13/16 = 20/16 = 1 4/16 = 1 1/4. | Критерии оценивания: ответ 20/16 или 1 4/16 (не в несократимом виде) снижает баллы.","fill","Сложение дробей с одинаковыми знаменателями, перевод в смешанное число и сокращение",null],[1,"5 5/9 + 4 7/9 = ? (Запишите ответ в несократимом виде)","10 1/3",[],"Целые части: 5 + 4 = 9; дробные части: 5/9 + 7/9 = 12/9 = 1 3/9 = 1 1/3; итого = 9 + 1 1/3 = 10 1/3. | Критерии оценивания: ответ 9 12/9 или 10 3/9 (без сокращения) снижает баллы.","fill","Сложение смешанных чисел с переносом единицы и сокращением",null],[1,"8 - 2 3/10 = ?","5 7/10",[],"Представим 8 как 7 10/10; 7 - 2 = 5 и 10/10 - 3/10 = 7/10, получаем 5 7/10. | Критерии оценивания: частая ошибка — вычитать 8 - 2 = 6 без заимствования 1 и писать 6 3/10 (даёт 0 баллов).","fill","Вычитание смешанного числа из целого числа с заимствованием",null],[1,"3 5/14 + 9/14 - 6/14 = ? (Запишите ответ в несократимом виде)","3 4/7",[],"Дробная часть: 5/14 + 9/14 - 6/14 = 8/14 = 4/7; добавляя целую часть 3, получаем 3 4/7. | Критерии оценивания: запись 3 8/14 без сокращения снижает баллы.","fill","Смешанное сложение и вычитание дробей с одинаковыми знаменателями и сокращением",null],[2,"6 1/12 - 2 7/12 = ? (Запишите ответ в несократимом виде)","3 1/2",[],"1/12 меньше 7/12, поэтому займём 1 у 6 и запишем как 5 13/12; 5 - 2 = 3 и 13/12 - 7/12 = 6/12 = 1/2, получаем 3 1/2. | Критерии оценивания: запись 3 6/12 (без сокращения) снижает баллы.","fill","Вычитание смешанных чисел с заимствованием и сокращением",null],[1,"Младшая сестра весит 34 3/8 kg, а старшая сестра весит 41 3/8 kg. Каков их общий вес в kg? (Запишите ответ в несократимом виде)","75 3/4 kg",[],"Общий вес: 34 3/8 + 41 3/8 = 75 6/8 = 75 3/4 (kg)\nОтвет: Их общий вес составляет 75 3/4 kg. | Критерии оценивания: отсутствие сокращения (75 6/8) лишает балла за ответ.","word","Текстовая задача на сложение смешанных чисел с одинаковыми знаменателями",null],[2,"Зелёная лента имеет длину 5 3/10 m. Оранжевая лента на 3 7/10 m короче зелёной ленты. Какова общая длина двух лент в m? (Покажите вычисления; запишите ответ в несократимом виде)","6 9/10 m",[],"Длина оранжевой ленты: 5 3/10 - 3 7/10 = 1 6/10 (m)\nОбщая длина: 5 3/10 + 1 6/10 = 6 9/10 (m)\nОтвет: Общая длина двух лент составляет 6 9/10 m. | Критерии оценивания: частая ошибка — остановиться после нахождения длины оранжевой ленты и забыть прибавить зелёную ленту!","word","Двухшаговая текстовая задача со смешанными числами (вычитание, затем сложение); несократимый вид",null],[2,"Строительная бригада ремонтирует дорогу длиной 40 m. Утром отремонтировали 18 5/8 m, а днём — 19 7/8 m. Сколько метров дороги ещё не отремонтировано? (Запишите ответ в несократимом виде)","1 1/2 m",[],"Неотремонтированная длина: 40 - (18 5/8 + 19 7/8) = 40 - 38 4/8 = 1 4/8 = 1 1/2 (m)\nОтвет: Не отремонтировано ещё 1 1/2 m дороги. | Критерии оценивания: отсутствие сокращения (1 4/8) снижает баллы.","word","Вычитание суммы двух смешанных чисел из целого числа; обязательное сокращение",null]],"MATH-P4-09-DEC1":[[1,"Каждая большая квадратная сетка обозначает 1.\n(a) Запишите закрашенную часть в виде десятичной дроби: ______; (b) Запишите эту десятичную дробь словами: ______.","(a) 2.06; (b) две целых шесть сотых",[],"2 целых квадрата обозначают 2, а 6 из 100 маленьких квадратов обозначают 0.06, что даёт 2.06, словами: «две целых шесть сотых». | Критерии оценивания: запись 2.6 даёт 0 баллов; разряды после десятичной точки нужно различать точно.","fill","Представление на сетке из ста долей десятичной дроби с двумя знаками после точки и нулём-заполнителем",{"kind":"decimal_hundred_grid","wholeGrids":2,"shadedHundredths":6}],[1,"В числе «364.287»: (a) цифра «8» стоит в разряде ______; (b) цифра «2» обозначает ______.","(a) сотых; (b) 0.2 (или 2/10)",[],"Разряды после десятичной точки — это десятые, сотые и тысячные. «8» стоит в разряде сотых; «2» стоит в разряде десятых и обозначает 0.2. | Критерии оценивания: по 1 баллу за каждый пропуск; ответ «сотен» в пункте (a) даёт 0 баллов.","fill","Разряды десятичной дроби и значение цифры",null],[1,"Запишите следующие дроби в виде десятичных дробей: (a) 9/10 = ______; (b) 7 5/100 = ______; (c) 3 24/1000 = ______.","(a) 0.9; (b) 7.05; (c) 3.024",[],"Знаменатель 100 требует 2 знака после точки (5/100 = 0.05); знаменатель 1000 требует 3 знака после точки (24/1000 = 0.024). | Критерии оценивания: по 1 баллу за каждый пропуск; запись 7.5 в (b) или 3.24 в (c) даёт 0 баллов.","fill","Преобразование десятичных обыкновенных дробей в десятичные с нулями-заполнителями",null],[2,"Переведите единицы измерения, используя десятичные дроби или целые числа: (a) 3 m 8 cm = ______ m; (b) 6.07 L = ______ mL; (c) 7 km 5 m = ______ km.","(a) 3.08; (b) 6070; (c) 7.005",[],"(a) 8 cm = 0.08 m, значит 3.08 m; (b) 6.07 × 1000 = 6070 mL; (c) 5 m = 0.005 km, значит 7.005 km. | Критерии оценивания: по 1 баллу за каждый пропуск; частые ловушки: запись 6007 или 670 в (b), либо 7.05 в (c).","fill","Перевод составных единиц измерения в десятичные одиночные единицы с нулями",null],[1,"Используя карточки с цифрами «5, 0, 3» и карточку с точкой «.» по одному разу каждую, составьте наименьшую возможную десятичную дробь с двумя знаками после точки: ______","0.35",[],"Поставим 0 в разряд единиц, чтобы минимизировать целую часть, меньшую цифру 3 в разряд десятых и 5 в разряд сотых, получим 0.35. | Критерии оценивания: запись 3.05 даёт 0 баллов (0 можно ставить в разряд единиц десятичной дроби!).","fill","Составление наименьшей десятичной дроби с двумя знаками после точки из карточек с цифрами",null],[1,"Округлите следующие числа: (a) Округлите 96 до десятков: ______; (b) Округлите 581 до сотен: ______.","(a) 100; (b) 600",[],"(a) Цифра единиц 6 ≥ 5 округляется вверх, поэтому 90 + 10 = 100; (b) Цифра десятков 8 ≥ 5 округляется вверх до 600. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Округление до ближайших десятков и ближайших сотен",null],[2,"Какое из следующих чисел при округлении до «ближайших сотен» даёт 35000?","34991",["35711","34063","35528"],"Смотрим на цифру десятков при округлении до сотен: 35711 → 35700; 34063 → 34100; 35528 → 35500; у числа 34991 цифра десятков 9 округляется вверх, перенося единицу в разряд сотен (9 + 1 = 10) и далее в разряд тысяч, что даёт 35000! | Критерии оценивания: балл выставляется за выбор 34991.","mc","Ловушка округления с последовательным переносом через разряд (34991 → 35000)",null],[3,"По записям магазина было продано около 60 единиц товара (округлено до ближайших десятков). Чему равна разность между «наибольшим» и «наименьшим» возможным фактическим количеством продаж?","9 штук",["5 штук","10 штук","11 штук"],"Целые числа, которые округляются до 60 с точностью до десятков, лежат от 55 до 64. Разность между наибольшим (64) и наименьшим (55) составляет 64 - 55 = 9 штук. | Критерии оценивания: балл выставляется за выбор 9 штук; многие ученики ошибочно включают 65 и отвечают 10 штук.","mc","Нахождение верхней и нижней границ по числу, округлённому до десятков",null]],"MATH-P4-10-DEC2":[[1,"8 + 7.65 = ?","15.65",[],"Представим 8 как 8.00 и выровняем десятичные точки: 8.00 + 7.65 = 15.65. | Критерии оценивания: неверное выравнивание 8 с разрядом сотых (запись 7.73) даёт 0 баллов.","fill","Сложение целого числа и десятичной дроби (выравнивание десятичных точек)",null],[1,"6.04 + 8.16 = ?","14.2",[],"6.04 + 8.16 = 14.20; убираем лишний ноль в конце и пишем 14.2. | Критерии оценивания: на экзаменах в начальной школе Гонконга требуется отбрасывать незначащие нули в конце десятичной дроби (если не задано точное число знаков после точки).","fill","Сложение десятичных дробей с двумя знаками после точки и отбрасывание нуля в конце",null],[1,"12 - 4.78 = ?","7.22",[],"12.00 - 4.78 = 7.22. | Критерии оценивания: частая ошибка — сносить .78 без вычитания и писать 8.78 (даёт 0 баллов).","fill","Вычитание десятичной дроби с двумя знаками из целого числа с заимствованием",null],[2,"Чему равна разность между значениями, которые обозначают две цифры «5» в числе «15.56»? ______","4.5",[],"Цифра «5» в разряде единиц обозначает 5, а цифра «5» в разряде десятых обозначает 0.5; их разность равна 5 - 0.5 = 4.5. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Разность между значениями одной и той же цифры в разных разрядах десятичной дроби",null],[2,"18.45 - 21.6 + 3.21 = ?","0.06",[],"Сначала выполним сложение, чтобы избежать отрицательных чисел: (18.45 + 3.21) - 21.6 = 21.66 - 21.6 = 0.06. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Перестановка слагаемых/вычитаемых в десятичных дробях во избежание отрицательных чисел",null],[3,"Если 20.54 - 15.7 + ▲ = 24.1, то ▲ = ______.","19.26",[],"Сначала вычислим известную часть слева: 20.54 - 15.7 = 4.84; значит 4.84 + ▲ = 24.1, откуда ▲ = 24.1 - 4.84 = 19.26. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Обратное вычисление для нахождения неизвестного в смешанных действиях с десятичными дробями",null],[2,"Г-н Чань проехал на велосипеде 2400 m из города A в город B, а затем проехал 2 km 850 m до города C. Всего он проехал ______ km (запишите ответ в виде десятичной дроби).","5.25",[],"2400 m = 2.4 km; 2 km 850 m = 2.85 km; 2.4 + 2.85 = 5.25 km. | Критерии оценивания: запишите ответ десятичной дробью в km (отбросьте лишний ноль в конце).","fill","Перевод единиц длины в десятичные дроби и сложение (m и km)",null]],"MATH-P4-12-AREA1":[[1,"Площадь гонконгской банкноты достоинством $20 составляет около 98 ______.","квадратных сантиметров",["сантиметров","метров","квадратных метров"],"Площадь должна измеряться в «квадратных» единицах; размер банкноты около 14 cm × 7 cm ≈ 98 квадратных сантиметров. | Критерии оценивания: балл выставляется за выбор «квадратных сантиметров».","mc","Различение единиц длины и единиц площади",null],[1,"Квадратная деревянная доска имеет длину стороны 8 m. Чему равна её площадь в m²?","64 m²",["16 m²","32 m²","80 m²"],"Площадь квадрата = сторона × сторона = 8 × 8 = 64 m² (32 m — это периметр, а не площадь). | Критерии оценивания: балл выставляется за выбор 64 m².","mc","Путаница между площадью и периметром квадрата (8×8 против 8×4)",null],[1,"Прямоугольный картон имеет площадь 96 cm² и ширину 8 cm. Его длина равна ______ cm.","12",[],"Длина = Площадь ÷ Ширина = 96 ÷ 8 = 12 cm. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Нахождение длины прямоугольника по площади и ширине",null],[1,"Прямоугольный газон имеет длину 36 m, а его ширина равна половине его длины. Чему равна площадь этого газона в m²?","648 m²",[],"Ширина = 36 ÷ 2 = 18 (m)\nПлощадь газона: 36 × (36 ÷ 2) = 36 × 18 = 648 (m²)\nОтвет: Площадь этого газона составляет 648 m². | Критерии оценивания: требуются выражение в строчку, единицы измерения и итоговое предложение.","word","Ширина равна половине длины, затем вычисление площади",null],[1,"Посмотрите на закрашенную фигуру на клетчатой бумаге (каждый маленький квадрат имеет сторону 1 cm и площадь 1 cm²): всего закрашено 11 целых квадратов и 4 треугольника-половинки квадрата. Площадь закрашенной части равна ______ cm².","13",[],"4 половинки квадрата образуют 2 целых квадрата; общая площадь = 11 + 2 = 13 cm². | Критерии оценивания: балл выставляется за правильный ответ.","fill","Подсчёт квадратов на клетчатой бумаге (2 половинки = 1 целый квадрат)",{"kind":"grid_count_area","cellCm":1,"fullCells":11,"halfCells":4}],[1,"Учитель разрезает большой лист бумаги для рисования поровну на 4 части, и каждая часть представляет собой квадрат со стороной 9 cm. Какова была первоначальная площадь большого листа бумаги в cm²?","324 cm²",[],"Первоначальная площадь листа бумаги: 9 × 9 × 4 = 81 × 4 = 324 (cm²)\nОтвет: Первоначальная площадь большого листа бумаги составляла 324 cm². | Критерии оценивания: частая ошибка — вычисление 9 × 4 = 36 (ошибочное нахождение периметра).","word","Нахождение первоначальной площади листа, разрезанного на 4 равных квадрата",null],[2,"Прямоугольный напольный коврик имеет длину 4 m и ширину 200 cm. Площадь этого коврика равна ______ m².","8",[],"Сначала приведём единицы к метрам: 200 cm = 2 m; Площадь = 4 × 2 = 8 m². | Критерии оценивания: прямое вычисление 4 × 200 = 800 даёт 0 баллов!","fill","Разные единицы длины при вычислении площади (сначала перевести cm в m)",null],[2,"Проволоку длиной 1 m согнули так, что получился квадрат. Площадь этого квадрата равна ______ cm².","625",[],"1 m = 100 cm; длина стороны квадрата = 100 ÷ 4 = 25 cm; Площадь = 25 × 25 = 625 cm². | Критерии оценивания: балл выставляется за правильный ответ; двойная ловушка (перевести в 100 cm, разделить на 4 для нахождения стороны, затем возвести в квадрат).","fill","Проволока 1 m согнута в квадрат: перевод единиц + от периметра к площади",null],[2,"Прямоугольный газон имеет периметр 256 m и ширину 58 m. Чему равна площадь этого газона в m²? (Запишите выражение в строчку, вычисления, ответ и итоговое предложение)","4060 m²",[],"Длина прямоугольника = 256 ÷ 2 - 58 = 128 - 58 = 70 (m)\nПлощадь газона: 70 × 58 = 4060 (m²)\nОтвет: Площадь этого газона составляет 4060 m². | Критерии оценивания: нахождение длины (2 балла), нахождение площади (2 балла), единицы измерения и итоговое предложение (2 балла).","word","Нахождение площади по периметру (классическая экзаменационная задача Гонконга)",null],[2,"Из прямоугольного листа цветной бумаги длиной 18 cm и шириной 11 cm вырезали «наибольший» возможный квадрат. Площадь оставшейся части равна ______ cm².","77",[],"Длина стороны наибольшего квадрата равна ширине прямоугольника (11 cm). Оставшаяся часть имеет длину 11 cm и ширину 18 - 11 = 7 cm, поэтому её площадь = 11 × 7 = 77 cm² (или 18×11 - 11×11 = 77). | Критерии оценивания: балл выставляется за правильный ответ.","fill","Вырезание наибольшего квадрата из прямоугольника и нахождение оставшейся площади",null],[1,"(a) 9 L 34 mL = ______ mL; (b) 50 cm 1 mm = ______ mm.","(a) 9034; (b) 501",[],"(a) 9000 + 34 = 9034 mL; (b) 50 × 10 + 1 = 501 mm. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Повторение перевода единиц объёма и длины",null],[1,"Рейс HX101 вылетает из Гонконга в `10:20`, а рейс HX102 вылетает в `16:55`. Разница между временем вылета двух рейсов составляет ______ часов ______ минут.","6, 35",[],"16:55 минус 10:20 = 6 часов 35 минут. | Критерии оценивания: для получения баллов оба пропуска должны быть заполнены верно.","fill","Вычисление интервала времени между вылетами рейсов",null],[2,"Школьные рождественские и новогодние каникулы начинаются 23 декабря и заканчиваются 3 января следующего года (оба дня включительно). Сколько дней длятся каникулы целиком? ______","12",[],"В декабре 31 день: дней в декабре = 31 - 23 + 1 = 9 дней; дней в январе = 3 дня; всего = 9 + 3 = 12 дней. | Критерии оценивания: забыть прибавить 1 (вычислить 31 - 23 = 8) или забыть, что в декабре 31 день, даёт 0 баллов.","fill","Подсчёт дней включительно через смену года (в декабре 31 день)",null]],"MATH-P4-11-PERIM":[[1,"Найдите периметр следующих фигур:\n(a) Периметр квадрата со стороной 7 cm равен ______ cm;\n(b) Периметр прямоугольника длиной 23 m и шириной 11 m равен ______ m.","(a) 28; (b) 68",[],"(a) 7 × 4 = 28 cm; (b) (23 + 11) × 2 = 34 × 2 = 68 m. | Критерии оценивания: по 1 баллу за каждый пропуск; частая ошибка в (b) — забыть умножить на 2 и написать 34 m.","fill","Периметр квадрата и прямоугольника",{"kind":"rect_square_perim","squareSideCm":7,"rectLenM":23,"rectWidM":11}],[1,"Прямоугольная клумба имеет периметр 72 m и длину 22 m. Чему равна её ширина в m?","14 m",["28 m","36 m","50 m"],"Длина + Ширина = 72 ÷ 2 = 36 m; Ширина = 36 - 22 = 14 m. | Критерии оценивания: балл выставляется за выбор 14 m; отвлекающий вариант 50 m = 72 - 22 (забыли разделить на 2).","mc","Нахождение ширины прямоугольника по периметру и длине",null],[2,"Найдите периметр ступенчатой фигуры справа (все углы прямые). Периметр этой фигуры равен ______ cm.","84",[],"Используя метод переноса, сдвинем правые верхние горизонтальные ступеньки вверх, а вертикальные вправо — получится полный прямоугольник 24 cm на 18 cm! Периметр = (24 + 18) × 2 = 84 cm. | Критерии оценивания: балл выставляется за правильный ответ; ученики часто сдаются, так как даны не все длины отдельных ступенек.","fill","Метод переноса для периметра ступенчатой фигуры",{"kind":"staircase_perimeter","totalH":24,"totalW":18,"stepTopW":6,"stepRightH":8}],[3,"Из середины верхнего края прямоугольного листа бумаги длиной 20 cm и шириной 14 cm вырезали прямоугольную выемку шириной 6 cm и глубиной 5 cm (образовалась П-образная фигура). Периметр оставшейся фигуры равен ______ cm.","78",[],"Сдвиг нижнего края выемки (6 cm) вверх восстанавливает исходный верхний край, однако два внутренних вертикальных ребра по 5 cm каждое не компенсируются и их нужно прибавить! Периметр = (20 + 14) × 2 + 5 × 2 = 68 + 10 = 78 cm. | Критерии оценивания: слепое применение приёма для ступенек и ответ 68 cm (пропуск двух внутренних рёбер по 5 cm) даёт 0 баллов!","fill","Периметр вогнутой П-образной фигуры (нужно учитывать два внутренних вертикальных ребра)",{"kind":"concaved_u_perimeter","outerL":20,"outerW":14,"cutW":6,"cutDepth":5}],[3,"3 одинаковых квадрата со стороной 6 cm каждый положили вплотную друг к другу в один ряд, получив большой прямоугольник. Периметр этого большого прямоугольника равен ______ cm.","48",[],"Длина большого прямоугольника = 6 × 3 = 18 cm, ширина = 6 cm; Периметр = (18 + 6) × 2 = 48 cm (нельзя считать 24 × 3 = 72 cm, так как 4 соприкасающиеся стороны скрыты внутри). | Критерии оценивания: сложение периметров 3 квадратов (72 cm) даёт 0 баллов.","fill","Изменение периметра при прикладывании квадратов вплотную (скрытые внутренние стороны)",null]],"MATH-P4-13-AREA2":[[1,"Фигура справа образована прямоугольником 7 cm на 5 cm и квадратом со стороной 4 cm, приложенными друг к другу (без наложения). Общая площадь фигуры равна ______ cm².","51",[],"Площадь прямоугольника = 7 × 5 = 35 cm²; Площадь квадрата = 4 × 4 = 16 cm²; Общая площадь = 35 + 16 = 51 cm². | Критерии оценивания: балл выставляется за правильный ответ.","fill","Метод разбиения для площади Г-образной составной фигуры",{"kind":"composite_l_area","rectA":[7,5],"rectB":[4,4]}],[2,"Две одинаковые прямоугольные карточки (каждая длиной 8 cm и шириной 2 cm) частично перекрываются под прямым углом, образуя крест. Какова общая площадь, покрытая всей фигурой, в cm²?","28 cm²",["16 cm²","24 cm²","32 cm²"],"Сумма площадей двух карточек = 8 × 2 × 2 = 32 cm²; перекрывающаяся область посередине — квадрат со стороной 2 cm (площадь = 2 × 2 = 4 cm²); чистая покрытая площадь = 32 - 4 = 28 cm². | Критерии оценивания: балл выставляется за выбор 28 cm²; отвлекающий вариант 32 cm² проверяет, не забыли ли вычесть площадь перекрытия!","mc","Площадь перекрывающихся фигур (нужно вычесть перекрывающийся квадрат)",{"kind":"overlapping_rects_cross","rectLen":8,"rectWid":2}],[1,"Прямоугольная фоторамка имеет внешние размеры 14 cm в длину и 10 cm в ширину, а внутреннее прямоугольное отверстие для фотографии — 8 cm в длину и 6 cm в ширину. Площадь деревянной рамки (закрашенная часть) равна ______ cm².","92",[],"Площадь большого прямоугольника = 14 × 10 = 140 cm²; Площадь внутреннего пустого отверстия = 8 × 6 = 48 cm²; Закрашенная площадь = 140 - 48 = 92 cm². | Критерии оценивания: балл выставляется за правильный ответ.","fill","Метод вычитания (внешнее минус внутреннее) для площади полой фоторамки",{"kind":"hollow_frame_area","outerL":14,"outerW":10,"innerL":8,"innerW":6}]],"MATH-P4-15-RHOMBUS":[[1,"Согласно включающей классификации четырёхугольников, какой из следующих четырёхугольников является «разновидностью прямоугольника»?","Квадрат",["Ромб","Трапеция","Обычный параллелограмм"],"У квадрата четыре прямых угла, а противоположные стороны равны и параллельны, что полностью соответствует определению прямоугольника. Следовательно, квадрат является разновидностью прямоугольника (а также ромба и параллелограмма). | Критерии оценивания: балл выставляется за выбор «Квадрат».","mc","Включающая иерархия четырёхугольников: квадрат является разновидностью прямоугольника",null],[1,"Какие из следующих свойств являются «общими» для обычного параллелограмма и ромба?\nI. Две пары противоположных сторон равны по длине  II. Две пары противоположных сторон параллельны  III. Все четыре стороны равны по длине","Только I и II",["Только I и III","Только II и III","I, II и III"],"Обе фигуры имеют две пары противоположных сторон, которые параллельны и равны по длине (I и II); однако только у ромба обязательно равны все четыре стороны (III не относится к обычному параллелограмму). | Критерии оценивания: балл выставляется за выбор «Только I и II».","mc","Общие свойства параллелограмма и ромба (выбор I/II/III)",null],[1,"У Цзы Лока есть 3 бамбуковые палочки длиной 5 cm, 5 cm и 8 cm. Чтобы сложить параллелограмм, ему нужна ещё одна бамбуковая палочка длиной ______ cm.","8",[],"Противоположные стороны параллелограмма равны по длине. У него уже есть две палочки по 5 cm и одна палочка 8 cm, поэтому ему нужна ещё одна палочка длиной 8 cm. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Нахождение недостающей палочки-стороны для построения параллелограмма",null],[1,"На сетке 5×5 последовательное соединение четырёх вершин (2, 4), (4, 2), (2, 0) и (0, 2) образует квадрат. Если вместо этого левую и правую вершины сдвинуть внутрь в точки (3, 2) и (1, 2), получится фигура с четырьмя равными сторонами и без прямых углов. Это ______.","ромб",[],"Диагонали делят друг друга пополам под прямым углом, но имеют разную длину (4 единицы по вертикали и 2 единицы по горизонтали). Все четыре наклонные стороны равны, а прямых углов нет, значит это ромб. | Критерии оценивания: балл выставляется за правильный ответ.","fill","Построение ромба на геоборде/сетке (4 равные стороны, без прямых углов)",{"kind":"pinboard_rhombus","grid":5,"points":[[2,4],[4,2],[2,0],[0,2]]}],[1,"У Хоу Хиня есть две деревянные палочки длиной 5 cm и 8 cm. Какую из следующих палочек он должен добавить, чтобы сложить треугольник?","8 cm",["3 cm","13 cm","15 cm"],"Третья сторона должна быть больше разности двух сторон (8 - 5 = 3 cm) и меньше их суммы (8 + 5 = 13 cm), то есть от 4 cm до 12 cm, поэтому подходит 8 cm. | Критерии оценивания: балл выставляется за выбор 8 cm; 3 cm (3+5=8) и 13 cm (5+8=13) лежат на границе и не могут образовать треугольник.","mc","Неравенство треугольника: допустимый диапазон длины третьей стороны",null]],"MATH-P4-16-DISSECT":[[2,"Прикладывая два одинаковых «равнобедренных прямоугольных треугольника» друг к другу равными сторонами, какую из следующих фигур «НЕЛЬЗЯ» получить?","Трапеция",["Квадрат","Параллелограмм","Больший равнобедренный прямоугольный треугольник"],"Прикладывание по гипотенузам даёт квадрат; прикладывание по катетам (сторонам при прямом угле) даёт больший равнобедренный прямоугольный треугольник или параллелограмм; ни при каком расположении нельзя получить трапецию только с одной парой параллельных сторон. | Критерии оценивания: балл выставляется за выбор «Трапеция».","mc","Соединение двух одинаковых равнобедренных прямоугольных треугольников (нельзя получить трапецию)",null],[1,"Если два одинаковых ромба (не являющихся квадратами) соединить вдоль одной стороны, они обязательно образуют ______.","Параллелограмм",["Квадрат","Прямоугольник","Трапеция"],"У ромба противоположные стороны параллельны, а все четыре стороны равны; при прикладывании двух одинаковых ромбов друг к другу верхний/нижний края остаются параллельными и левый/правый края остаются параллельными, образуя параллелограмм. | Критерии оценивания: балл выставляется за выбор «Параллелограмм».","mc","Соединение двух одинаковых ромбов",null],[1,"(a) Из 4 одинаковых равносторонних треугольников можно сложить ______; (b) Из 2 треугольников и 3 прямоугольников можно сложить ______.","(a) треугольная пирамида; (b) треугольная призма",[],"(a) 1 треугольное основание + 3 треугольные боковые грани = треугольная пирамида; (b) 2 треугольных основания + 3 прямоугольные боковые грани = треугольная призма. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Определение объёмных фигур по их плоским граням",null],[3,"Фигура справа составлена из 4 одинаковых маленьких равносторонних треугольников, образующих один большой равносторонний треугольник (1 сверху, 3 в нижнем ряду: вершиной вверх слева, перевёрнутый посередине, вершиной вверх справа). Сколько всего «ромбов» можно насчитать в этой фигуре?","3",[],"Перевёрнутый равносторонний треугольник посередине может образовать пару отдельно с «верхним треугольником», с «нижним левым треугольником» и с «нижним правым треугольником», давая 3 ромба в разных положениях! | Критерии оценивания: пропуск наклонных ромбов и ответ 1 или 2 даёт 0 баллов.","fill","Подсчёт всех ромбов в составной треугольной фигуре без пропусков",{"kind":"equilateral_4_count_rhombus","totalSmallTriangles":4}]],"MATH-P4-17-SYMMETRY":[[2,"Какая из следующих плоских фигур «НЕ» является осесимметричной фигурой (то есть имеет 0 осей симметрии)?","Обычный параллелограмм (не прямоугольник и не ромб)",["Прямоугольник","Ромб","Равнобедренная трапеция"],"У прямоугольника 2 оси симметрии, у ромба — 2, а у равнобедренной трапеции — 1. Обычный параллелограмм нельзя согнуть ни по какой прямой так, чтобы две половины полностью совпали, поэтому у него 0 осей симметрии! | Критерии оценивания: балл выставляется за выбор «Обычный параллелограмм»; ловушка №1 на симметрию в экзаменах начальной школы Гонконга!","mc","Обычный параллелограмм имеет 0 осей симметрии",null],[1,"Запишите количество осей симметрии для каждой плоской фигуры: (a) У квадрата ______; (b) У равностороннего треугольника ______; (c) У прямоугольника (не квадрата) ______.","(a) 4; (b) 3; (c) 2",[],"У квадрата 4 (2 средние линии и 2 диагонали); у равностороннего треугольника 3; у прямоугольника только 2 (при сгибании по диагонали половины не совпадают!). | Критерии оценивания: по 1 баллу за каждый пропуск; на (c) часто ошибочно отвечают 4.","fill","Количество осей симметрии у распространённых многоугольников",null],[1,"Какие из следующих английских букв являются осесимметричными фигурами? (Для получения балла все ответы должны быть верными) `A  F  H  M  N  S  T`","A, H, M, T",[],"У A, M и T по 1 вертикальной оси симметрии; у H 2 оси симметрии; у F, N и S нет осей симметрии (примечание: N и S обладают только поворотной симметрией, но не осевой симметрией). | Критерии оценивания: для получения балла все ответы должны быть верными; ученики часто путают поворотную симметрию (N, S) с осевой симметрией.","fill","Определение осесимметричных английских букв; всё или ничего",null]],"MATH-P4-14-COMPASS8":[[1,"Если Сы Ки сейчас смотрит на «юго-восток (SE)», какое направление находится позади неё?","Северо-запад (NW)",["Юго-запад (SW)","Северо-восток (NE)","Запад (W)"],"Восток противоположен западу, а юг противоположен северу, поэтому направление, противоположное юго-востоку (SE), — северо-запад (NW). | Критерии оценивания: балл выставляется за выбор «Северо-запад (NW)».","mc","Противоположные направления среди 8 сторон горизонта",null],[1,"Цзы Лок смотрит на северо-восток (NE). (a) Повернувшись направо на один прямой угол, он будет смотреть на ______; (b) Если вместо этого он повернётся налево на два прямых угла, он будет смотреть на ______.","(a) Юго-восток (SE); (b) Юго-запад (SW)",[],"8 сторон горизонта по часовой стрелке: N → NE → E → SE → S → SW → W → NW. Каждый прямой угол (90°) сдвигает на 2 шага: поворот на 90° направо от NE приводит к SE; поворот на 180° приводит к противоположному направлению SW. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Повороты на прямые углы (90°/180° по часовой и против часовой стрелки) по 8-точечному компасу",null],[1,"Посмотрите на карту Парка животных (север вверху; сетка 3×3: верхний ряд «Школа, Зал акул, Театр» | средний ряд «Зал панд, Автовокзал, Туалет» | нижний ряд «Буфет, Зал пингвинов, Почта»):\n(a) Почта находится к ______ от Автовокзала;\n(b) Школа находится к ______ от Автовокзала;\n(c) К юго-западу (SW) от Автовокзала находится ______.","(a) Юго-востоку (SE); (b) Северо-западу (NW); (c) Буфет",[],"Принимая Автовокзал за центр отсчёта: Почта (внизу справа) находится к SE; Школа (вверху слева) — к NW; Буфет (внизу слева) — к SW. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Относительное расположение на карте-сетке по 8 сторонам горизонта",{"kind":"grid_map_8dir","northArrow":"up","grid":[["Школа","Зал акул","Театр"],["Зал панд","Автовокзал","Туалет"],["Буфет","Зал пингвинов","Почта"]]}],[2,"На карте-сетке игровой площадки 3×3 (север вверху: верхний ряд «Буфет, Клумба, Теплица» | средний ряд «Точка A, Точка B, Точка C» | нижний ряд «Вход, Точка D, Зал») Саммер стоит к «юго-востоку (SE) от Буфета» и одновременно к «юго-западу (SW) от Теплицы». В какой точке стоит Саммер? ______","Точка B",[],"Диагональ SE от Буфета (вверху слева) проходит через «Точку B, Зал»; диагональ SW от Теплицы (вверху справа) проходит через «Точку B, Вход»; их пересечение — «Точка B». | Критерии оценивания: балл выставляется за правильный ответ.","fill","Нахождение точки пересечения по двум подсказкам направлений компаса",{"kind":"grid_map_8dir","northArrow":"up","grid":[["Буфет","Клумба","Теплица"],["Точка A","Точка B","Точка C"],["Вход","Точка D","Зал"]]}],[2,"Посмотрите на план этажа торгового центра (обратите внимание: стрелка севера N направлена под углом «45° влево вверх»! Сетка 3×3: верхний ряд «Ювелирный, Ресторан, Бутик» | средний ряд «Стойка инфо, Атриум, Одежда» | нижний ряд «Книжный, Туалет, Кафе»):\n(a) Ювелирный находится к ______ от Атриума;\n(b) Ресторан находится к ______ от Атриума;\n(c) Одежда находится к ______ от Атриума.","(a) Северу (N); (b) Северо-востоку (NE); (c) Юго-востоку (SE)",[],"Так как N направлена влево вверх: влево вверх = N, вверх = NE, вправо вверх = E, вправо = SE, вправо вниз = S, вниз = SW, влево вниз = W, влево = NW. Следовательно, Ювелирный (влево вверх) — на N, Ресторан (вверх) — на NE, а Одежда (вправо) — на SE. | Критерии оценивания: по 1 баллу за каждый пропуск; классическая гонконгская ловушка P4 с наклонной стрелкой севера!","fill","Переориентация 8 сторон горизонта при наклонной стрелке севера (45° влево вверх)",{"kind":"grid_map_8dir","northArrow":"up_left","grid":[["Ювелирный","Ресторан","Бутик"],["Стойка инфо","Атриум","Одежда"],["Книжный","Туалет","Кафе"]]}],[2,"На карте района 3×3 (север вверху: верхний ряд «Почта, Парк, Школа» | средний ряд «Книжный, Площадь, Рынок» | нижний ряд «Клиника, Станция, Банк»):\n(a) Книжный находится к юго-западу (SW) от ______;\n(b) Клиника находится к югу (S) от ______.","(a) Парка; (b) Книжного (или Почты)",[],"(a) «Книжный к SW от X» означает, что X находится к NE от Книжного — к NE от Книжного (слева в среднем ряду) находится Парк (посередине в верхнем ряду)!\n(b) Клиника (слева внизу) находится к югу от Книжного (слева в среднем ряду) и Почты (слева вверху). | Критерии оценивания: по 1 баллу за каждый пропуск; частая ошибка в (a) — смотреть на SW от Книжного (обратное направление)!","fill","Обратная формулировка направления: «A находится к SW от ___»",null],[1,"Автобус 45A отправляется от Автовокзала (0, 2), сначала едет на северо-восток (NE) к Парку (1, 1), затем на восток (E) к Торговому центру (2, 1) и наконец на север (N) к Бассейну (2, 0). На «обратном пути» по тому же маршруту от Бассейна обратно к Автовокзалу он едет сначала на ______, затем на ______ и наконец на ______.","Юг (S), Запад (W), Юго-запад (SW)",[],"На каждом участке обратного пути направление ровно противоположное: N → S, E → W, NE → SW. | Критерии оценивания: для получения баллов все три направления должны быть верными.","fill","Обратные направления на многоэтапном автобусном маршруте",{"kind":"bus_route_8dir","northArrow":"up","stops":[{"name":"Автовокзал","pos":[0,2]},{"name":"Парк","pos":[1,1]},{"name":"Торговый центр","pos":[2,1]},{"name":"Бассейн","pos":[2,0]}]}],[3,"На карте нет стрелки севера, но Точка A находится прямо над Точкой B, и известно, что «Точка A находится к юго-востоку (SE) от Точки B». Если Точка C находится прямо справа от Точки B, то Точка C находится к ______ от Точки B.","Юго-западу (SW)",[],"Если направление прямо вверх — это SE, то поворот на 90° по часовой стрелке (прямо вправо) соответствует повороту на 90° по часовой стрелке от SE: SE → S → SW! Значит, Точка C находится к юго-западу (SW) от Точки B. | Критерии оценивания: балл выставляется за правильный ответ; задача повышенного уровня на пространственное вращение.","fill","Определение направления к третьей точке без стрелки севера",null]],"MATH-P4-18-BAR2":[[1,"Посмотрите на горизонтальную столбчатую диаграмму «Закуски, проданные сегодня в буфете» (одно деление обозначает 10 порций): Сэндвич — 30, Сосиска — 20, Крылышки — 60, Сюмай — 70, Рыбные шарики — 100.\n(a) Количество проданных порций Крылышек в ______ раза больше, чем Сэндвичей;\n(b) Сюмай составляют ______ от всех проданных закусок (запишите в несократимом виде).","(a) 2; (b) 1/4",[],"(a) 60 ÷ 30 = 2 раза; (b) Всего = 30 + 20 + 60 + 70 + 100 = 280 порций; Сюмай = 70/280 = 1/4. | Критерии оценивания: отсутствие сокращения в (b) (запись 70/280) снижает баллы.","fill","Чтение горизонтальной столбчатой диаграммы + сокращение дроби",{"kind":"bar_chart","orientation":"horizontal","title":"Закуски, проданные сегодня в буфете","unitPerGrid":10,"items":[{"label":"Сэндвич","value":30},{"label":"Сосиска","value":20},{"label":"Крылышки","value":60},{"label":"Сюмай","value":70},{"label":"Рыбные шарики","value":100}]}],[1,"Посмотрите на столбчатую диаграмму «Любимые предметы учеников» (1 деление обозначает 50 учеников): Китайский — 100, Английский — 50, Математика — 150, Окр. мир — 150, Информатика — 250.\n(a) Сколько всего учеников проголосовало? ______;\n(b) Число учеников, которым нравится Информатика, в ______ раз больше, чем Английский.","(a) 700; (b) 5",[],"(a) 100 + 50 + 150 + 150 + 250 = 700 учеников; (b) 250 ÷ 50 = 5 раз. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Столбчатая диаграмма с крупным масштабом (1 деление = 50)",{"kind":"bar_chart","orientation":"vertical","title":"Любимые предметы учеников","unitPerGrid":50,"items":[{"label":"Китайский","value":100},{"label":"Английский","value":50},{"label":"Математика","value":150},{"label":"Окр. мир","value":150},{"label":"Информатика","value":250}]}],[2,"Школа ведёт учёт учеников, записавшихся в кружки: Латиноамериканские танцы — 118, Духовой оркестр — 104, Настольный теннис — 135, Футбол — 109. Если все числа «округлить до ближайших десятков» перед построением столбчатой диаграммы, где 1 деление обозначает 10 учеников:\n(a) Для Настольного тенниса нужно начертить ______ делений; (b) Для Духового оркестра нужно начертить ______ делений.","(a) 14; (b) 10",[],"135 округляется до 140 (140 ÷ 10 = 14 делений); 104 округляется до 100 (100 ÷ 10 = 10 делений). | Критерии оценивания: по 1 баллу за каждый пропуск; у 135 цифра единиц 5, поэтому нужно округлить вверх до 140!","fill","Округление данных до десятков перед построением столбчатой диаграммы",null],[2,"Магазин одежды округляет продажи разных блузок и рубашек «до ближайших десятков» для составления столбчатой диаграммы, на которой показано около 60 проданных женских блузок. Каким могло быть «фактическое» число проданных женских блузок?","64 штуки",["54 штуки","65 штук","49 штук"],"Числа, округляющиеся до 60 с точностью до десятков, лежат от 55 до 64: 54 → 50, 65 → 70, 49 → 50; только 64 штуки округляются до 60. | Критерии оценивания: балл выставляется за выбор «64 штуки».","mc","Определение возможных фактических значений по округлённому значению на столбчатой диаграмме (60)",null],[1,"Напитки, проданные торговым автоматом за последний час: Яблочный сок — 5 пакетов, Апельсиновый сок — 6 пакетов, Хризантемовый чай (Хриз. чай) — 3 пакета, Виноградный сок — 4 пакета, Зелёный чай — 2 пакета.\n(a) Сколько пакетов «сока» было продано за последний час? ______;\n(b) Сок составил ______ от всех проданных напитков (запишите в несократимом виде).","(a) 15; (b) 3/4",[],"(a) К сокам относятся Яблочный сок, Апельсиновый сок и Виноградный сок: 5 + 6 + 4 = 15 пакетов (чаи не учитываем); (b) Всего напитков = 20 пакетов, поэтому 15/20 = 3/4. | Критерии оценивания: включение Хризантемового чая или Зелёного чая в соки неверно; отсутствие сокращения в (b) снижает баллы.","fill","Отбор категорий перед суммированием (считать только соки, исключая чаи)",{"kind":"bar_chart","orientation":"vertical","title":"Напитки, проданные торговым автоматом (за последний час)","unitPerGrid":1,"items":[{"label":"Яблочный сок","value":5},{"label":"Апельсиновый сок","value":6},{"label":"Хриз. чай","value":3},{"label":"Виноградный сок","value":4},{"label":"Зелёный чай","value":2}]}],[1,"Посмотрите на столбчатую диаграмму «Ежемесячные сбережения четырёх учеников» (1 деление обозначает $20): Алекс $120, Хлоя $160, Райан $90 (4.5 деления), Соня $140.\n(a) Алекс и Хлоя вместе отложили $______;\n(b) Райан отложил на $______ меньше, чем Соня.","(a) 280; (b) 50",[],"(a) 120 + 160 = $280; (b) 140 - 90 = $50. | Критерии оценивания: по 1 баллу за каждый пропуск.","fill","Столбчатая диаграмма с ценой деления $20 и чтением половины деления ($90)",{"kind":"bar_chart","orientation":"vertical","title":"Ежемесячные сбережения четырёх учеников","unitPerGrid":20,"items":[{"label":"Алекс","value":120},{"label":"Хлоя","value":160},{"label":"Райан","value":90},{"label":"Соня","value":140}]}],[3,"Продолжая задачу по данным диаграммы магазина одежды: фактические продажи составили 68 мужских рубашек и 54 женских блузок. Каждая картонная коробка вмещает не более 8 изделий. Чтобы упаковать все мужские рубашки для доставки, понадобится не менее ______ картонных коробок.","9",[],"Упаковываем только мужские рубашки (54 женские блузки — лишнее условие): 68 ÷ 8 = 8 (коробок) … 4 (изделия). Для оставшихся 4 изделий нужна ещё 1 коробка, поэтому понадобится не менее 8 + 1 = 9 коробок. | Критерии оценивания: прибавление женских блузок или отсутствие округления в большую сторону (ответ 8) даёт 0 баллов.","fill","Данные столбчатой диаграммы с лишним условием + логика округления остатка в большую сторону",null]]};
+  Object.keys(ADDON).forEach(function (tid) {
+    B["P4"][tid] = B["P4"][tid] || [];
+    ADDON[tid].forEach(function (row) {
+      B["P4"][tid].push(function () {
+        var svgHtml = (row[7] && H.SVG_EXAM) ? H.SVG_EXAM.render(row[7], "ru") : '';
+        return H.mkQ(row[0], row[1], row[2], row[3], row[4], { mode: row[5], trap: row[6], svg: svgHtml });
+      });
+    });
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+/* __LM_HK_EXAM_ADDON_END__ */

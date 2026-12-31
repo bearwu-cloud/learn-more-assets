@@ -3111,3 +3111,580 @@
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* __LM_HK_EXAM_ADDON_START__ */
+/* ============================================================================
+   LearnMore HK Primary Math — Universal Real-Exam Vector SVG Renderer (P2–P6)
+   Zero-spoiler crisp exam-grade <svg> diagrams for all 105 P2–P6 real-exam SVG specs.
+   Supports all 16 LearnMore languages via H.SVG_EXAM.render(spec, lang).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS = root.LM_MATH_HELPERS || {};
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var SVG_I18N = {
+    'zh-HK': { cols:['百','十','個'], addBeads:'（另加 {n} 粒算珠）', hr:'時', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 個後', pcs:'個', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'陰影', depth:'深', reflex:'反角', inner:'內角', angle:'角', card:'卡紙 1 m × 60 cm（橫 4 格 × 直 3 格）', eachR:'每圓半徑', smallR:'小圓半徑', diag:'📐 試題示意圖' },
+    'zh-CN': { cols:['百','十','个'], addBeads:'（另加 {n} 颗算珠）', hr:'时', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 个后', pcs:'个', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'阴影', depth:'深', reflex:'优角', inner:'内角', angle:'角', card:'卡纸 1 m × 60 cm（横 4 格 × 竖 3 格）', eachR:'每圆半径', smallR:'小圆半径', diag:'📐 试题示意图' },
+    'en':    { cols:['H','T','U'], addBeads:'(+ {n} beads)', hr:':00', ym:'{m}/{y}', wds:['Su','Mo','Tu','We','Th','Fr','Sa'], north:'N', cup:'Cup', before:'Before', after:'After ({n})', pcs:'×', base:'Base', height:'h', top:'Top', bottom:'Base', shaded:'Shaded', depth:'Depth', reflex:'Reflex', inner:'Inner', angle:'∠', card:'Card 1 m × 60 cm (4 × 3)', eachR:'Radius', smallR:'Small r', diag:'📐 Diagram' },
+    'ja':    { cols:['百','十','一'], addBeads:'（＋{n} 玉）', hr:'時', ym:'{y}年{m}月', wds:['日','月','火','水','木','金','土'], north:'北', cup:'カップ', before:'入れる前', after:'{n}個入れた後', pcs:'個', base:'底辺', height:'高さ', top:'上底', bottom:'下底', shaded:'斜線', depth:'深さ', reflex:'優角', inner:'内角', angle:'角', card:'厚紙 1 m × 60 cm（4×3）', eachR:'各半径', smallR:'小円半径', diag:'📐 図' },
+    'ko':    { cols:['백','십','일'], addBeads:'(+{n}알)', hr:'시', ym:'{y}년 {m}월', wds:['일','월','화','수','목','금','토'], north:'북', cup:'비커', before:'넣기 전', after:'{n}개 넣은 후', pcs:'개', base:'밑변', height:'높이', top:'윗변', bottom:'아랫변', shaded:'색칠', depth:'깊이', reflex:'우각', inner:'내각', angle:'각', card:'종이 1 m × 60 cm (4×3)', eachR:'반지름', smallR:'작은 반지름', diag:'📐 그림' },
+    'es':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','X','J','V','S'], north:'N', cup:'Vaso', before:'Antes', after:'Después ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Cóncavo', inner:'Int.', angle:'∠', card:'Cartón 1 m × 60 cm (4×3)', eachR:'Radio', smallR:'Radio p.', diag:'📐 Diagrama' },
+    'it':    { cols:['h','da','u'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['D','L','M','M','G','V','S'], north:'N', cup:'Bicch.', before:'Prima', after:'Dopo ({n})', pcs:'×', base:'Base', height:'h', top:'Base min.', bottom:'Base mag.', shaded:'Area', depth:'Prof.', reflex:'Concavo', inner:'Int.', angle:'∠', card:'Foglio 1 m × 60 cm (4×3)', eachR:'Raggio', smallR:'Raggio p.', diag:'📐 Figura' },
+    'fr':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','M','J','V','S'], north:'N', cup:'Verre', before:'Avant', after:'Après ({n})', pcs:'×', base:'Base', height:'h', top:'Petite b.', bottom:'Grande b.', shaded:'Grisé', depth:'Prof.', reflex:'Rent.', inner:'Int.', angle:'∠', card:'Carton 1 m × 60 cm (4×3)', eachR:'Rayon', smallR:'Petit r', diag:'📐 Schéma' },
+    'de':    { cols:['H','Z','E'], addBeads:'(+{n})', hr:'Uhr', ym:'{m}/{y}', wds:['So','Mo','Di','Mi','Do','Fr','Sa'], north:'N', cup:'Becher', before:'Vorher', after:'Nachher ({n})', pcs:'×', base:'Basis', height:'h', top:'Oben', bottom:'Unten', shaded:'Fläche', depth:'Tiefe', reflex:'Überst.', inner:'Innen', angle:'∠', card:'Pappe 1 m × 60 cm (4×3)', eachR:'Radius', smallR:'Klein r', diag:'📐 Skizze' },
+    'ru':    { cols:['С','Д','Е'], addBeads:'(+{n})', hr:'ч', ym:'{m}.{y}', wds:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], north:'С', cup:'Сосуд', before:'До', after:'После ({n})', pcs:'×', base:'Осн.', height:'h', top:'Верх', bottom:'Низ', shaded:'Закр.', depth:'Глуб.', reflex:'Вып.', inner:'Внутр.', angle:'∠', card:'Картон 1 м × 60 см (4×3)', eachR:'Радиус', smallR:'Мал. r', diag:'📐 Схема' },
+    'pt':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','S','T','Q','Q','S','S'], north:'N', cup:'Copo', before:'Antes', after:'Depois ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Côncavo', inner:'Int.', angle:'∠', card:'Cartão 1 m × 60 cm (4×3)', eachR:'Raio', smallR:'Raio p.', diag:'📐 Diagrama' },
+    'nl':    { cols:['H','T','E'], addBeads:'(+{n})', hr:'u', ym:'{m}/{y}', wds:['Zo','Ma','Di','Wo','Do','Vr','Za'], north:'N', cup:'Maat', before:'Voor', after:'Na ({n})', pcs:'×', base:'Basis', height:'h', top:'Boven', bottom:'Onder', shaded:'Vlak', depth:'Diepte', reflex:'Inspr.', inner:'Binnen', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Straal', smallR:'Kleine r', diag:'📐 Figuur' },
+    'pl':    { cols:['S','D','J'], addBeads:'(+{n})', hr:':00', ym:'{m}.{y}', wds:['Nd','Pn','Wt','Śr','Cz','Pt','So'], north:'N', cup:'Nacz.', before:'Przed', after:'Po ({n})', pcs:'×', base:'Podst.', height:'h', top:'Góra', bottom:'Dół', shaded:'Pole', depth:'Głęb.', reflex:'Wklęsły', inner:'Wewn.', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Promień', smallR:'Mały r', diag:'📐 Rysunek' },
+    'el':    { cols:['Ε','Δ','Μ'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Κ','Δ','Τ','Τ','Π','Π','Σ'], north:'Β', cup:'Δοχ.', before:'Πριν', after:'Μετά ({n})', pcs:'×', base:'Βάση', height:'υ', top:'Άνω β.', bottom:'Κάτω β.', shaded:'Σκιασ.', depth:'Βάθος', reflex:'Μη κυρτή', inner:'Εσωτ.', angle:'∠', card:'Χαρτόνι 1 m × 60 cm (4×3)', eachR:'Ακτίνα', smallR:'Μικρή r', diag:'📐 Σχήμα' },
+    'fi':    { cols:['S','K','Y'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Su','Ma','Ti','Ke','To','Pe','La'], north:'P', cup:'Mitta', before:'Ennen', after:'Jälkeen ({n})', pcs:'×', base:'Kanta', height:'h', top:'Ylä', bottom:'Ala', shaded:'Ala', depth:'Syvyys', reflex:'Kupera', inner:'Sisä', angle:'∠', card:'Pahvi 1 m × 60 cm (4×3)', eachR:'Säde', smallR:'Pieni r', diag:'📐 Kaavio' },
+    'tr':    { cols:['Y','O','B'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], north:'K', cup:'Kap', before:'Önce', after:'Sonra ({n})', pcs:'×', base:'Taban', height:'h', top:'Üst', bottom:'Alt', shaded:'Taralı', depth:'Derin.', reflex:'Geniş+', inner:'İç', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Yarıçap', smallR:'Küçük r', diag:'📐 Şekil' }
+  };
+
+  function getL(lang) {
+    return SVG_I18N[lang] || SVG_I18N['zh-HK'];
+  }
+
+  function renderExamSvg(spec, lang) {
+    if (!spec || !spec.kind) return '';
+    var k = spec.kind;
+    var L = getL(lang || 'zh-HK');
+
+    // 1. Abacus (3/5/6 columns)
+    if (k === 'abacus_3col' || k === 'abacus_5col' || k === 'abacus_6col') {
+      var cols = spec.columns || L.cols;
+      var beads = spec.beads || [];
+      var n = cols.length;
+      var gap = n >= 6 ? 40 : (n === 5 ? 44 : 52);
+      var w = 36 + n * gap;
+      var body = '<rect x="14" y="92" width="' + (w - 28) + '" height="8" rx="3" fill="#92400E" stroke="#1E293B" stroke-width="1.4"/>';
+      for (var i = 0; i < n; i++) {
+        var x = 18 + gap / 2 + i * gap;
+        body += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="92" stroke="#475569" stroke-width="2.2"/>' +
+          '<text x="' + x + '" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(cols[i]) + '</text>';
+        var cnt = Math.min(9, beads[i] || 0);
+        for (var b = 0; b < cnt; b++) {
+          var by = 86 - b * 7.6;
+          body += '<ellipse cx="' + x + '" cy="' + by.toFixed(1) + '" rx="9.5" ry="3.2" fill="#0284C7" stroke="#0F172A" stroke-width="0.9"/>';
+        }
+      }
+      if (spec.addBeads) {
+        body += '<text x="' + (w / 2) + '" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">' + esc(L.addBeads.replace('{n}', spec.addBeads)) + '</text>';
+      }
+      return '<svg viewBox="0 0 ' + w + ' 122" width="' + Math.min(310, w) + '" height="118" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
+
+    // 2. Ruler measurement (cm or mm)
+    if (k === 'ruler_measure' || k === 'ruler_measure_mm') {
+      var maxCm = spec.rulerMaxCm || 15;
+      var items = spec.items || [];
+      var scale = 280 / maxCm;
+      var h = 72 + items.length * 24;
+      var s = '<rect x="18" y="' + (h - 38) + '" width="284" height="28" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>';
+      for (var c = 0; c <= maxCm; c++) {
+        var cx = 20 + c * scale;
+        s += '<line x1="' + cx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + cx.toFixed(1) + '" y2="' + (h - 24) + '" stroke="#1E293B" stroke-width="1.3"/>';
+        if (maxCm <= 10 || c % 2 === 0 || c === maxCm) {
+          s += '<text x="' + cx.toFixed(1) + '" y="' + (h - 13) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">' + c + '</text>';
+        }
+        if (c < maxCm) {
+          var mx = cx + scale / 2;
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + mx.toFixed(1) + '" y2="' + (h - 30) + '" stroke="#64748B" stroke-width="0.9"/>';
+        }
+      }
+      var colors = ['#3B82F6', '#10B981', '#F59E0B'];
+      items.forEach(function (it, idx) {
+        var st = it.startCm != null ? it.startCm : (it.startMm / 10);
+        var en = it.endCm != null ? it.endCm : (it.endMm / 10);
+        var x1 = 20 + st * scale, x2 = 20 + en * scale, y = 14 + idx * 24;
+        s += '<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(8, x2 - x1).toFixed(1) + '" height="14" rx="4" fill="' + colors[idx % 3] + '" opacity="0.85" stroke="#1E293B" stroke-width="1.2"/>' +
+          '<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y + 10.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">' + esc(it.name) + '</text>' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x1.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>' +
+          '<line x1="' + x2.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x2.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      });
+      return '<svg viewBox="0 0 320 ' + h + '" width="310" height="' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 3. Analog clock & clock angle MC
+    if (k === 'analog_clock' || k === 'clock_angle_mc') {
+      function drawClock(cx, cy, r, hr, mn, lbl) {
+        var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var tx = cx + (r - 11) * Math.cos(ang), ty = cy + (r - 11) * Math.sin(ang) + 3.5;
+          out += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (r < 36 ? 7.5 : 10) + '" font-weight="800" fill="#1E293B">' + n + '</text>';
+        }
+        var hAng = (((hr % 12) + mn / 60) * 30 - 90) * Math.PI / 180;
+        var mAng = (mn * 6 - 90) * Math.PI / 180;
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.52 * Math.cos(hAng)).toFixed(1) + '" y2="' + (cy + r * 0.52 * Math.sin(hAng)).toFixed(1) + '" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>';
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.76 * Math.cos(mAng)).toFixed(1) + '" y2="' + (cy + r * 0.76 * Math.sin(mAng)).toFixed(1) + '" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#0F172A"/>';
+        if (lbl) out += '<text x="' + cx + '" y="' + (cy + r + 14) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + esc(lbl) + '</text>';
+        return out;
+      }
+      if (k === 'analog_clock') {
+        return '<svg viewBox="0 0 150 130" width="142" height="124" xmlns="http://www.w3.org/2000/svg">' + drawClock(75, 64, 52, spec.hour || 4, spec.minute || 0, '') + '</svg>';
+      }
+      var clks = spec.clocks || ['2:00', '3:00', '5:00', '6:00'];
+      var letters = ['A', 'B', 'C', 'D'];
+      var allC = clks.map(function (t, i) {
+        var ps = String(t).split(':');
+        return drawClock(42 + i * 78, 44, 32, parseInt(ps[0], 10) || 12, parseInt(ps[1], 10) || 0, letters[i] + '. ' + ps[0] + L.hr);
+      }).join('');
+      return '<svg viewBox="0 0 320 96" width="312" height="94" xmlns="http://www.w3.org/2000/svg">' + allC + '</svg>';
+    }
+
+    // 4. Monthly calendar
+    if (k === 'calendar_month') {
+      var days = spec.days || 31, fw = spec.firstWeekday || 0;
+      var wds = L.wds;
+      var ymTxt = L.ym.replace('{y}', spec.year || 2026).replace('{m}', spec.month || 5);
+      var s = '<rect x="10" y="6" width="238" height="22" rx="4" fill="#7C583B"/>' +
+        '<text x="129" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">' + esc(ymTxt) + '</text>';
+      for (var i = 0; i < 7; i++) {
+        s += '<text x="' + (27 + i * 34) + '" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="' + (i === 0 ? '#DC2626' : '#334155') + '">' + esc(wds[i]) + '</text>';
+      }
+      var row = 0, col = fw;
+      for (var d = 1; d <= days; d++) {
+        s += '<text x="' + (27 + col * 34) + '" y="' + (60 + row * 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (col === 0 ? '#DC2626' : '#0F172A') + '">' + d + '</text>';
+        col++;
+        if (col === 7) { col = 0; row++; }
+      }
+      var ch = 66 + (row + 1) * 19;
+      return '<svg viewBox="0 0 258 ' + ch + '" width="248" height="' + ch + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 5. Compass 4-dir / 8-dir grid map & bus route
+    if (k === 'grid_map_4dir' || k === 'grid_map_8dir' || k === 'bus_route_8dir') {
+      var grid = spec.grid || [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      var arrow = spec.northArrow || 'up';
+      var rot = arrow === 'left' ? -90 : (arrow === 'up_left' ? -45 : (arrow === 'right' ? 90 : (arrow === 'down' ? 180 : 0)));
+      var s = '<g transform="translate(278,34) rotate(' + rot + ')"><circle cx="0" cy="0" r="18" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/><path d="M0 -13 L5 2 L0 -1 L-5 2 Z" fill="#DC2626"/><text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400E">' + esc(L.north) + '</text></g>';
+      if (k === 'bus_route_8dir' && Array.isArray(spec.stops)) {
+        var pts = spec.stops.map(function (st) { return [40 + st.pos[0] * 85, 28 + st.pos[1] * 42, st.name]; });
+        for (var i = 0; i < pts.length - 1; i++) {
+          s += '<line x1="' + pts[i][0] + '" y1="' + pts[i][1] + '" x2="' + pts[i + 1][0] + '" y2="' + pts[i + 1][1] + '" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="4,2"/>';
+        }
+        pts.forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#0284C7"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">' + esc(p[2]) + '</text>';
+        });
+        return '<svg viewBox="0 0 310 135" width="300" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 0; c < grid[r].length; c++) {
+          var gx = 12 + c * 80, gy = 10 + r * 38;
+          var txt = String(grid[r][c] || '');
+          var fsz = txt.length > 9 ? 8 : (txt.length > 6 ? 9 : 10.5);
+          s += '<rect x="' + gx + '" y="' + gy + '" width="74" height="32" rx="6" fill="#FFFDF9" stroke="#94A3B8" stroke-width="1.3"/>' +
+            '<text x="' + (gx + 37) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="800" fill="#0F172A">' + esc(txt) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 310 132" width="304" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 6. Bar chart / Compound bar chart / Pictogram
+    if (k === 'bar_chart' || k === 'compound_bar_chart' || k === 'pictogram_1to1') {
+      var items = spec.items || [];
+      var title = spec.title || '';
+      var s = '<text x="160" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(title) + '</text>';
+      if (k === 'pictogram_1to1') {
+        var ph = 32 + items.length * 22;
+        items.forEach(function (it, idx) {
+          var y = 34 + idx * 22;
+          var lb = String(it.label || '');
+          s += '<text x="74" y="' + y + '" text-anchor="end" font-size="' + (lb.length > 8 ? 8.5 : 10) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+          for (var j = 0; j < Math.min(12, it.count || 0); j++) {
+            s += '<circle cx="' + (88 + j * 17) + '" cy="' + (y - 3.5) + '" r="5.8" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>';
+          }
+        });
+        return '<svg viewBox="0 0 310 ' + ph + '" width="302" height="' + ph + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'compound_bar_chart') {
+        var maxV = 10;
+        items.forEach(function (it) { maxV = Math.max(maxV, it.v1 || 0, it.v2 || 0, spec.style === 'stacked' ? (it.v1 + it.v2) : 0); });
+        var ser = spec.series || ['A', 'B'];
+        s += '<rect x="175" y="20" width="9" height="9" fill="#2563EB"/><text x="187" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[0]) + '</text>' +
+          '<rect x="245" y="20" width="9" height="9" fill="#F59E0B"/><text x="257" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[1]) + '</text>' +
+          '<line x1="36" y1="32" x2="36" y2="112" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="112" x2="302" y2="112" stroke="#334155" stroke-width="1.4"/>';
+        var bw = 250 / Math.max(1, items.length);
+        items.forEach(function (it, i) {
+          var bx = 46 + i * bw;
+          var h1 = Math.round(((it.v1 || 0) / maxV) * 72);
+          var h2 = Math.round(((it.v2 || 0) / maxV) * 72);
+          if (spec.style === 'stacked') {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="24" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + bx + '" y="' + (112 - h1 - h2) + '" width="24" height="' + h2 + '" fill="#F59E0B"/>';
+          } else {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="14" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + (bx + 16) + '" y="' + (112 - h2) + '" width="14" height="' + h2 + '" fill="#F59E0B"/>';
+          }
+          s += '<text x="' + (bx + 14) + '" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">' + esc(it.label) + '</text>';
+        });
+        return '<svg viewBox="0 0 320 134" width="310" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var mx = 1;
+      items.forEach(function (it) { mx = Math.max(mx, it.value || 0); });
+      s += '<line x1="38" y1="24" x2="38" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="38" y1="108" x2="304" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var stepX = 256 / Math.max(1, items.length);
+      items.forEach(function (it, i) {
+        var x = 48 + i * stepX, bh = Math.round(((it.value || 0) / mx) * 74);
+        var lb = String(it.label || '');
+        s += '<rect x="' + x + '" y="' + (108 - bh) + '" width="' + Math.min(28, stepX - 14) + '" height="' + bh + '" rx="2" fill="#0284C7"/>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="' + (104 - bh) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">' + it.value + '</text>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="122" text-anchor="middle" font-size="' + (lb.length > 7 ? 8 : 9) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 7. Line chart & Travel graph
+    if (k === 'line_chart' || k === 'travel_graph') {
+      var pts = k === 'travel_graph'
+        ? (spec.points || []).map(function (p) { return { label: p[0], value: p[1] }; })
+        : (spec.items || []);
+      var mx = 1;
+      pts.forEach(function (p) { mx = Math.max(mx, p.value || 0); });
+      var s = '<text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>' +
+        '<line x1="36" y1="24" x2="36" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="108" x2="302" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var coords = pts.map(function (p, i) {
+        var x = 44 + (pts.length > 1 ? i * (248 / (pts.length - 1)) : 0);
+        var y = 108 - ((p.value || 0) / mx) * 76;
+        return [x, y, p.label, p.value];
+      });
+      s += '<polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="' + coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + '"/>';
+      coords.forEach(function (c) {
+        s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.4" fill="#DC2626"/>' +
+          '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F172A">' + c[3] + '</text>' +
+          '<text x="' + c[0].toFixed(1) + '" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">' + esc(c[2]) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 8. Pie chart (pct or angles)
+    if (k === 'pie_chart' || k === 'pie_chart_angles') {
+      var slices = spec.slices || [];
+      var cols = ['#3B82F6', '#F59E0B', '#10B981', '#EC4899', '#8B5CF6'];
+      var cx = 74, cy = 66, r = 46, cur = -90;
+      var s = '<text x="155" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>';
+      slices.forEach(function (sl, idx) {
+        var sweep = sl.deg != null ? sl.deg : (sl.pct * 3.6);
+        var a1 = cur * Math.PI / 180, a2 = (cur + sweep) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="' + cols[idx % cols.length] + '" stroke="#FFF" stroke-width="1.4"/>';
+        var ly = 32 + idx * 18;
+        s += '<rect x="142" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + cols[idx % cols.length] + '"/>' +
+          '<text x="157" y="' + ly + '" font-size="10" font-weight="800" fill="#1E293B">' + esc(sl.label) + ' ' + (sl.deg != null ? (sl.deg + '°') : (sl.pct + '%')) + '</text>';
+        cur += sweep;
+      });
+      return '<svg viewBox="0 0 310 124" width="300" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 9. Measuring cups & Displacement
+    if (k === 'measuring_cup' || k === 'measuring_cup_compare' || k === 'measuring_cup_multi' || k === 'displacement_cup') {
+      function cup(x, maxMl, wMl, lbl) {
+        var h = Math.round(Math.min(1, wMl / maxMl) * 66);
+        return '<rect x="' + x + '" y="24" width="58" height="72" rx="3" fill="#FFF" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="' + (x + 1.5) + '" y="' + (95 - h) + '" width="55" height="' + h + '" fill="#7DD3FC" opacity="0.85"/>' +
+          '<text x="' + (x + 29) + '" y="18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">' + esc(lbl || (maxMl + ' mL')) + '</text>' +
+          '<text x="' + (x + 29) + '" y="' + (92 - h) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">' + wMl + ' mL</text>';
+      }
+      if (k === 'measuring_cup') {
+        return '<svg viewBox="0 0 140 108" width="136" height="104" xmlns="http://www.w3.org/2000/svg">' + cup(41, spec.maxMl || 500, spec.waterMl || 350, (spec.maxMl || 500) + ' mL ' + L.cup) + '</svg>';
+      }
+      if (k === 'displacement_cup') {
+        return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          cup(22, spec.maxMl || 1000, spec.beforeMl || 450, L.before) +
+          '<text x="115" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#64748B">→</text>' +
+          cup(142, spec.maxMl || 1000, spec.afterMl || 790, L.after.replace('{n}', spec.itemCount || 1)) + '</svg>';
+      }
+      if (k === 'measuring_cup_compare') {
+        return '<svg viewBox="0 0 230 110" width="224" height="106" xmlns="http://www.w3.org/2000/svg">' +
+          cup(26, spec.cupA.maxMl, spec.cupA.waterMl, spec.cupA.name) +
+          cup(136, spec.cupB.maxMl, spec.cupB.waterMl, spec.cupB.name) + '</svg>';
+      }
+      var cs = (spec.cups || []).map(function (c, i) { return cup(28 + i * 86, c.maxMl, c.waterMl, L.cup + ' ' + (i + 1)); }).join('');
+      return '<svg viewBox="0 0 210 108" width="204" height="104" xmlns="http://www.w3.org/2000/svg">' + cs + '</svg>';
+    }
+
+    // 10. Circles, Semicircles, Quarter-circles, Annulus, Square-minus-circle
+    if (k === 'semicircle_perimeter' && H.SVG) return H.SVG.semiOrTrack('semi_d', spec.diameterM || 28, 0, 'm');
+    if (k === 'quarter_circle_perimeter' && H.SVG) return H.SVG.semiOrTrack('quarter', spec.radiusCm || 10, 0, 'cm');
+    if (k === 'concentric_ring_area' && H.SVG) return H.SVG.ringOrSquare('ring', spec.outerRCm || 10, spec.innerRCm || 6, 'm');
+    if (k === 'square_minus_circle_corners' && H.SVG) return H.SVG.ringOrSquare('sq_minus_c', spec.squareSideCm || 20, 0, 'cm');
+    if (k === 'circle_parts' && H.SVG) return H.SVG.circle(spec.radiusCm || 8, false, 'cm');
+
+    // 11. Balance scale / symbols
+    if (k === 'balance_scale' || k === 'balance_symbols') {
+      var lTxt = k === 'balance_scale'
+        ? (spec.left[0].count + ' × ' + spec.left[0].item)
+        : (spec.left.count + ' ' + L.pcs + ' ' + spec.left.symbol);
+      var rTxt = k === 'balance_scale'
+        ? (spec.rightWeightsG || []).map(function (w) { return w + 'g'; }).join(' + ')
+        : (spec.right.count + ' ' + L.pcs + ' ' + spec.right.symbol);
+      return '<svg viewBox="0 0 280 94" width="272" height="92" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="140,48 124,84 156,84" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>' +
+        '<line x1="36" y1="48" x2="244" y2="48" stroke="#1E293B" stroke-width="3"/>' +
+        '<rect x="20" y="20" width="96" height="26" rx="6" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/>' +
+        '<text x="68" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">' + esc(lTxt) + '</text>' +
+        '<rect x="156" y="20" width="112" height="26" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>' +
+        '<text x="212" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A">' + esc(rTxt) + '</text>' +
+      '</svg>';
+    }
+
+    // 12. Fraction grids & Decimal hundred grid
+    if (k === 'fraction_grid' || k === 'equivalent_fraction_bars' || k === 'decimal_hundred_grid' || k === 'fraction_grid_diagonal') {
+      if (k === 'fraction_grid') {
+        var r = spec.rows || 2, c = spec.cols || 5, sh = spec.shaded || 3, cells = '';
+        for (var i = 0; i < r * c; i++) {
+          var rx = 20 + (i % c) * 34, ry = 14 + Math.floor(i / c) * 34;
+          cells += '<rect x="' + rx + '" y="' + ry + '" width="34" height="34" fill="' + (i < sh ? '#60A5FA' : '#FFFFFF') + '" stroke="#1E293B" stroke-width="1.5"/>';
+        }
+        return '<svg viewBox="0 0 ' + (40 + c * 34) + ' ' + (28 + r * 34) + '" width="205" height="94" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+      }
+      if (k === 'equivalent_fraction_bars') {
+        var s = '';
+        [spec.bar1, spec.bar2].forEach(function (b, row) {
+          var bw = 200 / b.parts;
+          for (var i = 0; i < b.parts; i++) {
+            s += '<rect x="' + (24 + i * bw).toFixed(1) + '" y="' + (14 + row * 36) + '" width="' + bw.toFixed(1) + '" height="24" fill="' + (i < b.shaded ? '#38BDF8' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+          }
+        });
+        return '<svg viewBox="0 0 248 84" width="242" height="82" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'decimal_hundred_grid') {
+        var wg = spec.wholeGrids || 2, shH = spec.shadedHundredths || 6, s = '';
+        for (var g = 0; g < wg; g++) {
+          s += '<rect x="' + (14 + g * 72) + '" y="14" width="60" height="60" fill="#2563EB" stroke="#1E293B" stroke-width="1.6"/>' +
+            '<text x="' + (44 + g * 72) + '" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">1</text>';
+        }
+        var gx = 14 + wg * 72;
+        s += '<rect x="' + gx + '" y="14" width="60" height="60" fill="#FFF" stroke="#1E293B" stroke-width="1.6"/>';
+        for (var i = 0; i < shH; i++) {
+          s += '<rect x="' + (gx + (i % 10) * 6) + '" y="' + (14 + Math.floor(i / 10) * 6) + '" width="6" height="6" fill="#2563EB"/>';
+        }
+        for (var l = 1; l < 10; l++) {
+          s += '<line x1="' + (gx + l * 6) + '" y1="14" x2="' + (gx + l * 6) + '" y2="74" stroke="#CBD5E1" stroke-width="0.6"/>' +
+               '<line x1="' + gx + '" y1="' + (14 + l * 6) + '" x2="' + (gx + 60) + '" y2="' + (14 + l * 6) + '" stroke="#CBD5E1" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 ' + (gx + 76) + ' 88" width="230" height="86" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var s3 = '';
+      for (var i = 0; i < 9; i++) {
+        var cx = 24 + (i % 3) * 32, cy = 10 + Math.floor(i / 3) * 32;
+        s3 += '<rect x="' + cx + '" y="' + cy + '" width="32" height="32" fill="' + (i < (spec.fullCells || 3) ? '#60A5FA' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+      }
+      s3 += '<polygon points="24,42 56,42 24,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>' +
+        '<polygon points="56,42 88,42 56,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>';
+      return '<svg viewBox="0 0 144 114" width="138" height="110" xmlns="http://www.w3.org/2000/svg">' + s3 + '</svg>';
+    }
+
+    // 13. Polygons & Area
+    if (k === 'parallelogram_area' || k === 'parallelogram_find_base' || k === 'parallelogram_find_h' || k === 'parallelogram_alg_area' || k === 'parallelogram_sides') {
+      var bLbl = spec.baseCm ? (spec.baseCm + ' cm') : (spec.baseM ? (spec.baseM + ' m') : (spec.ab ? ('AB=' + spec.ab + ' cm') : (L.base + ' = ?')));
+      var hLbl = spec.heightCm ? (spec.heightCm + ' cm') : (spec.heightM ? (spec.heightM + ' m') : (spec.heightExpr ? (spec.heightExpr + ' m') : ''));
+      var sLbl = spec.slantCm ? (spec.slantCm + ' cm') : (spec.slantM ? (spec.slantM + ' m') : (spec.bc ? ('BC=' + spec.bc + ' cm') : ''));
+      return '<svg viewBox="0 0 240 112" width="232" height="108" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="54,22 204,22 174,88 24,88" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+        (hLbl ? '<line x1="54" y1="22" x2="54" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/><rect x="54" y="78" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.4"/><text x="72" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hLbl) + '</text>' : '') +
+        '<text x="100" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + esc(bLbl) + '</text>' +
+        (sLbl ? '<text x="200" y="62" font-size="10.5" font-weight="800" fill="#475569">' + esc(sLbl) + '</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'obtuse_triangle_ext_height' || k === 'triangle_area_basic') {
+      var bT = (spec.baseCm || 25) + ' cm', hT = (spec.heightCm || 24) + ' cm';
+      if (k === 'obtuse_triangle_ext_height') {
+        return '<svg viewBox="0 0 260 114" width="250" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="44,20 130,86 236,86" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="44" y1="86" x2="130" y2="86" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>' +
+          '<line x1="44" y1="20" x2="44" y2="86" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+          '<rect x="44" y="76" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.3"/>' +
+          '<text x="22" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(hT) + '</text>' +
+          '<text x="87" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">' + (spec.extCm || 20) + ' cm</text>' +
+          '<text x="183" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 220 110" width="212" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="104,18 28,88 192,88" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+        '<line x1="104" y1="18" x2="104" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+        '<text x="128" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hT) + '</text>' +
+        '<text x="110" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+      '</svg>';
+    }
+    if (k === 'trapezium_area' || k === 'trapezium_shaded_tri_height' || k === 'isosceles_trapezium' || k === 'isosceles_trapezium_alg') {
+      var u = spec.topM ? 'm' : 'cm';
+      var topV = (spec.topM || spec.topCm || 12) + ' ' + u;
+      var botV = (spec.bottomM || spec.bottomCm || (spec.topCm && spec.bottomRatio ? '?' : 18)) + (spec.bottomRatio ? '' : (' ' + u));
+      var hV = spec.heightM ? (spec.heightM + ' m') : (spec.heightCm ? (spec.heightCm + ' cm') : '');
+      return '<svg viewBox="0 0 240 114" width="232" height="110" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="62,24 178,24 212,88 28,88" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>' +
+        (k === 'trapezium_shaded_tri_height' ? '<polygon points="62,24 212,88 28,88" fill="#93C5FD" opacity="0.65" stroke="#1D4ED8" stroke-width="1.4"/><text x="112" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#1E3A8A">' + esc(L.shaded) + ' ' + spec.triAreaCm2 + ' cm²</text>' : '') +
+        (hV ? '<line x1="62" y1="24" x2="62" y2="88" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="82" y="60" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hV) + '</text>' : '') +
+        '<text x="120" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.top) + ' ' + esc(topV) + '</text>' +
+        '<text x="120" y="105" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.bottom) + ' ' + esc(botV) + '</text>' +
+        (spec.legExpr ? '<text x="34" y="58" font-size="11" font-weight="800" fill="#DC2626">' + esc(spec.legExpr) + ' cm</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'staircase_perimeter' || k === 'concaved_u_perimeter' || k === 'composite_l_area' || k === 'hollow_frame_area' || k === 'overlapping_rects_cross') {
+      if (k === 'staircase_perimeter') {
+        return '<svg viewBox="0 0 210 116" width="202" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 48 16 L 106 16 L 106 44 L 146 44 L 146 68 L 178 68 L 178 96 L 48 96 Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="24" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalH || 24) + ' cm</text>' +
+          '<text x="113" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalW || 18) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'concaved_u_perimeter') {
+        return '<svg viewBox="0 0 220 116" width="212" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 38 18 L 86 18 L 86 48 L 134 48 L 134 18 L 182 18 L 182 96 L 38 96 Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="18" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerW || 14) + ' cm</text>' +
+          '<text x="110" y="111" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerL || 20) + ' cm</text>' +
+          '<text x="110" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">' + esc(L.depth) + ' ' + (spec.cutDepth || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'overlapping_rects_cross') {
+        return '<svg viewBox="0 0 180 116" width="174" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="44" width="128" height="28" fill="#93C5FD" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="10" width="28" height="96" fill="#FDE68A" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="44" width="28" height="28" fill="#86EFAC" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="164" y="62" font-size="10" font-weight="800" fill="#0F172A">' + (spec.rectWid || 2) + '</text>' +
+        '</svg>';
+      }
+      if (k === 'hollow_frame_area') {
+        return '<svg viewBox="0 0 210 114" width="202" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="35" y="16" width="140" height="80" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>' +
+          '<rect x="65" y="34" width="80" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="105" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.outerL + ' × ' + spec.outerW + ' cm</text>' +
+          '<text x="105" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">' + spec.innerL + ' × ' + spec.innerW + ' cm</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 210 110" width="202" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="36" y="18" width="84" height="60" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>' +
+        '<rect x="120" y="30" width="48" height="48" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>' +
+        '<text x="78" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectA[0] + '×' + spec.rectA[1] + '</text>' +
+        '<text x="144" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectB[0] + '×' + spec.rectB[1] + '</text>' +
+      '</svg>';
+    }
+
+    // 14. Reflex angle / Angle compare
+    if (k === 'reflex_angle_measure' || k === 'angle_compare') {
+      if (k === 'reflex_angle_measure') {
+        return '<svg viewBox="0 0 200 112" width="194" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="100" y1="60" x2="166" y2="60" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<line x1="100" y1="60" x2="64" y2="18" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<path d="M 128 60 A 28 28 0 1 1 82 38" fill="none" stroke="#DC2626" stroke-width="2.2"/>' +
+          '<text x="100" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.reflex) + ' ' + esc(spec.label || 'PQR') + ' (' + esc(L.inner) + ' ' + (spec.innerDeg || 115) + '°)</text>' +
+        '</svg>';
+      }
+      var angs = spec.angles || [{ label: 'A', deg: 55 }, { label: 'B', deg: 125 }, { label: 'C', deg: 90 }];
+      var s = angs.map(function (a, i) {
+        var x = 44 + i * 96, y = 74, rad = a.deg * Math.PI / 180, len = i === 0 ? 44 : 34;
+        return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(rad)).toFixed(1) + '" y2="' + (y - len * Math.sin(rad)).toFixed(1) + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="' + (x + 12) + '" y="94" font-size="11" font-weight="800" fill="#0F172A">' + esc(L.angle) + ' ' + esc(a.label) + '</text>';
+      }).join('');
+      return '<svg viewBox="0 0 300 104" width="292" height="100" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 15. Cube net / Circles
+    if (k === 'cube_net_opposite_face' || k === 'paper_cut_cube_net') {
+      var sz = 28, ox = 60, oy = 14;
+      var lb = spec.labels || { top: 'A', row: ['B', 'C', 'D', 'E'], bottom: 'F' };
+      var cells = [[1, 0, lb.top], [0, 1, lb.row[0]], [1, 1, lb.row[1]], [2, 1, lb.row[2]], [3, 1, lb.row[3]], [1, 2, lb.bottom]];
+      var s = cells.map(function (c) {
+        var x = ox + c[0] * sz, y = oy + c[1] * sz;
+        return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#E0F2FE" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="' + (x + sz / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0F172A">' + esc(k === 'paper_cut_cube_net' ? '' : c[2]) + '</text>';
+      }).join('');
+      if (k === 'paper_cut_cube_net') {
+        s = '<rect x="44" y="8" width="150" height="96" fill="#FFFDF9" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,2"/>' + s +
+          '<text x="119" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#78350F">' + esc(L.card) + '</text>';
+        return '<svg viewBox="0 0 240 124" width="234" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+    if (k === 'four_overlapping_circles_line' || k === 'square_four_circles' || k === 'rect_two_circles' || k === 'three_tangent_circles_triangle' || k === 'nested_3_circles_in_square') {
+      if (k === 'four_overlapping_circles_line') {
+        var s = '';
+        for (var i = 0; i < 4; i++) {
+          var cx = 56 + i * 38;
+          s += '<circle cx="' + cx + '" cy="52" r="38" fill="none" stroke="#0284C7" stroke-width="2"/><circle cx="' + cx + '" cy="52" r="2.5" fill="#DC2626"/>';
+        }
+        s += '<line x1="18" y1="98" x2="208" y2="98" stroke="#1E293B" stroke-width="1.6"/><text x="113" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">AB = ' + (spec.totalLenCm || 80) + ' cm</text>';
+        return '<svg viewBox="0 0 226 118" width="220" height="114" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'square_four_circles') {
+        return '<svg viewBox="0 0 140 124" width="136" height="120" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="10" width="88" height="88" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="48" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="48" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.eachR) + ' ' + (spec.radiusCm || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'rect_two_circles') {
+        return '<svg viewBox="0 0 200 108" width="194" height="104" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="24" y="14" width="144" height="72" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="60" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="132" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="184" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + (spec.rectWidthBC || 12) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'three_tangent_circles_triangle') {
+        return '<svg viewBox="0 0 220 120" width="212" height="116" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="64" cy="64" r="42" fill="#E0F2FE" opacity="0.65" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="134" cy="64" r="28" fill="#FEF3C7" opacity="0.7" stroke="#D97706" stroke-width="1.6"/>' +
+          '<circle cx="116" cy="24" r="16" fill="#DCFCE7" opacity="0.75" stroke="#16A34A" stroke-width="1.6"/>' +
+          '<polygon points="64,64 134,64 116,24" fill="none" stroke="#DC2626" stroke-width="2"/>' +
+          '<text x="64" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">X</text>' +
+          '<text x="134" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Y</text>' +
+          '<text x="116" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Z</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 140 120" width="136" height="116" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="24" y="10" width="92" height="92" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+        '<circle cx="70" cy="56" r="46" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+        '<circle cx="93" cy="56" r="23" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+        '<circle cx="104.5" cy="56" r="11.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>' +
+        '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.smallR) + ' ' + (spec.smallRadiusCm || 3) + ' cm</text>' +
+      '</svg>';
+    }
+
+    // 16. Clean schematic fallback
+    var labelParts = [];
+    Object.keys(spec).forEach(function (key) {
+      if (key === 'kind') return;
+      var v = spec[key];
+      if (typeof v === 'string' || typeof v === 'number') labelParts.push(key + ': ' + v);
+    });
+    return '<svg viewBox="0 0 280 54" width="272" height="52" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="4" y="4" width="272" height="46" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,3"/>' +
+      '<text x="140" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">' + esc(L.diag) + ' (' + esc(k) + ')</text>' +
+      '<text x="140" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">' + esc(labelParts.slice(0, 4).join(' | ')) + '</text>' +
+    '</svg>';
+  }
+
+  H.SVG_EXAM = { render: renderExamSvg };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS;
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  var B = root.LM_MATH_BANKS_BY_LANG["tr"] = root.LM_MATH_BANKS_BY_LANG["tr"] || {};
+  B["P3"] = B["P3"] || {};
+  var ADDON = {"MATH-P3-01-NUM5D":[[1,"\"60028\" sayısını yazı ile yazınız: ______","altmış bin yirmi sekiz",[],"On binler basamağında 6 (altmış bin), binler ve yüzler basamaklarında 0, onlar ve birler basamaklarında ise yirmi sekiz vardır; bu yüzden \"altmış bin yirmi sekiz\" şeklinde okunur. | Puanlama notu: Yanlış yazım veya basamakların eksik/hatalı okunması 0 puan alır.","fill","Ardışık iç sıfırlar içeren sayıları okuma ve yazma",null],[1,"\"doksan üç bin kırk\" sayısını rakamlarla yazınız: ______","93040",[],"On binler basamağında 9, binler basamağında 3, yüzler basamağında 0, onlar basamağında 4 ve birler basamağında 0 bulunması 93040 sayısını verir. | Puanlama notu: Herhangi bir rakam yanlışsa 0 puan verilir.","fill","Rakamla yazarken iç ve sondaki sıfırlar",null],[1,"\"74815\" sayısında: (a) \"4\" rakamı ______ basamağındadır; (b) \"7\" rakamının basamak değeri ______'dir.","(a) binler; (b) 70000",[],"Sağdan sola doğru basamaklar birler, onlar, yüzler, binler ve on binler basamağıdır. \"4\" binler basamağındadır; \"7\" on binler basamağındadır ve basamak değeri 70000'dir. | Puanlama notu: (b) şıkkında \"70000\" yerine \"on binler\" yazılması 0 puan alır.","fill","Basamak adı ile basamak değerini ayırt etme",null],[1,"Aşağıdaki sayılardan hangisinin on binler basamağında \"8\" ve yüzler basamağında \"0\" vardır?","83045",["80345","38045","83405"],"83045 sayısının on binler basamağında 8 ve yüzler basamağında 0 vardır; 80345'te 0 binler basamağındadır; 38045'te 3 on binler basamağındadır; 83405'te 0 onlar basamağındadır. | Puanlama notu: 83045 için puan verilir.","mc","İki basamak değeri koşuluna göre sayıları eleme",null],[1,"Aşağıdaki sayıları küçükten büyüğe doğru sıralayınız (hepsi doğru olmalıdır): 76420, 9986, 76240, 78015","9986 < 76240 < 76420 < 78015",[],"Önce basamak sayısını karşılaştırın: 4 basamaklı 9986 sayısı en küçüktür. Ardından üç 5 basamaklı sayının binler ve yüzler basamaklarını karşılaştırın: 76240 < 76420 < 78015. | Puanlama notu: Tamamı doğru olmalıdır; yaygın bir hata yalnızca baştaki \"9\" rakamına bakıp 9986'yı en büyük sanmaktır.","fill","5 basamaklı sıralamada 4 basamaklı çeldirici; ya hep ya hiç",null],[1,"Abaküsü okuyup gösterilen sayıyı yazınız:\n(a) Rakamlarla: ______; (b) Yazı ile: ______.","(a) 40520; (b) kırk bin beş yüz yirmi",[],"On binler: 4, binler: 0, yüzler: 5, onlar: 2, birler: 0; bu da 40520 sayısını verir ve \"kırk bin beş yüz yirmi\" şeklinde okunur. | Puanlama notu: (a) ve (b) toplam puanın yarısını taşır.","fill","5 sütunlu abaküste sıfır basamak tutucular",{"kind":"abacus_5col","columns":["OnB","B","Y","O","Bi"],"beads":[4,0,5,2,0]}],[2,"Örüntüye göre geriye doğru sayarak boşlukları doldurunuz: 50002, 50001, 50000, ______, ______, ______","49999, 49998, 49997",[],"Her seferinde 1 çıkarın; 50000'den 1 çıkarınca on binler basamağı değişerek 49999 olur, ardından 49998 ve 49997 gelir. | Puanlama notu: Hepsi doğru olmalıdır; yaygın hatalar 59999 veya 4999 yazmaktır.","fill","On binler / binler basamağından onluk bozarak geriye sayma",null],[2,"\"0, 3, 5, 7, 8\" sayı kartlarının her birini birer kez kullanarak en küçük 5 basamaklı çift sayıyı oluşturunuz: ______","30578",[],"On binler basamağı 0 olamaz, bu yüzden sıfırdan farklı en küçük rakam olan 3'ü seçin. Birler basamağı çift olmalıdır: birler basamağına 0 koymak 35780 sayısını verir; bu, birler basamağına 8 ve binler basamağına 0 koyarak elde edilen 30578'den büyüktür. | Puanlama notu: 35780 veya 03578 yazmak 0 puan alır.","fill","0 on binler basamağına gelemez; çift birler basamağı koşulu",null],[2,"\"0, 2, 4, 6, 9\" sayı kartlarını kullanarak 60000'den büyük ve 62000'den küçük 5 basamaklı bir tek sayı oluşturunuz: ______","60249 (veya 60429)",[],"60000'den büyük ve 62000'den küçük olması için on binler basamağı 6 ve binler basamağı 0 olmalıdır. 5 basamaklı bir tek sayı olması için birler basamağı tek olan tek rakam, yani 9 olmalıdır. Kalan 2 ve 4 rakamları yüzler ve onlar basamağına yerleşerek 60249 veya 60429 sayısını oluşturur. | Puanlama notu: 60249 veya 60429 cevaplarından biri için puan verilir.","fill","Aralık koşulunun tek sayı koşulu ile birleşimi",null],[3,"Kibrit çöpleriyle birbirine bitişik eşkenar üçgenler oluşturuluyor: 1. Şekil 3 çöp, 2. Şekil 5 çöp, 3. Şekil 7 çöp ve 4. Şekil 9 çöp kullanıyor. Bu örüntüye göre 8. Şekil için toplam ______ kibrit çöpü gerekir.","17",[],"Eklenen her yeni üçgen (1 kenarı ortak olduğundan) yalnızca 2 kibrit çöpü daha gerektirir. n. Şekil için 2 × n + 1 çöp gerekir, dolayısıyla 8. Şekil için 2 × 8 + 1 = 17 çöp gerekir. | Puanlama notu: 3 × 8 = 24 cevabı 0 puan alır.","fill","Ortak kenarlı sayı örüntüsü akıl yürütmesi",{"kind":"matchstick_triangles","figures":[1,2,3,4],"sticksPerFig":[3,5,7,9]}],[1,"Boşlukları uygun sayılarla doldurunuz: 42059 = 40000 + ______ + 50 + ______","2000, 9",[],"42059 sayısı 4 on binlik, 2 binlik, 5 onluk ve 9 birlikten oluşur; dolayısıyla eksik sayılar 2000 ve 9'dur. | Puanlama notu: Her boşluk 1 puandır.","fill","5 basamaklı sayının basamak değerlerine göre çözümlenmesi",null],[2,"\"0, 2, 4, 7, 9\" sayı kartlarının her birini birer kez kullanarak en büyük 5 basamaklı tek sayıyı oluşturunuz: ______","94207",[],"Sayıyı mümkün olduğunca büyük yapmak için en büyük rakam olan 9'u on binler basamağına koyun. Birler basamağı tek olması gerektiğinden daha küçük tek rakam olan 7'yi birler basamağına ayırın ve kalan 4, 2, 0 rakamlarını binler, yüzler ve onlar basamaklarına büyükten küçüğe yerleştirerek 94207 sayısını elde edin. | Puanlama notu: 74209 yazmak veya tek olma koşulunu göz ardı etmek (97420) 0 puan alır.","fill","Beş karttan en büyük 5 basamaklı tek sayıyı oluşturma",null]],"MATH-P3-02-EST4D":[[1,"3867 + 2594 = ?","6461",[],"Birler basamağından başlayarak eldeli şekilde alt alta toplayın: 3867 + 2594 = 6461. | Puanlama notu: Doğru cevap için puan verilir.","fill","Ardışık eldeli 4 basamaklı toplama",null],[1,"5003 - 1768 = ?","3235",[],"Sıfırların üzerinden ardışık onluk bozarak çıkarın: 5003 - 1768 = 3235. | Puanlama notu: Doğru cevap için puan verilir; öğrenciler sıkça onluk bozduktan sonra yüzler ve onlar basamağını azaltmayı unutur.","fill","Ardışık iç sıfırların üzerinden çıkarma",null],[1,"1425 - 678 - 349 = ?","398",[],"Soldan sağa hesaplayın: 1425 - 678 = 747; 747 - 349 = 398. | Puanlama notu: Doğru cevap için puan verilir.","fill","Onluk bozmalı ardışık çıkarma",null]],"MATH-P3-03-MUL1":[[1,"408 × 7 = ?","2856",[],"Birler: 8 × 7 = 56 (elde 5); onlar: 0 × 7 + 5 = 5; yüzler: 4 × 7 = 28, sonuç 2856 olur. | Puanlama notu: Doğru cevap için puan verilir.","fill","İçinde sıfır bulunan 3 basamaklı sayıyı 1 basamaklı sayıyla çarpma",null],[1,"7000 × 6 = ?","42000",[],"7 × 6 = 42, ardından sonuna 3 sıfır ekleyerek 42000 elde edilir. | Puanlama notu: Eksik veya fazla sıfır 0 puan alır.","fill","1000'in katını 1 basamaklı sayıyla çarpma",null]],"MATH-P3-04-DIV1":[[1,"856 ÷ 8 = ?","107",[],"Yüzler: 8 ÷ 8 = 1; onlar: 5, 8'e bölünemediği için 0 yazılır; 56 ÷ 8 = 7. Bölüm 107'dir. | Puanlama notu: Yaygın hata olan 17 (onlar basamağındaki 0'ı atlamak) 0 puan alır.","fill","Bölümün içindeki sıfırı unutma",null],[1,"619 ÷ 6 = ? (Bölümü ve kalanı yazınız)","103 … 1",[],"600 ÷ 6 = 100; 19 ÷ 6 = 3 kalan 1, yani 619 ÷ 6 = 103 … 1. | Puanlama notu: Hem bölüm hem kalan doğru olmalıdır; bölümdeki 0'ı atlamak (13 … 1) 0 puan alır.","fill","Kalanlı bölme gösterimi",null],[2,"Aşağıdaki bölme işlemlerinden hangisi \"kalansızdır\"?","512 ÷ 8",["314 ÷ 5","429 ÷ 4","265 ÷ 3"],"512 ÷ 8 = 64 (tam bölme); 314 ÷ 5'te kalan 4; 429 ÷ 4'te kalan 1; 265 ÷ 3'te kalan 1'dir. | Puanlama notu: 512 ÷ 8 için puan verilir.","mc","Bölünebilme ve sıfır kalan kontrolü",null],[3,"\"★ ÷ 7 = 28 … ▲\" bölme işleminde kalan ▲ mümkün olan en büyük doğal sayı ise bölünen ★ = ______ olur.","202",[],"Kalan, bölen 7'den küçük olmalıdır; bu yüzden en büyük kalan ▲ = 6'dır. Bölünen ★ = 28 × 7 + 6 = 196 + 6 = 202 olur. | Puanlama notu: Kalan olarak 7 alıp 203 bulmak 0 puan alır.","fill","Kalan < bölen kuralıyla en büyük bölüneni bulma",null],[2,"Bir pul albümünün her sayfası en fazla 8 pul almaktadır. Anson 139 pulun tamamını albüme yerleştirmek istiyor. En az kaç sayfaya ihtiyacı vardır? (Yatay işlemi, cevabı ve sonuç cümlesini yazınız)","18 sayfa",[],"139 ÷ 8 = 17 (sayfa) … 3 (pul)\nKalan 3 pul için 1 sayfa daha gerekir: 17 + 1 = 18 (sayfa)\nEn az 18 sayfaya ihtiyacı vardır. | Puanlama notu: Yatay işlem 139 ÷ 8 = 17 … 3 (1 puan), 1 sayfa ekleyip sonuç cümlesiyle 18 sayfa bulma (2 puan); yalnızca 17 sayfa yazmak cevap puanını kaybettirir.","word","Kalan mantığı: yukarı yuvarlama (en az gereken)",null],[2,"Bir el işi öğretmeni 1 m kurdeleyi her biri 8 cm olan kısa parçalara kesiyor. En fazla ______ parça kesilebilir ve ______ cm kurdele artar.","12, 4",[],"Önce aynı birime çevirin: 1 m = 100 cm; 100 ÷ 8 = 12 (parça) … 4 (cm). Kalan 4 cm başka bir parça için yeterli değildir. | Puanlama notu: Hepsi doğru olmalıdır; 1 m'yi 100 cm'ye çevirmeyi unutmak yaygın bir hatadır.","fill","Kalan mantığı: birim dönüşümü (m'den cm'ye) ile aşağı yuvarlama",null],[3,"Görsel Sanatlar öğretmeninin 189 renkli kalemi vardır. Bunları 8 gruba eşit olarak paylaştırdıktan sonra artan tüm kalemleri 1. Gruba verir. 1. Grubun toplam kaç renkli kalemi olur? ______","28",[],"189 ÷ 8 = 23 (kalem) … 5 (kalem). 1. Grup 23 kaleme ek olarak artan 5 kalemi de alır: 23 + 5 = 28 kalem. | Puanlama notu: Yalnızca bölüm 23'ü veya kalan 5'i yazmak 0 puan alır.","fill","Kalan mantığı: artanların tamamını bir gruba verme",null],[1,"Bir meyve üreticisi 144 armudu her birinde 6 armut olacak şekilde poşetlere koyuyor, ardından her 4 poşeti bir koliye yerleştiriyor. Üreticinin toplam kaç koliye ihtiyacı vardır? (Yatay işlemi, cevabı ve sonuç cümlesini yazınız)","6 koli",[],"Gereken koli sayısı: 144 ÷ 6 ÷ 4 = 24 ÷ 4 = 6 (koli)\nÜreticinin toplam 6 koliye ihtiyacı vardır. | Puanlama notu: 144 ÷ 6 ÷ 4 veya 144 ÷ (6 × 4) kabul edilir; yanlış yatay işlem 0 puan alır.","word","Ardışık bölme ile iki adımlı paketleme",null],[2,"Bir karnaval oyun standında \"4 kişilik grup özel fiyatı $76\" kampanyası vardır. Jayden ve 3 sınıf arkadaşı birlikte bu oyunu oynuyor. Kişi başı ortalama $______ ödemeleri gerekir.","19",[],"Jayden ve 3 sınıf arkadaşı toplam 1 + 3 = 4 kişi eder ve 4 kişilik grup kampanyasına uyar: 76 ÷ 4 = $19. | Puanlama notu: 3'e bölmek 0 puan alır.","fill","Gizli miktar: ana karakter artı 3 arkadaş",null]],"MATH-P3-05-MIXEDOPS":[[1,"620 - 48 × 9 = ?","188",[],"Çıkarmadan önce çarpma yapılır: 48 × 9 = 432; 620 - 432 = 188. | Puanlama notu: Soldan sağa (620 - 48) × 9 şeklinde hesaplamak 0 puan alır.","fill","İşlem önceliği: çıkarmadan önce çarpma",null],[1,"850 - 7 × (134 - 58) = ?","318",[],"Önce parantez içini hesaplayın: 134 - 58 = 76; sonra çarpın: 7 × 76 = 532; son olarak çıkarın: 850 - 532 = 318. | Puanlama notu: Doğru cevap için puan verilir.","fill","Önce parantez, sonra çarpma",null],[2,"2348 - 3000 + 852 = ?","200",[],"Çıkarmadan önce toplamak için terimleri işlem işaretleriyle birlikte yeniden sıralayın: (2348 + 852) - 3000 = 3200 - 3000 = 200. | Puanlama notu: 3. sınıfta negatif sayılar öğretilmez; 3000'i çıkarmadan önce iki toplananı birleştirin.","fill","Negatif ara değerlerden kaçınmak için terimleri işaretleriyle sıralama",null],[2,"36 × 7 + 64 × 7 = ?","700",[],"Ortak çarpan 7 parantezine alın: (36 + 64) × 7 = 100 × 7 = 700. | Puanlama notu: Doğru cevap için puan verilir.","fill","Yuvarlak sayı elde etmek için dağılma özelliğini kullanma",null],[1,"Bir tablet bilgisayarın fiyatı $4280'dır. Kelvin $1895 ve kız kardeşi $1460 biriktirmiştir. Bu tableti almak için birikimlerini birleştirirlerse kaç dolar daha paraya ihtiyaçları olur? (Birleşik işlem yazarken mutlaka parantez kullanınız)","$925",[],"Hâlâ gereken tutar: 4280 - (1895 + 1460) = 4280 - 3355 = 925 (dolar)\n$925 daha paraya ihtiyaçları vardır. | Puanlama notu: Soruda parantez zorunludur; parantezsiz ardışık çıkarma yazmak yöntem puanını kaybettirir.","word","Parantez zorunlu; birikimleri birleştirdikten sonra eksik tutarı bulma",null],[2,"Spor ayakkabıların normal fiyatı çifti $385 olup şu anda indirimli fiyatı çifti $298'dır. Basketbol takımı 6 çift spor ayakkabı alıyor. Toplamda ne kadar daha ucuz tutar? (İfadeyi yazarken mutlaka parantez kullanınız)","$522",[],"Toplam tasarruf edilen tutar: (385 - 298) × 6 = 87 × 6 = 522 (dolar)\nToplamda $522 daha ucuzdur. | Puanlama notu: İfade (385 - 298) × 6 (1 puan), hesaplama ve sonuç cümlesi (2 puan); toplam indirimli fiyatı 298 × 6 olarak bulmak 0 puan alır.","word","Fiyat farkı çarpı adet (ne kadar daha ucuz); parantez zorunlu",null],[1,"Bir seramik kupanın fiyatı $58'dır. Bir elektrikli su ısıtıcısının fiyatı 4 seramik kupadan $45 daha azdır. Elektrikli su ısıtıcısının fiyatı nedir?","$187",[],"Elektrikli su ısıtıcısının fiyatı: 58 × 4 - 45 = 232 - 45 = 187 (dolar)\nElektrikli su ısıtıcısının fiyatı $187'dır. | Puanlama notu: Doğru ifade ve cevap için puan verilir.","word","Çarpma ve çıkarma karışık işlem (katından farkı çıkarma)",null],[2,"Bir kasa portakalda 54 portakal vardır ve bu sayı bir kasa kavundakinden 38 fazladır. Bir manav 7 kasa kavun satın alıyor. Toplam kaç kavun vardır?","112",["266","378","644"],"Bir kasa portakalda bir kasa kavundan 38 fazla olduğuna göre, bir kasa kavunda daha az vardır: 54 - 38 = 16 kavun. 7 kasada 16 × 7 = 112 kavun vardır. | Puanlama notu: 112 için puan verilir; 644 = (54 + 38) × 7 çeldiricisi \"'fazla' kelimesini görünce hemen toplama\" tuzağını ölçer.","mc","Ters karşılaştırma ile çarpmanın birleşimi",null],[1,"Bir okul salonu her birinde 125 koltuk bulunan 5 bölüme ayrılmıştır. Veli Günü'nde salonda 48 boş koltuk kalmıştır. Salonda kaç veli vardır?","577 veli",[],"Veli sayısı: 125 × 5 - 48 = 625 - 48 = 577 (veli)\nSalonda 577 veli vardır. | Puanlama notu: Doğru ifade, cevap ve birim için puan verilir.","word","Dolu koltukları bulmak için önce çarp sonra çıkar",null],[2,"Bir model arabanın fiyatı $95 olup bir peluş oyuncaktan $25 daha ucuzdur. Bir hediyelik eşya dükkânı günde ortalama 5 peluş oyuncak satmaktadır. Dükkân bir haftada peluş oyuncak satışından ne kadar gelir elde eder? $______","4200",[],"Model araba peluş oyuncaktan $25 daha ucuz olduğuna göre, peluş oyuncak daha pahalıdır: 95 + 25 = $120. Bir haftada 7 gün vardır, dolayısıyla toplam gelir 120 × 5 × 7 = $4200 olur. | Puanlama notu: Yaygın hatalar 95 - 25 hesaplamak veya bir haftanın 7 gün olduğunu unutmaktır.","fill","Ters karşılaştırma artı gizli miktar (bir haftada 7 gün)",null],[3,"Eğer ♥ - 18 + 35 = 82 ise, ♥ kaçtır?","65",["47","99","135"],"Geriye doğru işlem yapın: 82 - 35 = 47; 47 + 18 = 65. Sağlama: 65 - 18 + 35 = 47 + 35 = 82. | Puanlama notu: 65 için puan verilir.","mc","Sembollü denklemi çözmek için geriye doğru işlem yapma",null],[3,"Bir markette meşrubatın kutusu $9'dır ve \"3 Al 1 Bedava\" kampanyası vardır. Baba 12 kutu meşrubat almak istiyor. Ödemesi gereken en az tutar nedir? $______","81",[],"Her \"3 Al 1 Bedava\" paketi 4 kutu verir. 12 ÷ 4 = 3 paket olur ve Baba her pakette yalnızca 3 kutunun parasını öder; yani 3 × 3 = 9 kutu için ödeme yapar: 9 × 9 = $81. | Puanlama notu: 9 × 12 = 108 yazmak veya yalnızca 1 kutu düşmek (99) 0 puan alır.","fill","\"N Al 1 Bedava\" kampanyaları için gruplama mantığı",null],[1,"(145 + 55) × 6 = ?","1200",[],"Önce parantez içini hesaplayın: 145 + 55 = 200; sonra 6 ile çarpın: 200 × 6 = 1200. | Puanlama notu: Doğru cevap için puan verilir.","fill","Parantez içi toplama ardından 1 basamaklı çarpma",null],[1,"1800 - (1120 + 295) = ?","385",[],"Önce parantez içini hesaplayın: 1120 + 295 = 1415; sonra çıkarın: 1800 - 1415 = 385. | Puanlama notu: Doğru cevap için puan verilir.","fill","Önce parantezin hesaplandığı çıkarma işlemi",null],[1,"Her bisküvi kolisinde 8 kutu, her kutuda ise 15 bisküvi vardır. Bir süpermarket 5 koli bisküvi satın alıyor. Toplam kaç bisküvi vardır?","600 bisküvi",[],"Toplam bisküvi sayısı: 15 × 8 × 5 = 15 × 40 = 600 (bisküvi)\nToplam 600 bisküvi vardır. | Puanlama notu: Doğru ifade için puan verilir; 8 × 5 = 40 şeklinde gruplamak zihinden hesaplamayı kolaylaştırır.","word","Toplamı bulmak için ardışık çarpma",null],[2,"Bir süpermarkette 6 kutu konserve etin toplam fiyatı $138'dır. Anne aynı konserve etten 4 kutu alıyor. Toplamda ne kadar ödemesi gerekir?","$92",[],"Ödenecek toplam tutar: 138 ÷ 6 × 4 = 23 × 4 = 92 (dolar)\nToplamda $92 ödemesi gerekir. | Puanlama notu: İfade 138 ÷ 6 × 4 (1 puan), hesaplama ve sonuç cümlesi (2 puan).","word","Birim yöntemi: önce birim fiyatı bul, sonra çarp",null]],"MATH-P3-12-MONEY3":[[2,"Bir fast-food restoranında ikindi çayı menüsü $42'dır. Özel bir kampanya vardır: \"Bir menü alana ikincisi yarı fiyatına\". Sonia ve kuzeni birlikte 2 ikindi çayı menüsü alıyor. Toplamda ne kadar ödemeleri gerekir? $______","63",[],"İlk menü $42 tutar, yarı fiyatına olan ikinci menü ise 42 ÷ 2 = $21 tutar. Toplam tutar = 42 + 21 = $63. | Puanlama notu: Yalnızca yarı fiyatı ($21) veya 42 × 2 = $84 yazmak 0 puan alır.","fill","\"İkinci ürün yarı fiyatına\" kampanya mantığı",null],[1,"(a) 2 adet $50'lık banknot ______ adet $5'lık madeni para ile değiştirilebilir; (b) 1 adet $1000'lık banknot ______ adet $20'lık banknot ile değiştirilebilir.","(a) 20; (b) 50",[],"(a) 50 × 2 = $100 ve 100 ÷ 5 = 20 madeni para; (b) 1000 ÷ 20 = 50 banknot. | Puanlama notu: Her boşluk 1 puandır.","fill","Yüksek değerlikli banknotları bozdurma",null]],"MATH-P3-06-FRAC1":[[1,"(a) 7/12 kesri ______ tane 1/12'den oluşur; (b) 9 tane 1/9 ______ tam sayısına eşittir.","(a) 7; (b) 1",[],"7/12 kesri 7 tane 1/12 parçasından oluşur; payı paydasına eşit olan 9/9 kesri 1'e eşittir. | Puanlama notu: Her boşluk 1 puandır.","fill","Birim kesir kavramı",null],[2,"Sağdaki dikdörtgen 10 eş parçaya bölünmüş ve 3 parçası boyanmıştır. Tüm şeklin \"boyanmamış (beyaz)\" kısmı kaçta kaçıdır? ______ (Cevabınızı kesir olarak yazınız)","7/10",[],"Toplam 10 eş parça vardır ve 3 parçası boyalıdır. Soru beyaz (boyanmamış) kısmı sormaktadır: 10 - 3 = 7 parça, yani tüm şeklin 7/10'u. | Puanlama notu: Soruyu yanlış okuyup boyalı kesir olan 3/10'u yazmak 0 puan alır.","fill","Boyalı kısım yerine boyanmamış kısmı sorma",{"kind":"fraction_grid","rows":2,"cols":5,"shaded":3,"askPart":"unshaded"}],[1,"Aşağıdaki şekillerin hangisinde boyalı kısım tüm şeklin 1/3'ünü gösterir?","Şekil B",["Şekil A","Şekil C","Şekil D"],"Bir kesrin oluşması için bütünün eş parçalara bölünmesi gerekir. Yalnızca Şekil B, 3 eş parçaya bölünmüş ve 1 parçası boyanmıştır. | Puanlama notu: Şekil B için puan verilir.","mc","Geçerli bir kesir için eş parçalar şartı",{"kind":"fraction_equal_parts_mc","options":[{"label":"A","equal":false,"parts":3,"shaded":1},{"label":"B","equal":true,"parts":3,"shaded":1},{"label":"C","equal":true,"parts":4,"shaded":1},{"label":"D","equal":false,"parts":3,"shaded":1}]}],[1,"Bir çekmecede 5 yıldız çıkartması ve 8 ay çıkartması vardır. Yıldız çıkartmaları tüm çıkartmaların kaçta kaçıdır? ______ (Cevabınızı kesir olarak yazınız)","5/13",[],"Toplam 5 + 8 = 13 çıkartma vardır; dolayısıyla yıldız çıkartmaları tüm çıkartmaların 5/13'ünü oluşturur. | Puanlama notu: Payda olarak 8 kullanmak (5/8) 0 puan alır.","fill","Bir bütün grubun parçası (paydayı bulmak için toplama gerekir)",null],[1,"Aşağıdaki kesir karşılaştırmalarından hangisi doğrudur?","3/5 > 3/11",["1/7 > 1/4","5/9 > 7/9","12/13 < 9/13"],"Payları eşit olan kesirlerde paydası küçük olan kesir daha büyüktür, bu yüzden 3/5 > 3/11 doğrudur. Diğer üç seçenekteki eşitsizlik işaretlerinin tamamı ters yöndedir. | Puanlama notu: 3/5 > 3/11 için puan verilir.","mc","Aynı pay: daha büyük payda daha küçük kesir demektir",null],[1,"Aşağıdaki kesirleri küçükten büyüğe doğru sıralayınız (hepsi doğru olmalıdır): 4/7, 4/11, 4/5","4/11 < 4/7 < 4/5",[],"Payların hepsi aynıdır (4). Payda büyüdükçe kesir küçülür, bu yüzden 4/11 < 4/7 < 4/5 olur. | Puanlama notu: Tamamı doğru olmalıdır.","fill","Payları eşit kesirleri sıralama; ya hep ya hiç",null],[2,"\"5 / ( ___ ) > 5 / 9\" ifadesinin doğru olması için parantez içine uygun bir doğal sayı yazınız (basit kesir olmalıdır): ______","6, 7 veya 8 (herhangi biri)",[],"Payı 5 olan kesrin 5/9'dan büyük olması için paydası 9'dan küçük olmalıdır. Basit kesir olarak kalması için payda 5'ten büyük olmalıdır; dolayısıyla 6, 7 veya 8'in hepsi geçerlidir. | Puanlama notu: 6, 7 veya 8 için puan verilir; >= 9 olan sayılar 0 puan alır.","fill","Payları eşit kesirler için geçerli payda bulma",null],[1,"Aşağıdaki eşit uzunluktaki iki kâğıt şerit aynı bütünü göstermektedir. Boyalı kısımlara göre denk kesri yazınız: 4/6 = ( ___ ) / 3.","2",[],"İki şeridin boyalı uzunlukları aynıdır: üst şerit 4/6'yı, alt şerit 2/3'ü gösterir, yani 4/6 = 2/3. | Puanlama notu: Doğru cevap için puan verilir.","fill","Şerit diyagramlarından denk kesirleri belirleme",{"kind":"equivalent_fraction_bars","bar1":{"parts":6,"shaded":4},"bar2":{"parts":3,"shaded":2}}],[2,"Bir çiçekçide 24 lale vardır ve bunların 5/8'i kırmızıdır. Kaç tane kırmızı lale vardır? ______","15",[],"24 laleyi 8 eşit gruba ayırın: 24 ÷ 8 = grup başına 3 lale. Kırmızı laleler 5 grup oluşturur: 3 × 5 = 15 lale. | Puanlama notu: Doğru cevap için puan verilir.","fill","Bir nesne grubunun kesir kadarını bulma",null],[3,"Bir kutu çikolatada 20 adet çikolata vardır. Bitter çikolatalar tüm kutunun 2/5'ini, beyaz çikolatalar ise \"kalanın\" 3/4'ünü oluşturmaktadır. Kaç tane beyaz çikolata vardır? ______","9",[],"Bitter çikolatalar: 20 ÷ 5 × 2 = 8 adet. Kalan çikolatalar: 20 - 8 = 12 adet. Beyaz çikolatalar kalanın 3/4'üdür: 12 ÷ 4 × 3 = 9 adet. | Puanlama notu: \"Kalanın\" ifadesini atlayarak 20'nin 3/4'ünü (15 adet) hesaplamak 0 puan alır.","fill","İki adımlı \"kalanın kesri\" tuzağı",null],[3,"Marcus kendi pizzasının 1/2'sini yedi, Chloe de kendi pizzasının 1/2'sini yedi. Yedikleri pizza miktarları kesinlikle aynı mıdır?","Şart değildir; başlangıçtaki iki pizzanın aynı büyüklükte olup olmadığına bağlıdır",["Evet, aynı olmak zorundadır çünkü 1/2 = 1/2","Marcus daha fazla yemiştir","Chloe daha fazla yemiştir"],"Bir kesir, bir bütünün parçasını temsil eder. Başlangıçtaki iki pizza (bütünler) farklı büyüklüklerdeyse, her bir pizzanın 1/2'sinin gerçek büyüklüğü farklı olacaktır. | Puanlama notu: Farklı bütünlerin kesirleri üzerine temel kavramsal soru.","mc","Farklı bütünlerin aynı kesirlerinin büyüklüğü doğrudan karşılaştırılamaz",null]],"MATH-P3-07-FRAC2":[[1,"3/11 + 2/11 + 4/11 = ?","9/11",[],"Paydaları eşit kesirleri toplarken payda olan 11 sabit tutulur ve paylar toplanır: 3 + 2 + 4 = 9, sonuç 9/11 olur. | Puanlama notu: Paydaları toplayıp 9/33 bulmak 0 puan alır.","fill","Paydaları eşit kesirleri toplama (paydalar asla toplanmaz)",null],[2,"Ağabey, küçük kız kardeşiyle paylaşmak için bir pizza aldı. Pizzanın \"her biri\" 2/7'sini yedi. Pizzanın kaçta kaçı kalmıştır?","pizzanın 3/7'si",[],"\"Her biri 2/7'sini yedi\" ifadesi 2/7'yi iki kez çıkarmak anlamına gelir.\nKalan pizza: 1 - 2/7 - 2/7 = 7/7 - 2/7 - 2/7 = 3/7 (pizza)\nPizzanın 3/7'si kalmıştır. | Puanlama notu: \"Her biri\" ifadesini atlayarak 2/7'yi yalnızca bir kez çıkarmak 0 puan alır.","word","1 bütünden paydaları eşit kesirleri çıkarma; gizli \"her biri\" (iki porsiyon)",null],[1,"13/15 - 6/15 = ?","7/15",[],"Ortak payda 15'i sabit tutup payları çıkarın: 13 - 6 = 7, sonuç 7/15 olur. | Puanlama notu: Doğru cevap için puan verilir.","fill","Paydaları eşit kesirlerde çıkarma",null],[1,"Hayden 5/12 saat koşu yaptı ve ardından 7/12 saat ip atladı. Toplam kaç saat egzersiz yapmıştır?","1 saat",[],"Toplam geçen süre: 5/12 + 7/12 = 12/12 = 1 (saat)\nToplam 1 saat egzersiz yapmıştır. | Puanlama notu: Tam puan için 12/12 ifadesi 1 saat olarak sadeleştirilmelidir.","word","Toplamı 1 tam saate eşit olan kesirler",null]],"MATH-P3-08-MMKM":[[2,"Birim dönüşümü: (a) 6 km 35 m = ______ m; (b) 4 kg 8 g = ______ g; (c) 70 mm = ______ cm.","(a) 6035; (b) 4008; (c) 7",[],"1 km = 1000 m olduğundan 6000 + 35 = 6035 m; 1 kg = 1000 g olduğundan 4000 + 8 = 4008 g; 1 cm = 10 mm olduğundan 70 ÷ 10 = 7 cm. | Puanlama notu: Her boşluk 1 puandır; (a) için 635 veya (b) için 408 / 48 yazmak 0 puan alır.","fill","1000 tabanlı birim dönüşümlerinde iç sıfır basamak tutucu tuzağı",null],[1,"Boşlukları uygun ölçü birimleriyle doldurunuz (mm / cm / m / km / g / kg):\n(a) Bir madeni paranın kalınlığı yaklaşık 3 ______'dir;\n(b) Hong Kong-Zhuhai-Makao Köprüsü'nün toplam uzunluğu yaklaşık 55 ______'dir;\n(c) 3. sınıf öğrencisinin kütlesi yaklaşık 28 ______'dir.","(a) mm; (b) km; (c) kg",[],"Madeni paranın kalınlığı çok küçüktür, milimetre (mm) ile ölçülür; deniz aşırı bir köprünün uzunluğu kilometre (km) ile ölçülür; bir öğrencinin kütlesi kilogram (kg) ile ölçülür. | Puanlama notu: Her boşluk 1 puandır; standart metrik birimler kullanılmalıdır.","fill","Günlük yaşam ölçü birimleri farkındalığı",null],[2,"Aşağıdaki uzunluklardan hangisi en uzundur?","3 km 450 m",["3 km 45 m","3405 m","345 m"],"Karşılaştırmak için hepsini metreye çevirin: 3 km 45 m = 3045 m; 3405 m = 3405 m; 3 km 450 m = 3450 m; 345 m = 345 m. Dolayısıyla 3 km 450 m en uzundur. | Puanlama notu: 3 km 450 m için puan verilir.","mc","Karışık birimlerle verilen uzunlukları karşılaştırma",null],[2,"Cetvel diyagramını inceleyiniz (her büyük bölme 1 cm, her küçük bölme 1 mm'dir):\n(a) Fosforlu kalem ______ mm uzunluğundadır; (b) Ataç, fosforlu kalemden ______ mm daha kısadır.","(a) 72; (b) 45",[],"Fosforlu kalemin uzunluğu = 82 - 10 = 72 mm; atacın uzunluğu = 82 - 55 = 27 mm; fark = 72 - 27 = 45 mm. | Puanlama notu: Her boşluk 1 puandır; başlangıç işaretini çıkarmayı unutmak veya cm cinsinden yazmak 0 puan alır.","fill","Cetvelde sıfır olmayan başlangıç noktası; cm ölçek okumasını mm'ye çevirme",{"kind":"ruler_measure_mm","rulerMaxCm":10,"items":[{"name":"Fosforlu kalem","startMm":10,"endMm":82},{"name":"Ataç","startMm":55,"endMm":82}]}],[1,"Bir silginin kalınlığını hassas bir şekilde ölçmek için hangi ölçme aracı en uygundur?","Santimetre cetveli",["Ölçüm tekeri","Mezura","Metre cetveli"],"Bir silgi yalnızca birkaç milimetre ile on küsur milimetre kalınlığındadır. Santimetre cetvelinde ince milimetre çizgileri bulunur ve en uygunudur. | Puanlama notu: Santimetre cetveli için puan verilir.","mc","Küçük kalınlıklar için doğru ölçme aracını seçme",null],[1,"Güzergâh mesafe haritasına bakınız (km cinsinden): Konut Sitesi'nden Yüzme Havuzu'na iki yol vardır — Otobüs Durağı üzerinden (4 km + 5 km) veya Park üzerinden (6 km + 4 km). Baba, Konut Sitesi'nden Yüzme Havuzu'na arabayla gidiyor. En kısa mesafe ______ km'dir.","9",[],"Otobüs Durağı üzerinden: 4 + 5 = 9 km; Park üzerinden: 6 + 4 = 10 km; en kısa mesafe 9 km'dir. | Puanlama notu: Doğru cevap için puan verilir.","fill","En kısa yolu bulmak için çoklu güzergâh mesafelerini karşılaştırma",{"kind":"route_distance_map","nodes":["Konut Sitesi","Otobüs Durağı","Park","Yüzme Havuzu"],"edges":[["Konut Sitesi","Otobüs Durağı",4],["Otobüs Durağı","Yüzme Havuzu",5],["Konut Sitesi","Park",6],["Park","Yüzme Havuzu",4]]}],[1,"(a) 8 m 60 cm = ______ cm; (b) 35 km = ______ m.","(a) 860; (b) 35000",[],"1 m = 100 cm olduğundan 800 + 60 = 860 cm; 1 km = 1000 m olduğundan 35 × 1000 = 35000 m. | Puanlama notu: Her boşluk 1 puandır.","fill","Bileşik birimleri (m ve cm) ve km'yi tek birime çevirme",null]],"MATH-P3-11-WEIGHT2":[[1,"5084 g = ______ kg ______ g (hepsi doğru olmalıdır)","5, 84",[],"5084 g = 5000 g + 84 g = 5 kg 84 g. | Puanlama notu: Tamamı doğru olmalıdır.","fill","Tek kütle birimini bileşik birimlere çevirme",null],[1,"Bir papayanın kütlesi 1680 g'dır. Bir karpuzdan 1450 g daha hafiftir. Karpuzun kütlesi kaç gramdır?","3130 g",[],"Papaya karpuzdan daha hafif olduğuna göre, karpuz daha ağırdır.\nKarpuzun kütlesi: 1680 + 1450 = 3130 (g)\nKarpuzun kütlesi 3130 g'dır. | Puanlama notu: \"Daha hafif\" kelimesini görünce çıkarma yapmak 0 puan alır.","word","Ters kütle karşılaştırması (daha hafif)",null],[3,"Dengedeki terazi diyagramını inceleyiniz. Her bir armut ______ g gelir.","120",[],"Ağırlıkların toplam kütlesi = 200 + 100 + 50 + 10 = 360 g; her armut 360 ÷ 3 = 120 g gelir. | Puanlama notu: 3'e bölmeden toplam kütle 360 g yazmak 0 puan alır.","fill","Birim kütleyi bulmak için terazi ağırlıklarını toplayıp bölme",{"kind":"balance_scale","left":[{"item":"Armut","count":3}],"rightWeightsG":[200,100,50,10]}],[1,"Dengedeki terazi diyagramına göre, 1 ▲ kütlesi ______ adet ■ kütlesine eşittir.","4",[],"2 ▲ = 8 ■, dolayısıyla 1 ▲ = 8 ÷ 2 = 4 ■. | Puanlama notu: Doğru cevap için puan verilir.","fill","Terazi üzerinde sembollerle eşdeğer kütle yerine koyma",{"kind":"balance_symbols","left":{"symbol":"▲","count":2},"right":{"symbol":"■","count":8}}],[2,"Bir kutu ay çöreği (kutusu dahil) baskülde 1 kg 250 g gelmektedir. Boş kutunun kütlesi 380 g olduğuna göre, içindeki ay çöreklerinin net kütlesi ______ g'dır.","870",[],"1 kg 250 g = 1250 g; ay çöreklerinin net kütlesi = 1250 - 380 = 870 g. | Puanlama notu: Çıkarmadan önce bileşik birimleri grama çevirin.","fill","Brüt kütleden boş kap kütlesini çıkarma",null]],"MATH-P3-10-CAPACITY":[[2,"(a) 8 L 5 mL = ______ mL; (b) 3 L 40 mL = ______ mL; (c) 2007 mL = ______ L ______ mL.","(a) 8005; (b) 3040; (c) 2, 7",[],"1 L = 1000 mL. (a) 8000 + 5 = 8005; (b) 3000 + 40 = 3040; (c) 2007 = 2000 + 7 = 2 L 7 mL. | Puanlama notu: Her şık tamamen doğru olmalıdır; (a) için 805 veya 85 yazmak 0 puan alır.","fill","L'yi mL'ye çevirirken çift iç sıfırlar",null],[1,"Boşlukları uygun sıvı ölçme birimleriyle doldurunuz (L / mL):\n(a) Bir kutu limonlu çay yaklaşık 250 ______ içerir;\n(b) Bir ev tipi çorba tenceresinin kapasitesi yaklaşık 4 ______'dir;\n(c) Bir elektrikli su ısıtıcısının kapasitesi yaklaşık 2000 ______'dir.","(a) mL; (b) L; (c) mL",[],"Kutu içecek mL ile ölçülür; bir çorba tenceresi yaklaşık 4 L alır; 2000 mL, 2 L'ye eşittir ve bu da elektrikli su ısıtıcısına uyar (2000 L çok büyük olurdu). | Puanlama notu: Her boşluk 1 puandır; (c) şıkkında sayı büyüklüğü ile birimi eşleştirmeyi ölçmek için kasıtlı olarak 2000 kullanılmıştır.","fill","Sayı-birim uyumu ile standart kapasite birimleri (L / mL)",null],[1,"Aşağıdaki günlük kaplardan hangisinin kapasitesi 1 L'den büyüktür?","Banyo kovası",["Kahve fincanı","Kutu meşrubat","Çorba kâsesi"],"Bir kahve fincanı, bir kutu meşrubat (yaklaşık 330 mL) ve bir çorba kâsesi 1 L'den az alır; bir banyo kovası ise yaklaşık 8–10 L alır, bu da 1 L'den büyüktür. | Puanlama notu: Banyo kovası için puan verilir.","mc","1 L kapasite karşılaştırması için günlük yaşam farkındalığı",null],[1,"500 mL'lik dereceli kap diyagramını inceleyiniz (her büyük bölme 100 mL olup her biri 50 mL'lik 2 küçük bölmeye ayrılmıştır). Dereceli kapta ______ mL su vardır.","350",[],"300 mL artı 1 küçük bölme (50 mL) = 350 mL. | Puanlama notu: Doğru cevap için puan verilir.","fill","Dereceli kapta küçük ölçek bölmelerini okuma",{"kind":"measuring_cup","maxMl":500,"stepMl":50,"waterMl":350}],[2,"Bir sürahi ve bir termos ağzına kadar suyla dolduruluyor ve tüm sular dereceli kaplara boşaltılıyor. Sürahi ile termos arasındaki kapasite farkı ______ mL'dir.","750",[],"Sürahinin kapasitesi = 1400 mL; termosun kapasitesi = 650 mL; fark = 1400 - 650 = 750 mL. | Puanlama notu: İki dereceli kabın farklı maksimum ölçeklerine ve bölme aralıklarına dikkat ediniz.","fill","Farklı ölçeklere sahip iki dereceli kabın okumalarını çıkarma",{"kind":"measuring_cup_compare","cupA":{"name":"Sürahi","maxMl":2000,"waterMl":1400},"cupB":{"name":"Termos","maxMl":1000,"waterMl":650}}],[1,"Büyük bir kova ağzına kadar suyla dolduruluyor ve tüm su iki adet 2 L'lik dereceli kaba boşaltılıyor. İlk dereceli kap tamamen doluyor, ikinci kaptaki su seviyesi ise 800 mL çizgisine ulaşıyor. Büyük kovanın kapasitesi ______ mL'dir.","2800",[],"2 L = 2000 mL; 2000 + 800 = 2800 mL. | Puanlama notu: İstenen tek birim \"mL\"ye çevirmek yerine \"2 L 800 mL\" yazmak puan kaybettirir.","fill","Birden fazla dereceli kapta toplam kapasite",{"kind":"measuring_cup_multi","cups":[{"maxMl":2000,"waterMl":2000},{"maxMl":2000,"waterMl":800}]}],[1,"1 L meyve suyu 4 özdeş bardağı tamamen doldurabiliyor. Her bir bardağın kapasitesi ______ mL'dir.","250",[],"1 L = 1000 mL; 1000 ÷ 4 = 250 mL. | Puanlama notu: Doğru cevap için puan verilir.","fill","1 L kapasitenin eşit bölünmesi",null],[3,"Kapasitesi \"1 L'den az\" olan P fincanı suyla dolduruluyor ve içindeki tüm su boş Q sürahisine boşaltılıyor. Q sürahisi hâlâ dolmuyor. Aşağıdaki sonuçlardan hangisi \"kesinlikle doğrudur\"?","P fincanının kapasitesi Q sürahisinin kapasitesinden küçüktür",["Q sürahisinin kapasitesi 1 L'den büyüktür","Q sürahisinin kapasitesi 1 L'den küçüktür","P fincanı ile Q sürahisi aynı kapasiteye sahiptir"],"P'deki tüm su Q'yu dolduramadığına göre, Q'nun kapasitesi P'ninkinden büyük olmalıdır (yani P daha küçüktür). Ancak Q, 800 mL (1 L'den az) veya 1500 mL (1 L'den fazla) olabilir; bu yüzden 1 L ile ilgili hiçbir karşılaştırma kesin değildir. | Puanlama notu: Üst düzey mantıksal çıkarım tuzağı.","mc","Bir kap dolmadığında yapılan mantıksal çıkarım",null],[1,"Bir şişe portakal suyu 2 L içermektedir. Ethan bunun 450 mL'sini içti. Şişede kaç mililitre portakal suyu kalmıştır?","1550 mL",[],"2 L = 2000 mL.\nKalan portakal suyu: 2000 - 450 = 1550 (mL)\nŞişede 1550 mL portakal suyu kalmıştır. | Puanlama notu: 2 L'yi 2000 mL'ye çevirmeyip 450 - 2 hesaplamak 0 puan alır.","word","Çıkarmadan önce L ve mL birimlerini eşitleme",null]],"MATH-P3-09-TIME24":[[1,"Bir saat kadranındaki saniye ibresi 60 küçük bölme (1 tam tur) ilerlediğinde ne kadar zaman geçmiş olur?","1 dakika",["1 saniye","1 saat","60 dakika"],"Saniye ibresi için 1 küçük bölme 1 saniyedir, dolayısıyla 60 küçük bölme 60 saniye = 1 dakika eder. | Puanlama notu: 1 dakika için puan verilir.","mc","Saniye ibresinin 1 tam tur dönmesi 1 dakikaya eşittir",null],[1,"Cyrus ayakkabı bağcıklarını bağlamaya başladığında kronometre `00:14` gösteriyordu, bitirdiğinde ise `00:41` gösterdi. Bağcıklarını bağlaması ______ saniye sürmüştür.","27",[],"41 - 14 = 27 saniye. | Puanlama notu: Doğru cevap için puan verilir.","fill","Kronometrede geçen saniye",null],[1,"Aşağıdaki saatlerden hangisi 24 saatlik sistemdeki `21:08` ile aynıdır?","9:08 ÖS",["9:08 ÖÖ","1:08 ÖS","11:08 ÖS"],"21 - 12 = 9, akşam vakti (öğleden sonra - ÖS) olduğu için 9:08 ÖS olur. | Puanlama notu: 9:08 ÖS için puan verilir.","mc","24 saatlik zamanı 12 saatlik zamana çevirme",null],[2,"Aşağıdaki saatleri \"24 saatlik zaman\" ile yazınız (hepsi doğru olmalıdır):\n(a) 4:05 ÖS = ______;\n(b) 12:25 ÖÖ (gece yarısından sonra) = ______;\n(c) 12:30 ÖS = ______.","(a) 16:05; (b) 00:25; (c) 12:30",[],"Öğleden sonra 4'e 12 ekleyince 16:05 olur; gece yarısından sonraki 12:25 ÖÖ, 24 saatlik sistemde 00:25 şeklinde yazılır; öğleden hemen sonraki 12:30 ÖS'ye 12 eklenmez, 12:30 olarak kalır. | Puanlama notu: Hepsi doğru olmalıdır; (b) için 12:25 veya (c) için 24:30 / 00:30 yazmak 0 puan alır.","fill","Gece yarısı 00:xx ve öğle 12:xx dönüşümleri; ya hep ya hiç",null],[1,"Bir semt kütüphanesi `09:30` ile `20:30` arasında açıktır. Kütüphane günde kaç saat açıktır? ______ saat","11",[],"20:30 eksi 09:30 = 11 saat. | Puanlama notu: Doğru cevap için puan verilir.","fill","Öğleyi geçen toplam açılış saati",null],[1,"Central'dan Lamma Adası'na giden feribotun kalkış saatleri şöyledir: `07:15, 07:45, 08:15, 08:45`. Her ______ dakikada bir feribot kalkmaktadır. Bir sonraki feribot saat ______'te kalkacaktır (cevabınızı 24 saatlik zamanla yazınız).","30, 09:15",[],"Ardışık feribotlar arasında 30 dakika vardır; 08:45 artı 30 dakika 09:15 eder. | Puanlama notu: Her boşluk 1 puandır; 24 saatlik zaman 4 basamaklı yazılmalıdır (09:15).","fill","Sabit aralıklı feribot tarifesi",null],[2,"Havalimanı otobüsü hareket saatleri şöyledir: `19:46, 20:20, 21:18, 22:05, 23:02`.\n(a) `21:18` ve `22:05` otobüsleri arasındaki süre ______ dakikadır;\n(b) Baba durağa 9:25 ÖS'de geliyor. Bir sonraki otobüs için en az ______ dakika beklemek zorundadır.","(a) 47; (b) 40",[],"(a) 21:18'den 22:00'ye 42 dakika, artı 5 dakika = 47 dakika; (b) 9:25 ÖS, 21:25 demektir; yani Baba 21:18 otobüsünü kaçırmıştır ve 22:05 otobüsünü beklemelidir: 35 + 5 = 40 dakika. | Puanlama notu: Her boşluk 1 puandır; (b) şıkkında 24 saatlik zamana çevirip 21:18 otobüsünün kalkmış olduğunu fark etmek gerekir.","fill","Saat başını geçen otobüs tarifesi aralığı ve bekleme süresi hesabı",null],[2,"Bir film 1 saat 50 dakika sürmekte ve `15:20`'de bitmektedir. Film 12 saatlik zamanla saat kaçta başlamıştır (ÖÖ veya ÖS belirtiniz)? ______ (Hepsi doğru olmalıdır)","1:30 ÖS",[],"15:20 eksi 1 saat 50 dakika = 13:30, bu da 12 saatlik sistemde 1:30 ÖS olur. | Puanlama notu: Tamamı doğru olmalıdır; \"ÖS\" yazmamak veya 12 saatlik zamana çevirmemek 0 puan alır.","fill","12 saatlik zamanda başlangıç saatini bulmak için geriye gitme",null],[3,"Bir gece otobüsü şehirden `23:35`'te hareket ediyor ve yolculuk 50 dakika sürüyor. Otobüs son durağa saat kaçta varır? ______ (Cevabınızı 24 saatlik zamanla yazınız)","00:25",[],"23:35 artı 25 dakika gece yarısı 00:00'a ulaşır, kalan 25 dakika eklenince 00:25 olur. | Puanlama notu: 24 saatlik zaman kuralına (00:00–23:59) göre 24:25 yazmak 0 puan alır.","fill","Gece yarısını geçen 24 saatlik zaman hesabı",null],[1,"(a) 2026 yılı artık yıl değildir (normal yıldır). Bu yılın Şubat ayı ______ gün sürer; (b) Her haftanın ilk günü ______ günüdür.","(a) 28; (b) Pazar",[],"Normal bir yılda Şubat ayı 28 gündür; bu müfredata göre haftanın ilk günü Pazar'dır. | Puanlama notu: Her boşluk 1 puandır.","fill","Normal yıl ve artık yıl ile haftanın ilk günü",null]],"MATH-P3-13-PARALLEL":[[1,"`E  H  K  M  V  Z` büyük harflerinden hangilerinde \"paralel doğrular\" vardır? ______ (Hepsi doğru olmalıdır)","E, H, M, Z",[],"E harfinde üç paralel yatay çizgi; H harfinde iki paralel dikey çizgi; M harfinde iki paralel dış kenar; Z harfinde paralel üst ve alt çizgiler vardır; K ve V harflerinde paralel çizgi yoktur. | Puanlama notu: Tamamı doğru olmalıdır.","fill","Harflerde paralel doğruları belirleme; ya hep ya hiç",null]],"MATH-P3-15-TRIS":[[1,"24 cm'lik bir yün ip üç eşit parçaya kesiliyor. Bu üç parça uç uca birleştirildiğinde ne tür bir üçgen oluşur?","Eşkenar üçgen",["Dik açılı üçgen","Çeşitkenar üçgen","İkizkenar dik üçgen"],"3 eşit parçaya kesmek her biri 8 cm olan üç kenar verir. Üç kenarı da eşit olan üçgen eşkenar üçgendir. | Puanlama notu: Eşkenar üçgen için puan verilir.","mc","Bir ipi üç eşit parçaya keserek üçgen oluşturma",null],[1,"Dört üçgeni inceleyiniz.\n(a) İkizkenar dik üçgen: ______; (b) Çeşitkenar üçgen: ______; (c) Eşkenar üçgen: ______.","(a) B; (b) C; (c) A",[],"B'nin iki eşit kenarı ve bir dik açısı vardır; C'nin üç kenar uzunluğu da birbirinden farklıdır; A'nın üç kenarı eşittir. | Puanlama notu: Her boşluk 1 puandır.","fill","İkizkenar dik üçgen ve kapsayıcı tanımlar dahil üçgenleri sınıflandırma",{"kind":"triangle_classify","shapes":[{"label":"A","type":"equilateral"},{"label":"B","type":"isosceles_right"},{"label":"C","type":"scalene"},{"label":"D","type":"isosceles"}]}],[2,"Aşağıdaki pipet gruplarından hangisi bir üçgen \"oluşturamaz\"?","3 cm, 4 cm, 8 cm",["5 cm, 5 cm, 5 cm","4 cm, 6 cm, 7 cm","6 cm, 6 cm, 9 cm"],"Bir üçgende iki kısa kenarın toplamı en uzun kenardan büyük olmalıdır. 3 cm, 4 cm, 8 cm için 3 + 4 = 7 < 8 olduğundan üçgen oluşturamazlar. | Puanlama notu: 3 cm, 4 cm, 8 cm için puan verilir.","mc","Üçgen eşitsizliği: herhangi iki kenarın toplamı > üçüncü kenar",null],[3,"Bir kareyi köşegenlerinden biri boyunca kesmek ne tür iki üçgen oluşturur?","İkizkenar dik üçgenler",["Eşkenar üçgenler","Çeşitkenar dik üçgenler","Geniş açılı üçgenler"],"Bir karenin dört eşit kenarı ve dört dik açısı vardır. Köşegen boyunca kesmek, her biri dik açı oluşturan iki eşit kenara sahip iki üçgen, yani ikizkenar dik üçgenler verir. | Puanlama notu: İkizkenar dik üçgenler için puan verilir; bir dikdörtgeni köşegen boyunca kesmek çeşitkenar dik üçgenler oluşturur.","mc","Bir dörtgeni köşegeni boyunca keserek iki eş üçgene ayırma",null]],"MATH-P3-14-QUADS2":[[1,"Sağdaki şekil AB = 7 cm ve BC = 5 cm olan bir ABCD paralelkenarıdır (ölçekli çizilmemiştir). Cetvel kullanmadan AD kenarının uzunluğu ______ cm ve CD kenarının uzunluğu ______ cm'dir.","5, 7",[],"Paralelkenarın karşılıklı kenarlarının uzunlukları eşittir; dolayısıyla AD = BC = 5 cm ve CD = AB = 7 cm olur. | Puanlama notu: Her boşluk 1 puandır.","fill","Paralelkenarın karşılıklı kenarları eşittir",{"kind":"parallelogram_sides","vertices":["A","B","C","D"],"ab":7,"bc":5}],[2,"Aşağıdaki dörtgenleri inceleyiniz (hepsi doğru olmalıdır):\n(a) Tüm paralelkenarlar: ______;\n(b) Dik açısı olmayan paralelkenarlar: ______;\n(c) Yalnızca bir çift paralel karşılıklı kenarı olan dörtgen (yamuk): ______.","(a) A, B, C, E; (b) C, E; (c) D",[],"Kapsayıcı sınıflandırmaya göre kareler, dikdörtgenler ve eşkenar dörtgenlerin tamamının iki çift paralel karşılıklı kenarı vardır ve bu nedenle paralelkenardır. Bunlar arasında C ve E'nin dik açısı yoktur; D yamuğunun yalnızca bir çift paralel karşılıklı kenarı vardır. | Puanlama notu: Her şık tamamen doğru olmalıdır; (a) şıkkında A karesini, B dikdörtgenini veya E eşkenar dörtgenini atlamak 0 puan alır.","fill","Kapsayıcı hiyerarşi: kareler, dikdörtgenler ve eşkenar dörtgenler paralelkenardır",{"kind":"quadrilateral_classify","shapes":[{"label":"A","type":"square"},{"label":"B","type":"rectangle"},{"label":"C","type":"parallelogram"},{"label":"D","type":"trapezium"},{"label":"E","type":"rhombus"}]}],[1,"Bir ikizkenar yamuğun üst tabanı 4 cm, bir yan kenarı 5 cm ve alt tabanı üst tabanının 3 katı uzunluktadır. Diğer yan kenarı ______ cm ve alt tabanı ______ cm uzunluğundadır.","5, 12",[],"İkizkenar yamuğun iki yan kenarı eşittir, bu yüzden diğer yan kenar 5 cm'dir; alt taban = 4 × 3 = 12 cm. | Puanlama notu: Her boşluk 1 puandır.","fill","İkizkenar yamuğun eşit yan kenarları ve alt taban için kat hesabı",{"kind":"isosceles_trapezium","topCm":4,"legCm":5,"bottomRatio":3}],[1,"Öğretmen Kylie'ye iki tane 8 cm'lik ve iki tane 5 cm'lik geometri çubuğu veriyor. Kylie bu dört çubuğu uç uca birleştirerek hangi dörtgeni \"yapamaz\"?","Eşkenar dörtgen",["Dikdörtgen","Paralelkenar","Deltoid"],"Eşkenar dörtgenin dört kenarının da eşit uzunlukta olması gerekir, oysa bu çubukların iki farklı uzunluğu (8 cm ve 5 cm) vardır; dolayısıyla eşkenar dörtgen oluşturulamaz. | Puanlama notu: Eşkenar dörtgen için puan verilir.","mc","4 geometri çubuğundan dörtgenler oluşturma",null],[2,"5×5'lik bir çivi tahtasında A(1,3), B(3,3) ve C(2,1) köşeleri birleştirilerek AB ve AC kenarları oluşturulmuştur. Bir ABDC paralelkenarını tamamlamak üzere iki doğru parçası daha eklemek için dördüncü köşe D hangi nokta üzerine yerleştirilmelidir? (Yatay olarak aynı birim kadar kaydırınız)","(4, 1) (C'nin 2 birim sağında)",[],"AB kenarı (1,3)'ten (3,3)'e doğru 2 birim sağa gider. Karşılıklı CD kenarı AB'ye paralel ve eşit olmalıdır; bu yüzden C(2,1)'den 2 birim sağa gidildiğinde D(4,1) elde edilir. | Puanlama notu: Çivi tahtası/çalışma kâğıdında D(4,1) noktasını işaretleyip cetvelle doğruları birleştirmek için puan verilir.","fill","Çivi tahtası / kareli zeminde paralelkenar köşesini tamamlama",{"kind":"pinboard_complete","grid":5,"shape":"parallelogram","givenPoints":[[1,3],[3,3],[2,1]],"missingPoint":[4,1]}],[1,"Bir 3 boyutlu şeklin toplam 7 yüzü vardır. Aşağıdakilerden hangisi bu şeklin adı \"olabilir\"?","Beşgen prizma",["Dörtgen piramit","Beşgen piramit","Altıgen prizma"],"Beşgen prizmanın 5 + 2 = 7 yüzü vardır (altıgen piramidin de 6 + 1 = 7 yüzü vardır). Dörtgen piramidin 5 yüzü, beşgen piramidin 6 yüzü ve altıgen prizmanın 8 yüzü vardır. | Puanlama notu: Beşgen prizma için puan verilir.","mc","Toplam yüz sayısından bir prizmayı veya piramidi tanıma",null],[1,"Bir 3 boyutlu şeklin toplam 8 yüzü vardır: (a) eğer bir piramitse ______ piramittir; (b) eğer bir prizmaysa ______ prizmadır.","(a) yedigen; (b) altıgen",[],"Piramidin taban kenar sayısı = yüz sayısı - 1 = 7 (yedigen piramit); prizmanın taban kenar sayısı = yüz sayısı - 2 = 6 (altıgen prizma). | Puanlama notu: Her boşluk 1 puandır.","fill","Prizma ve piramitlerin yüz sayısı kurallarını ayırt etme",null],[1,"Aşağıdaki 3 boyutlu şekillerden hangisinde \"hiç eğri yüzey yoktur\"?","Üçgen prizma",["Silindir","Koni","Küre"],"Silindir, koni ve kürenin hepsinde eğri yüzey vardır; üçgen prizma ise tamamı düzlemsel yüz olan 2 üçgen ve 3 dikdörtgenden oluşur. | Puanlama notu: Üçgen prizma için puan verilir.","mc","3 boyutlu şekillerde eğri yüzeyler ile düzlemsel yüzleri ayırt etme",null],[1,"Yedigen piramidin tabanı bir ______'dir ve ______ adet üçgen yan yüzü vardır.","yedigen, 7",[],"n kenarlı bir piramidin tabanı n kenarlı bir çokgen ve yan yüzleri n adet üçgendir; bu yüzden yedigen piramidin tabanı yedigen olup 7 adet üçgen yan yüzü vardır. | Puanlama notu: Her boşluk 1 puandır.","fill","Piramidin taban şeklini ve yan yüzlerini belirleme",null],[1,"Bir karenin ______ çift paralel karşılıklı kenarı, ______ eşit kenarı ve ______ dik açısı vardır.","2, 4, 4",[],"Bir karenin 2 çift paralel karşılıklı kenarı, 4 eşit kenarı ve 4 dik açısı vardır. | Puanlama notu: Her boşluk 1 puandır.","fill","Kare ve dikdörtgenlerin özellikleri",null],[2,"\"Silindir\" şeklinde bir meşrubat kutusu beyaz bir kâğıdın üzerine dik olarak yerleştiriliyor ve tabanının etrafından kalemle çiziliyor. Hangi 2 boyutlu şekil çizilmiş olur?","Çember",["Kare","Dikdörtgen","Oval"],"Silindirin her iki tabanı da özdeş dairelerdir; dolayısıyla alt kenarı etrafından çizmek bir çember oluşturur. | Puanlama notu: Çember için puan verilir.","mc","3 boyutlu bir şeklin tabanından çizilen 2 boyutlu şekli çıkarma",null]],"MATH-P3-16-GRIDMAP":[[2,"Winnie başlangıçta Doğu'ya bakıyordu. İki dik açı kadar sola döndükten sonra \"arkasında\" hangi yön kalır?","Doğu",["Güney","Batı","Kuzey"],"Doğu'ya bakarken 1 dik açı sola dönmek Kuzey'e bakmasını sağlar; 2 dik açı (180°) sola dönmek Batı'ya bakmasını sağlar. Soru arkasındaki yönü sormaktadır: Batı'ya bakarken arkası Doğu'dur! | Puanlama notu: Doğu için puan verilir; birçok öğrenci \"arkasında\" ifadesini gözden kaçırıp yanlışlıkla Batı'yı seçer.","mc","Çifte tuzak: iki dik açı sola dönüp sonra arkasındaki yönü sorma",null],[2,"Mahalle haritasını inceleyiniz (Dikkat: Kuzey oku \"sola\" bakmaktadır!):\n[Üst sıra: İskele, Çeşme, Minibüs Durağı | Orta sıra: Market, Park, Tuvalet | Alt sıra: Taksi Durağı, Okul, Postane]\n(a) Çeşme, Park'ın ______ yönündedir;\n(b) Market, Park'ın ______ yönündedir;\n(c) Tuvalet, Park'ın ______ yönündedir.","(a) Doğu; (b) Kuzey; (c) Güney",[],"Kuzey oku sola baktığı için (Sol = Kuzey, Sağ = Güney, Yukarı = Doğu, Aşağı = Batı): Çeşme, Park'ın yukarısındadır (Doğu); Market, Park'ın solundadır (Kuzey); Tuvalet, Park'ın sağındadır (Güney). | Puanlama notu: Her boşluk 1 puandır; \"yukarısı Kuzeydir\" varsayımı tüm cevapları yanlış yapar!","fill","Kuzey sola baktığında pusula yönlerini yeniden konumlandırma",{"kind":"grid_map_4dir","northArrow":"left","grid":[["İskele","Çeşme","Minibüs Durağı"],["Market","Park","Tuvalet"],["Taksi Durağı","Okul","Postane"]]}],[1,"Hillary Güney'e bakarak durmaktadır ve küçük kuzeni onun solunda durmaktadır. Kuzeni, Hillary'nin ______ yönündedir.","Doğu",[],"Güney'e bakarken sol taraf Doğu, sağ taraf Batı, arka taraf ise Kuzey'dir. | Puanlama notu: Doğru cevap için puan verilir.","fill","Güney'e bakarken sol/sağ pusula yönlerini belirleme",null]],"MATH-P3-17-BARCHART":[[1,"\"3. Sınıf Öğrencilerinin En Sevdiği Okul Günü Programları\" yatay sütun grafiğini inceleyiniz (her bölme 2 öğrenciyi gösterir): Şarkı 12, Tiyatro 24, Sihirbazlık 18, Dans 16.\n(a) Tiyatroyu seven öğrenci sayısı, Şarkıyı sevenlerin ______ katıdır;\n(b) Sihirbazlığı sevenler, Dansı sevenlerden ______ öğrenci daha fazladır;\n(c) Toplam ______ adet 3. sınıf öğrencisi oy kullanmıştır.","(a) 2; (b) 2; (c) 70",[],"(a) 24 ÷ 12 = 2 kat; (b) 18 - 16 = 2 öğrenci; (c) 12 + 24 + 18 + 16 = 70 öğrenci. | Puanlama notu: Her boşluk 1 puandır.","fill","1 bölme = 2 öğrenci olan yatay sütun grafiği ve kat karşılaştırması",{"kind":"bar_chart","orientation":"horizontal","title":"3. Sınıf Öğrencilerinin En Sevdiği Okul Günü Programları","unitPerGrid":2,"items":[{"label":"Şarkı","value":12},{"label":"Tiyatro","value":24},{"label":"Sihirbazlık","value":18},{"label":"Dans","value":16}]}],[2,"\"3C Sınıfı Öğrencilerinin En Sevdiği Seyahat Rotaları\" sütun grafiğine göre (öğrenci başına 1 oy: Japonya 10, Güney Kore 5, Tayvan 6, Singapur 5):\n(a) Hangi iki rota aynı oy sayısını almıştır? (Hepsi doğru olmalıdır) ______ ve ______;\n(b) 3C sınıfında toplam 30 öğrenci olduğuna göre, o gün ______ öğrenci oy kullanmamıştır.","(a) Güney Kore, Singapur; (b) 4",[],"(a) Güney Kore ve Singapur'un ikisi de 5 oy almıştır; (b) Toplam oy = 10 + 5 + 6 + 5 = 26 öğrenci, yani 30 - 26 = 4 öğrenci oy kullanmamıştır. | Puanlama notu: (a) Tamamı doğru olmalıdır; (b) 4 sütunun hepsini toplayıp 30'dan çıkarın.","fill","Sınıf mevcudundan oyları çıkararak katılmayanları bulma; eşit değerler (ya hep ya hiç)",{"kind":"bar_chart","orientation":"vertical","title":"3C Sınıfı Öğrencilerinin En Sevdiği Seyahat Rotaları","unitPerGrid":1,"items":[{"label":"Japonya","value":10},{"label":"Güney Kore","value":5},{"label":"Tayvan","value":6},{"label":"Singapur","value":5}]}],[1,"\"Dün Kantinde Satılan İçecekler\" sütun grafiğini inceleyiniz (her bölme 5 kutuyu gösterir): Taze Süt 25, Soya Sütü 35, Portakal Suyu 15, Su 40.\n(a) ______ ve ______ ürünlerinin toplam satış adedi Su satışına eşittir (hepsi doğru olmalıdır);\n(b) En çok satılan ile en az satılan içecek arasındaki fark ______ kutudur.","(a) Taze Süt, Portakal Suyu; (b) 25",[],"(a) Taze Süt (25) + Portakal Suyu (15) = 40 kutu, Su (40 kutu) ile eşittir; (b) 40 - 15 = 25 kutu. | Puanlama notu: (a) Tamamı doğru olmalıdır.","fill","1 bölme = 5 birim olan sütun grafiği ve iki sütunun toplamının başka bir sütuna eşit olması",{"kind":"bar_chart","orientation":"vertical","title":"Dün Kantinde Satılan İçecekler","unitPerGrid":5,"items":[{"label":"Taze Süt","value":25},{"label":"Soya Sütü","value":35},{"label":"Portakal Suyu","value":15},{"label":"Su","value":40}]}],[2,"Okul kurallarına göre bir ders dışı etkinlik kulübünde yalnızca kayıtlı öğrenci sayısı \"15 öğrenciden fazla\" ise ek sınıf açılacaktır. Sütun grafiğine göre (her bölme 2 öğrenciyi gösterir): Koro 14, Matematik Olimpiyatı 18, Yüzme 15 (7 buçuk bölme), Dans 22. Hangi kulüpler ek sınıf açacaktır? (Hepsi doğru olmalıdır)","Matematik Olimpiyatı, Dans",[],"\"15 öğrenciden fazla\" ifadesi tam olarak 15 öğrencisi olan Yüzme'yi kapsamaz. Bu nedenle yalnızca Matematik Olimpiyatı (18) ve Dans (22) şartı sağlar. | Puanlama notu: Tamamı doğru olmalıdır; Yüzme'yi (15 öğrenci) dahil etmek 0 puan alır.","fill","\"15'ten fazla\" 15'i hariç tutar; yarım bölmeleri okuma (1 bölme = 2)",{"kind":"bar_chart","orientation":"vertical","title":"Ders Dışı Etkinlik Kulüplerine Kayıtlı Öğrenci Sayısı","unitPerGrid":2,"items":[{"label":"Koro","value":14},{"label":"Matematik Olimpiyatı","value":18},{"label":"Yüzme","value":15},{"label":"Dans","value":22}]}],[1,"3B sınıfı öğrencilerinin okula nasıl geldiğine dair anket: Okul Servisi 9, Metro 7, Otobüs 6, Yürüyerek 5.\n(a) 1 simge 1 öğrenciyi gösteriyorsa, Okul Servisi için ______ simge çizilmelidir;\n(b) Toplu taşıma (Metro ve Otobüs) kullanan toplam ______ öğrenci vardır;\n(c) Bu şekil grafiği için uygun bir başlık: \"______\".","(a) 9; (b) 13; (c) 3B Sınıfı Öğrencilerinin Okula Geliş Şekilleri (veya eşdeğer bir başlık)",[],"(a) Okul Servisi için 9 öğrenci 9 simge demektir; (b) 7 + 6 = 13 öğrenci; (c) Başlık hedef grubu (3B sınıfı öğrencileri) ve anket konusunu (okula geliş şekilleri) belirtmelidir. | Puanlama notu: (a) ve (b) için tam puanlama; (c) şıkkında hedef grup veya konu eksikse puan kırılır.","fill","Bire bir şekil grafiği oluşturma ve uygun grafik başlığı yazma",{"kind":"pictogram_1to1","title":"3B Sınıfı Öğrencilerinin Okula Geliş Şekilleri","unitPerIcon":1,"items":[{"label":"Okul Servisi","count":9},{"label":"Metro","count":7},{"label":"Otobüs","count":6},{"label":"Yürüyerek","count":5}]}],[1,"\"Bir Haftada Kütüphaneden Ödünç Alınan Kitaplar\" sütun grafiğini inceleyiniz (her bölme 10 kitabı gösterir): Hikâye Kitapları 60, Bilim Kitapları 40, Çizgi Romanlar 80, Kaynak Kitaplar 20.\n(a) En çok ödünç alınan tür ______, ______ kitap ile;\n(b) Ödünç alınan Çizgi Roman sayısı, Kaynak Kitap sayısının ______ katıdır.","(a) Çizgi Romanlar, 80; (b) 4",[],"(a) En uzun sütun 80 kitapla Çizgi Romanlar'dır; (b) 80 ÷ 20 = 4 kat. | Puanlama notu: Her boşluk 1 puandır.","fill","1 bölme = 10 kitap olan sütun grafiği ve kat karşılaştırması",{"kind":"bar_chart","orientation":"vertical","title":"Bir Haftada Kütüphaneden Ödünç Alınan Kitaplar","unitPerGrid":10,"items":[{"label":"Hikâye Kitapları","value":60},{"label":"Bilim Kitapları","value":40},{"label":"Çizgi Romanlar","value":80},{"label":"Kaynak Kitaplar","value":20}]}]]};
+  Object.keys(ADDON).forEach(function (tid) {
+    B["P3"][tid] = B["P3"][tid] || [];
+    ADDON[tid].forEach(function (row) {
+      B["P3"][tid].push(function () {
+        var svgHtml = (row[7] && H.SVG_EXAM) ? H.SVG_EXAM.render(row[7], "tr") : '';
+        return H.mkQ(row[0], row[1], row[2], row[3], row[4], { mode: row[5], trap: row[6], svg: svgHtml });
+      });
+    });
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+/* __LM_HK_EXAM_ADDON_END__ */

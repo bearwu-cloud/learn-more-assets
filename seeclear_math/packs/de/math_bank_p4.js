@@ -3378,3 +3378,580 @@
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* __LM_HK_EXAM_ADDON_START__ */
+/* ============================================================================
+   LearnMore HK Primary Math — Universal Real-Exam Vector SVG Renderer (P2–P6)
+   Zero-spoiler crisp exam-grade <svg> diagrams for all 105 P2–P6 real-exam SVG specs.
+   Supports all 16 LearnMore languages via H.SVG_EXAM.render(spec, lang).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS = root.LM_MATH_HELPERS || {};
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var SVG_I18N = {
+    'zh-HK': { cols:['百','十','個'], addBeads:'（另加 {n} 粒算珠）', hr:'時', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 個後', pcs:'個', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'陰影', depth:'深', reflex:'反角', inner:'內角', angle:'角', card:'卡紙 1 m × 60 cm（橫 4 格 × 直 3 格）', eachR:'每圓半徑', smallR:'小圓半徑', diag:'📐 試題示意圖' },
+    'zh-CN': { cols:['百','十','个'], addBeads:'（另加 {n} 颗算珠）', hr:'时', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 个后', pcs:'个', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'阴影', depth:'深', reflex:'优角', inner:'内角', angle:'角', card:'卡纸 1 m × 60 cm（横 4 格 × 竖 3 格）', eachR:'每圆半径', smallR:'小圆半径', diag:'📐 试题示意图' },
+    'en':    { cols:['H','T','U'], addBeads:'(+ {n} beads)', hr:':00', ym:'{m}/{y}', wds:['Su','Mo','Tu','We','Th','Fr','Sa'], north:'N', cup:'Cup', before:'Before', after:'After ({n})', pcs:'×', base:'Base', height:'h', top:'Top', bottom:'Base', shaded:'Shaded', depth:'Depth', reflex:'Reflex', inner:'Inner', angle:'∠', card:'Card 1 m × 60 cm (4 × 3)', eachR:'Radius', smallR:'Small r', diag:'📐 Diagram' },
+    'ja':    { cols:['百','十','一'], addBeads:'（＋{n} 玉）', hr:'時', ym:'{y}年{m}月', wds:['日','月','火','水','木','金','土'], north:'北', cup:'カップ', before:'入れる前', after:'{n}個入れた後', pcs:'個', base:'底辺', height:'高さ', top:'上底', bottom:'下底', shaded:'斜線', depth:'深さ', reflex:'優角', inner:'内角', angle:'角', card:'厚紙 1 m × 60 cm（4×3）', eachR:'各半径', smallR:'小円半径', diag:'📐 図' },
+    'ko':    { cols:['백','십','일'], addBeads:'(+{n}알)', hr:'시', ym:'{y}년 {m}월', wds:['일','월','화','수','목','금','토'], north:'북', cup:'비커', before:'넣기 전', after:'{n}개 넣은 후', pcs:'개', base:'밑변', height:'높이', top:'윗변', bottom:'아랫변', shaded:'색칠', depth:'깊이', reflex:'우각', inner:'내각', angle:'각', card:'종이 1 m × 60 cm (4×3)', eachR:'반지름', smallR:'작은 반지름', diag:'📐 그림' },
+    'es':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','X','J','V','S'], north:'N', cup:'Vaso', before:'Antes', after:'Después ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Cóncavo', inner:'Int.', angle:'∠', card:'Cartón 1 m × 60 cm (4×3)', eachR:'Radio', smallR:'Radio p.', diag:'📐 Diagrama' },
+    'it':    { cols:['h','da','u'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['D','L','M','M','G','V','S'], north:'N', cup:'Bicch.', before:'Prima', after:'Dopo ({n})', pcs:'×', base:'Base', height:'h', top:'Base min.', bottom:'Base mag.', shaded:'Area', depth:'Prof.', reflex:'Concavo', inner:'Int.', angle:'∠', card:'Foglio 1 m × 60 cm (4×3)', eachR:'Raggio', smallR:'Raggio p.', diag:'📐 Figura' },
+    'fr':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','M','J','V','S'], north:'N', cup:'Verre', before:'Avant', after:'Après ({n})', pcs:'×', base:'Base', height:'h', top:'Petite b.', bottom:'Grande b.', shaded:'Grisé', depth:'Prof.', reflex:'Rent.', inner:'Int.', angle:'∠', card:'Carton 1 m × 60 cm (4×3)', eachR:'Rayon', smallR:'Petit r', diag:'📐 Schéma' },
+    'de':    { cols:['H','Z','E'], addBeads:'(+{n})', hr:'Uhr', ym:'{m}/{y}', wds:['So','Mo','Di','Mi','Do','Fr','Sa'], north:'N', cup:'Becher', before:'Vorher', after:'Nachher ({n})', pcs:'×', base:'Basis', height:'h', top:'Oben', bottom:'Unten', shaded:'Fläche', depth:'Tiefe', reflex:'Überst.', inner:'Innen', angle:'∠', card:'Pappe 1 m × 60 cm (4×3)', eachR:'Radius', smallR:'Klein r', diag:'📐 Skizze' },
+    'ru':    { cols:['С','Д','Е'], addBeads:'(+{n})', hr:'ч', ym:'{m}.{y}', wds:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], north:'С', cup:'Сосуд', before:'До', after:'После ({n})', pcs:'×', base:'Осн.', height:'h', top:'Верх', bottom:'Низ', shaded:'Закр.', depth:'Глуб.', reflex:'Вып.', inner:'Внутр.', angle:'∠', card:'Картон 1 м × 60 см (4×3)', eachR:'Радиус', smallR:'Мал. r', diag:'📐 Схема' },
+    'pt':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','S','T','Q','Q','S','S'], north:'N', cup:'Copo', before:'Antes', after:'Depois ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Côncavo', inner:'Int.', angle:'∠', card:'Cartão 1 m × 60 cm (4×3)', eachR:'Raio', smallR:'Raio p.', diag:'📐 Diagrama' },
+    'nl':    { cols:['H','T','E'], addBeads:'(+{n})', hr:'u', ym:'{m}/{y}', wds:['Zo','Ma','Di','Wo','Do','Vr','Za'], north:'N', cup:'Maat', before:'Voor', after:'Na ({n})', pcs:'×', base:'Basis', height:'h', top:'Boven', bottom:'Onder', shaded:'Vlak', depth:'Diepte', reflex:'Inspr.', inner:'Binnen', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Straal', smallR:'Kleine r', diag:'📐 Figuur' },
+    'pl':    { cols:['S','D','J'], addBeads:'(+{n})', hr:':00', ym:'{m}.{y}', wds:['Nd','Pn','Wt','Śr','Cz','Pt','So'], north:'N', cup:'Nacz.', before:'Przed', after:'Po ({n})', pcs:'×', base:'Podst.', height:'h', top:'Góra', bottom:'Dół', shaded:'Pole', depth:'Głęb.', reflex:'Wklęsły', inner:'Wewn.', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Promień', smallR:'Mały r', diag:'📐 Rysunek' },
+    'el':    { cols:['Ε','Δ','Μ'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Κ','Δ','Τ','Τ','Π','Π','Σ'], north:'Β', cup:'Δοχ.', before:'Πριν', after:'Μετά ({n})', pcs:'×', base:'Βάση', height:'υ', top:'Άνω β.', bottom:'Κάτω β.', shaded:'Σκιασ.', depth:'Βάθος', reflex:'Μη κυρτή', inner:'Εσωτ.', angle:'∠', card:'Χαρτόνι 1 m × 60 cm (4×3)', eachR:'Ακτίνα', smallR:'Μικρή r', diag:'📐 Σχήμα' },
+    'fi':    { cols:['S','K','Y'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Su','Ma','Ti','Ke','To','Pe','La'], north:'P', cup:'Mitta', before:'Ennen', after:'Jälkeen ({n})', pcs:'×', base:'Kanta', height:'h', top:'Ylä', bottom:'Ala', shaded:'Ala', depth:'Syvyys', reflex:'Kupera', inner:'Sisä', angle:'∠', card:'Pahvi 1 m × 60 cm (4×3)', eachR:'Säde', smallR:'Pieni r', diag:'📐 Kaavio' },
+    'tr':    { cols:['Y','O','B'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], north:'K', cup:'Kap', before:'Önce', after:'Sonra ({n})', pcs:'×', base:'Taban', height:'h', top:'Üst', bottom:'Alt', shaded:'Taralı', depth:'Derin.', reflex:'Geniş+', inner:'İç', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Yarıçap', smallR:'Küçük r', diag:'📐 Şekil' }
+  };
+
+  function getL(lang) {
+    return SVG_I18N[lang] || SVG_I18N['zh-HK'];
+  }
+
+  function renderExamSvg(spec, lang) {
+    if (!spec || !spec.kind) return '';
+    var k = spec.kind;
+    var L = getL(lang || 'zh-HK');
+
+    // 1. Abacus (3/5/6 columns)
+    if (k === 'abacus_3col' || k === 'abacus_5col' || k === 'abacus_6col') {
+      var cols = spec.columns || L.cols;
+      var beads = spec.beads || [];
+      var n = cols.length;
+      var gap = n >= 6 ? 40 : (n === 5 ? 44 : 52);
+      var w = 36 + n * gap;
+      var body = '<rect x="14" y="92" width="' + (w - 28) + '" height="8" rx="3" fill="#92400E" stroke="#1E293B" stroke-width="1.4"/>';
+      for (var i = 0; i < n; i++) {
+        var x = 18 + gap / 2 + i * gap;
+        body += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="92" stroke="#475569" stroke-width="2.2"/>' +
+          '<text x="' + x + '" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(cols[i]) + '</text>';
+        var cnt = Math.min(9, beads[i] || 0);
+        for (var b = 0; b < cnt; b++) {
+          var by = 86 - b * 7.6;
+          body += '<ellipse cx="' + x + '" cy="' + by.toFixed(1) + '" rx="9.5" ry="3.2" fill="#0284C7" stroke="#0F172A" stroke-width="0.9"/>';
+        }
+      }
+      if (spec.addBeads) {
+        body += '<text x="' + (w / 2) + '" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">' + esc(L.addBeads.replace('{n}', spec.addBeads)) + '</text>';
+      }
+      return '<svg viewBox="0 0 ' + w + ' 122" width="' + Math.min(310, w) + '" height="118" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
+
+    // 2. Ruler measurement (cm or mm)
+    if (k === 'ruler_measure' || k === 'ruler_measure_mm') {
+      var maxCm = spec.rulerMaxCm || 15;
+      var items = spec.items || [];
+      var scale = 280 / maxCm;
+      var h = 72 + items.length * 24;
+      var s = '<rect x="18" y="' + (h - 38) + '" width="284" height="28" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>';
+      for (var c = 0; c <= maxCm; c++) {
+        var cx = 20 + c * scale;
+        s += '<line x1="' + cx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + cx.toFixed(1) + '" y2="' + (h - 24) + '" stroke="#1E293B" stroke-width="1.3"/>';
+        if (maxCm <= 10 || c % 2 === 0 || c === maxCm) {
+          s += '<text x="' + cx.toFixed(1) + '" y="' + (h - 13) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">' + c + '</text>';
+        }
+        if (c < maxCm) {
+          var mx = cx + scale / 2;
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + mx.toFixed(1) + '" y2="' + (h - 30) + '" stroke="#64748B" stroke-width="0.9"/>';
+        }
+      }
+      var colors = ['#3B82F6', '#10B981', '#F59E0B'];
+      items.forEach(function (it, idx) {
+        var st = it.startCm != null ? it.startCm : (it.startMm / 10);
+        var en = it.endCm != null ? it.endCm : (it.endMm / 10);
+        var x1 = 20 + st * scale, x2 = 20 + en * scale, y = 14 + idx * 24;
+        s += '<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(8, x2 - x1).toFixed(1) + '" height="14" rx="4" fill="' + colors[idx % 3] + '" opacity="0.85" stroke="#1E293B" stroke-width="1.2"/>' +
+          '<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y + 10.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">' + esc(it.name) + '</text>' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x1.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>' +
+          '<line x1="' + x2.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x2.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      });
+      return '<svg viewBox="0 0 320 ' + h + '" width="310" height="' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 3. Analog clock & clock angle MC
+    if (k === 'analog_clock' || k === 'clock_angle_mc') {
+      function drawClock(cx, cy, r, hr, mn, lbl) {
+        var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var tx = cx + (r - 11) * Math.cos(ang), ty = cy + (r - 11) * Math.sin(ang) + 3.5;
+          out += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (r < 36 ? 7.5 : 10) + '" font-weight="800" fill="#1E293B">' + n + '</text>';
+        }
+        var hAng = (((hr % 12) + mn / 60) * 30 - 90) * Math.PI / 180;
+        var mAng = (mn * 6 - 90) * Math.PI / 180;
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.52 * Math.cos(hAng)).toFixed(1) + '" y2="' + (cy + r * 0.52 * Math.sin(hAng)).toFixed(1) + '" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>';
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.76 * Math.cos(mAng)).toFixed(1) + '" y2="' + (cy + r * 0.76 * Math.sin(mAng)).toFixed(1) + '" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#0F172A"/>';
+        if (lbl) out += '<text x="' + cx + '" y="' + (cy + r + 14) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + esc(lbl) + '</text>';
+        return out;
+      }
+      if (k === 'analog_clock') {
+        return '<svg viewBox="0 0 150 130" width="142" height="124" xmlns="http://www.w3.org/2000/svg">' + drawClock(75, 64, 52, spec.hour || 4, spec.minute || 0, '') + '</svg>';
+      }
+      var clks = spec.clocks || ['2:00', '3:00', '5:00', '6:00'];
+      var letters = ['A', 'B', 'C', 'D'];
+      var allC = clks.map(function (t, i) {
+        var ps = String(t).split(':');
+        return drawClock(42 + i * 78, 44, 32, parseInt(ps[0], 10) || 12, parseInt(ps[1], 10) || 0, letters[i] + '. ' + ps[0] + L.hr);
+      }).join('');
+      return '<svg viewBox="0 0 320 96" width="312" height="94" xmlns="http://www.w3.org/2000/svg">' + allC + '</svg>';
+    }
+
+    // 4. Monthly calendar
+    if (k === 'calendar_month') {
+      var days = spec.days || 31, fw = spec.firstWeekday || 0;
+      var wds = L.wds;
+      var ymTxt = L.ym.replace('{y}', spec.year || 2026).replace('{m}', spec.month || 5);
+      var s = '<rect x="10" y="6" width="238" height="22" rx="4" fill="#7C583B"/>' +
+        '<text x="129" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">' + esc(ymTxt) + '</text>';
+      for (var i = 0; i < 7; i++) {
+        s += '<text x="' + (27 + i * 34) + '" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="' + (i === 0 ? '#DC2626' : '#334155') + '">' + esc(wds[i]) + '</text>';
+      }
+      var row = 0, col = fw;
+      for (var d = 1; d <= days; d++) {
+        s += '<text x="' + (27 + col * 34) + '" y="' + (60 + row * 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (col === 0 ? '#DC2626' : '#0F172A') + '">' + d + '</text>';
+        col++;
+        if (col === 7) { col = 0; row++; }
+      }
+      var ch = 66 + (row + 1) * 19;
+      return '<svg viewBox="0 0 258 ' + ch + '" width="248" height="' + ch + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 5. Compass 4-dir / 8-dir grid map & bus route
+    if (k === 'grid_map_4dir' || k === 'grid_map_8dir' || k === 'bus_route_8dir') {
+      var grid = spec.grid || [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      var arrow = spec.northArrow || 'up';
+      var rot = arrow === 'left' ? -90 : (arrow === 'up_left' ? -45 : (arrow === 'right' ? 90 : (arrow === 'down' ? 180 : 0)));
+      var s = '<g transform="translate(278,34) rotate(' + rot + ')"><circle cx="0" cy="0" r="18" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/><path d="M0 -13 L5 2 L0 -1 L-5 2 Z" fill="#DC2626"/><text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400E">' + esc(L.north) + '</text></g>';
+      if (k === 'bus_route_8dir' && Array.isArray(spec.stops)) {
+        var pts = spec.stops.map(function (st) { return [40 + st.pos[0] * 85, 28 + st.pos[1] * 42, st.name]; });
+        for (var i = 0; i < pts.length - 1; i++) {
+          s += '<line x1="' + pts[i][0] + '" y1="' + pts[i][1] + '" x2="' + pts[i + 1][0] + '" y2="' + pts[i + 1][1] + '" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="4,2"/>';
+        }
+        pts.forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#0284C7"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">' + esc(p[2]) + '</text>';
+        });
+        return '<svg viewBox="0 0 310 135" width="300" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 0; c < grid[r].length; c++) {
+          var gx = 12 + c * 80, gy = 10 + r * 38;
+          var txt = String(grid[r][c] || '');
+          var fsz = txt.length > 9 ? 8 : (txt.length > 6 ? 9 : 10.5);
+          s += '<rect x="' + gx + '" y="' + gy + '" width="74" height="32" rx="6" fill="#FFFDF9" stroke="#94A3B8" stroke-width="1.3"/>' +
+            '<text x="' + (gx + 37) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="800" fill="#0F172A">' + esc(txt) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 310 132" width="304" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 6. Bar chart / Compound bar chart / Pictogram
+    if (k === 'bar_chart' || k === 'compound_bar_chart' || k === 'pictogram_1to1') {
+      var items = spec.items || [];
+      var title = spec.title || '';
+      var s = '<text x="160" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(title) + '</text>';
+      if (k === 'pictogram_1to1') {
+        var ph = 32 + items.length * 22;
+        items.forEach(function (it, idx) {
+          var y = 34 + idx * 22;
+          var lb = String(it.label || '');
+          s += '<text x="74" y="' + y + '" text-anchor="end" font-size="' + (lb.length > 8 ? 8.5 : 10) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+          for (var j = 0; j < Math.min(12, it.count || 0); j++) {
+            s += '<circle cx="' + (88 + j * 17) + '" cy="' + (y - 3.5) + '" r="5.8" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>';
+          }
+        });
+        return '<svg viewBox="0 0 310 ' + ph + '" width="302" height="' + ph + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'compound_bar_chart') {
+        var maxV = 10;
+        items.forEach(function (it) { maxV = Math.max(maxV, it.v1 || 0, it.v2 || 0, spec.style === 'stacked' ? (it.v1 + it.v2) : 0); });
+        var ser = spec.series || ['A', 'B'];
+        s += '<rect x="175" y="20" width="9" height="9" fill="#2563EB"/><text x="187" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[0]) + '</text>' +
+          '<rect x="245" y="20" width="9" height="9" fill="#F59E0B"/><text x="257" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[1]) + '</text>' +
+          '<line x1="36" y1="32" x2="36" y2="112" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="112" x2="302" y2="112" stroke="#334155" stroke-width="1.4"/>';
+        var bw = 250 / Math.max(1, items.length);
+        items.forEach(function (it, i) {
+          var bx = 46 + i * bw;
+          var h1 = Math.round(((it.v1 || 0) / maxV) * 72);
+          var h2 = Math.round(((it.v2 || 0) / maxV) * 72);
+          if (spec.style === 'stacked') {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="24" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + bx + '" y="' + (112 - h1 - h2) + '" width="24" height="' + h2 + '" fill="#F59E0B"/>';
+          } else {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="14" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + (bx + 16) + '" y="' + (112 - h2) + '" width="14" height="' + h2 + '" fill="#F59E0B"/>';
+          }
+          s += '<text x="' + (bx + 14) + '" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">' + esc(it.label) + '</text>';
+        });
+        return '<svg viewBox="0 0 320 134" width="310" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var mx = 1;
+      items.forEach(function (it) { mx = Math.max(mx, it.value || 0); });
+      s += '<line x1="38" y1="24" x2="38" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="38" y1="108" x2="304" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var stepX = 256 / Math.max(1, items.length);
+      items.forEach(function (it, i) {
+        var x = 48 + i * stepX, bh = Math.round(((it.value || 0) / mx) * 74);
+        var lb = String(it.label || '');
+        s += '<rect x="' + x + '" y="' + (108 - bh) + '" width="' + Math.min(28, stepX - 14) + '" height="' + bh + '" rx="2" fill="#0284C7"/>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="' + (104 - bh) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">' + it.value + '</text>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="122" text-anchor="middle" font-size="' + (lb.length > 7 ? 8 : 9) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 7. Line chart & Travel graph
+    if (k === 'line_chart' || k === 'travel_graph') {
+      var pts = k === 'travel_graph'
+        ? (spec.points || []).map(function (p) { return { label: p[0], value: p[1] }; })
+        : (spec.items || []);
+      var mx = 1;
+      pts.forEach(function (p) { mx = Math.max(mx, p.value || 0); });
+      var s = '<text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>' +
+        '<line x1="36" y1="24" x2="36" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="108" x2="302" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var coords = pts.map(function (p, i) {
+        var x = 44 + (pts.length > 1 ? i * (248 / (pts.length - 1)) : 0);
+        var y = 108 - ((p.value || 0) / mx) * 76;
+        return [x, y, p.label, p.value];
+      });
+      s += '<polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="' + coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + '"/>';
+      coords.forEach(function (c) {
+        s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.4" fill="#DC2626"/>' +
+          '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F172A">' + c[3] + '</text>' +
+          '<text x="' + c[0].toFixed(1) + '" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">' + esc(c[2]) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 8. Pie chart (pct or angles)
+    if (k === 'pie_chart' || k === 'pie_chart_angles') {
+      var slices = spec.slices || [];
+      var cols = ['#3B82F6', '#F59E0B', '#10B981', '#EC4899', '#8B5CF6'];
+      var cx = 74, cy = 66, r = 46, cur = -90;
+      var s = '<text x="155" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>';
+      slices.forEach(function (sl, idx) {
+        var sweep = sl.deg != null ? sl.deg : (sl.pct * 3.6);
+        var a1 = cur * Math.PI / 180, a2 = (cur + sweep) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="' + cols[idx % cols.length] + '" stroke="#FFF" stroke-width="1.4"/>';
+        var ly = 32 + idx * 18;
+        s += '<rect x="142" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + cols[idx % cols.length] + '"/>' +
+          '<text x="157" y="' + ly + '" font-size="10" font-weight="800" fill="#1E293B">' + esc(sl.label) + ' ' + (sl.deg != null ? (sl.deg + '°') : (sl.pct + '%')) + '</text>';
+        cur += sweep;
+      });
+      return '<svg viewBox="0 0 310 124" width="300" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 9. Measuring cups & Displacement
+    if (k === 'measuring_cup' || k === 'measuring_cup_compare' || k === 'measuring_cup_multi' || k === 'displacement_cup') {
+      function cup(x, maxMl, wMl, lbl) {
+        var h = Math.round(Math.min(1, wMl / maxMl) * 66);
+        return '<rect x="' + x + '" y="24" width="58" height="72" rx="3" fill="#FFF" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="' + (x + 1.5) + '" y="' + (95 - h) + '" width="55" height="' + h + '" fill="#7DD3FC" opacity="0.85"/>' +
+          '<text x="' + (x + 29) + '" y="18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">' + esc(lbl || (maxMl + ' mL')) + '</text>' +
+          '<text x="' + (x + 29) + '" y="' + (92 - h) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">' + wMl + ' mL</text>';
+      }
+      if (k === 'measuring_cup') {
+        return '<svg viewBox="0 0 140 108" width="136" height="104" xmlns="http://www.w3.org/2000/svg">' + cup(41, spec.maxMl || 500, spec.waterMl || 350, (spec.maxMl || 500) + ' mL ' + L.cup) + '</svg>';
+      }
+      if (k === 'displacement_cup') {
+        return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          cup(22, spec.maxMl || 1000, spec.beforeMl || 450, L.before) +
+          '<text x="115" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#64748B">→</text>' +
+          cup(142, spec.maxMl || 1000, spec.afterMl || 790, L.after.replace('{n}', spec.itemCount || 1)) + '</svg>';
+      }
+      if (k === 'measuring_cup_compare') {
+        return '<svg viewBox="0 0 230 110" width="224" height="106" xmlns="http://www.w3.org/2000/svg">' +
+          cup(26, spec.cupA.maxMl, spec.cupA.waterMl, spec.cupA.name) +
+          cup(136, spec.cupB.maxMl, spec.cupB.waterMl, spec.cupB.name) + '</svg>';
+      }
+      var cs = (spec.cups || []).map(function (c, i) { return cup(28 + i * 86, c.maxMl, c.waterMl, L.cup + ' ' + (i + 1)); }).join('');
+      return '<svg viewBox="0 0 210 108" width="204" height="104" xmlns="http://www.w3.org/2000/svg">' + cs + '</svg>';
+    }
+
+    // 10. Circles, Semicircles, Quarter-circles, Annulus, Square-minus-circle
+    if (k === 'semicircle_perimeter' && H.SVG) return H.SVG.semiOrTrack('semi_d', spec.diameterM || 28, 0, 'm');
+    if (k === 'quarter_circle_perimeter' && H.SVG) return H.SVG.semiOrTrack('quarter', spec.radiusCm || 10, 0, 'cm');
+    if (k === 'concentric_ring_area' && H.SVG) return H.SVG.ringOrSquare('ring', spec.outerRCm || 10, spec.innerRCm || 6, 'm');
+    if (k === 'square_minus_circle_corners' && H.SVG) return H.SVG.ringOrSquare('sq_minus_c', spec.squareSideCm || 20, 0, 'cm');
+    if (k === 'circle_parts' && H.SVG) return H.SVG.circle(spec.radiusCm || 8, false, 'cm');
+
+    // 11. Balance scale / symbols
+    if (k === 'balance_scale' || k === 'balance_symbols') {
+      var lTxt = k === 'balance_scale'
+        ? (spec.left[0].count + ' × ' + spec.left[0].item)
+        : (spec.left.count + ' ' + L.pcs + ' ' + spec.left.symbol);
+      var rTxt = k === 'balance_scale'
+        ? (spec.rightWeightsG || []).map(function (w) { return w + 'g'; }).join(' + ')
+        : (spec.right.count + ' ' + L.pcs + ' ' + spec.right.symbol);
+      return '<svg viewBox="0 0 280 94" width="272" height="92" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="140,48 124,84 156,84" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>' +
+        '<line x1="36" y1="48" x2="244" y2="48" stroke="#1E293B" stroke-width="3"/>' +
+        '<rect x="20" y="20" width="96" height="26" rx="6" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/>' +
+        '<text x="68" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">' + esc(lTxt) + '</text>' +
+        '<rect x="156" y="20" width="112" height="26" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>' +
+        '<text x="212" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A">' + esc(rTxt) + '</text>' +
+      '</svg>';
+    }
+
+    // 12. Fraction grids & Decimal hundred grid
+    if (k === 'fraction_grid' || k === 'equivalent_fraction_bars' || k === 'decimal_hundred_grid' || k === 'fraction_grid_diagonal') {
+      if (k === 'fraction_grid') {
+        var r = spec.rows || 2, c = spec.cols || 5, sh = spec.shaded || 3, cells = '';
+        for (var i = 0; i < r * c; i++) {
+          var rx = 20 + (i % c) * 34, ry = 14 + Math.floor(i / c) * 34;
+          cells += '<rect x="' + rx + '" y="' + ry + '" width="34" height="34" fill="' + (i < sh ? '#60A5FA' : '#FFFFFF') + '" stroke="#1E293B" stroke-width="1.5"/>';
+        }
+        return '<svg viewBox="0 0 ' + (40 + c * 34) + ' ' + (28 + r * 34) + '" width="205" height="94" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+      }
+      if (k === 'equivalent_fraction_bars') {
+        var s = '';
+        [spec.bar1, spec.bar2].forEach(function (b, row) {
+          var bw = 200 / b.parts;
+          for (var i = 0; i < b.parts; i++) {
+            s += '<rect x="' + (24 + i * bw).toFixed(1) + '" y="' + (14 + row * 36) + '" width="' + bw.toFixed(1) + '" height="24" fill="' + (i < b.shaded ? '#38BDF8' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+          }
+        });
+        return '<svg viewBox="0 0 248 84" width="242" height="82" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'decimal_hundred_grid') {
+        var wg = spec.wholeGrids || 2, shH = spec.shadedHundredths || 6, s = '';
+        for (var g = 0; g < wg; g++) {
+          s += '<rect x="' + (14 + g * 72) + '" y="14" width="60" height="60" fill="#2563EB" stroke="#1E293B" stroke-width="1.6"/>' +
+            '<text x="' + (44 + g * 72) + '" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">1</text>';
+        }
+        var gx = 14 + wg * 72;
+        s += '<rect x="' + gx + '" y="14" width="60" height="60" fill="#FFF" stroke="#1E293B" stroke-width="1.6"/>';
+        for (var i = 0; i < shH; i++) {
+          s += '<rect x="' + (gx + (i % 10) * 6) + '" y="' + (14 + Math.floor(i / 10) * 6) + '" width="6" height="6" fill="#2563EB"/>';
+        }
+        for (var l = 1; l < 10; l++) {
+          s += '<line x1="' + (gx + l * 6) + '" y1="14" x2="' + (gx + l * 6) + '" y2="74" stroke="#CBD5E1" stroke-width="0.6"/>' +
+               '<line x1="' + gx + '" y1="' + (14 + l * 6) + '" x2="' + (gx + 60) + '" y2="' + (14 + l * 6) + '" stroke="#CBD5E1" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 ' + (gx + 76) + ' 88" width="230" height="86" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var s3 = '';
+      for (var i = 0; i < 9; i++) {
+        var cx = 24 + (i % 3) * 32, cy = 10 + Math.floor(i / 3) * 32;
+        s3 += '<rect x="' + cx + '" y="' + cy + '" width="32" height="32" fill="' + (i < (spec.fullCells || 3) ? '#60A5FA' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+      }
+      s3 += '<polygon points="24,42 56,42 24,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>' +
+        '<polygon points="56,42 88,42 56,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>';
+      return '<svg viewBox="0 0 144 114" width="138" height="110" xmlns="http://www.w3.org/2000/svg">' + s3 + '</svg>';
+    }
+
+    // 13. Polygons & Area
+    if (k === 'parallelogram_area' || k === 'parallelogram_find_base' || k === 'parallelogram_find_h' || k === 'parallelogram_alg_area' || k === 'parallelogram_sides') {
+      var bLbl = spec.baseCm ? (spec.baseCm + ' cm') : (spec.baseM ? (spec.baseM + ' m') : (spec.ab ? ('AB=' + spec.ab + ' cm') : (L.base + ' = ?')));
+      var hLbl = spec.heightCm ? (spec.heightCm + ' cm') : (spec.heightM ? (spec.heightM + ' m') : (spec.heightExpr ? (spec.heightExpr + ' m') : ''));
+      var sLbl = spec.slantCm ? (spec.slantCm + ' cm') : (spec.slantM ? (spec.slantM + ' m') : (spec.bc ? ('BC=' + spec.bc + ' cm') : ''));
+      return '<svg viewBox="0 0 240 112" width="232" height="108" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="54,22 204,22 174,88 24,88" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+        (hLbl ? '<line x1="54" y1="22" x2="54" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/><rect x="54" y="78" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.4"/><text x="72" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hLbl) + '</text>' : '') +
+        '<text x="100" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + esc(bLbl) + '</text>' +
+        (sLbl ? '<text x="200" y="62" font-size="10.5" font-weight="800" fill="#475569">' + esc(sLbl) + '</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'obtuse_triangle_ext_height' || k === 'triangle_area_basic') {
+      var bT = (spec.baseCm || 25) + ' cm', hT = (spec.heightCm || 24) + ' cm';
+      if (k === 'obtuse_triangle_ext_height') {
+        return '<svg viewBox="0 0 260 114" width="250" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="44,20 130,86 236,86" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="44" y1="86" x2="130" y2="86" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>' +
+          '<line x1="44" y1="20" x2="44" y2="86" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+          '<rect x="44" y="76" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.3"/>' +
+          '<text x="22" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(hT) + '</text>' +
+          '<text x="87" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">' + (spec.extCm || 20) + ' cm</text>' +
+          '<text x="183" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 220 110" width="212" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="104,18 28,88 192,88" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+        '<line x1="104" y1="18" x2="104" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+        '<text x="128" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hT) + '</text>' +
+        '<text x="110" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+      '</svg>';
+    }
+    if (k === 'trapezium_area' || k === 'trapezium_shaded_tri_height' || k === 'isosceles_trapezium' || k === 'isosceles_trapezium_alg') {
+      var u = spec.topM ? 'm' : 'cm';
+      var topV = (spec.topM || spec.topCm || 12) + ' ' + u;
+      var botV = (spec.bottomM || spec.bottomCm || (spec.topCm && spec.bottomRatio ? '?' : 18)) + (spec.bottomRatio ? '' : (' ' + u));
+      var hV = spec.heightM ? (spec.heightM + ' m') : (spec.heightCm ? (spec.heightCm + ' cm') : '');
+      return '<svg viewBox="0 0 240 114" width="232" height="110" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="62,24 178,24 212,88 28,88" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>' +
+        (k === 'trapezium_shaded_tri_height' ? '<polygon points="62,24 212,88 28,88" fill="#93C5FD" opacity="0.65" stroke="#1D4ED8" stroke-width="1.4"/><text x="112" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#1E3A8A">' + esc(L.shaded) + ' ' + spec.triAreaCm2 + ' cm²</text>' : '') +
+        (hV ? '<line x1="62" y1="24" x2="62" y2="88" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="82" y="60" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hV) + '</text>' : '') +
+        '<text x="120" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.top) + ' ' + esc(topV) + '</text>' +
+        '<text x="120" y="105" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.bottom) + ' ' + esc(botV) + '</text>' +
+        (spec.legExpr ? '<text x="34" y="58" font-size="11" font-weight="800" fill="#DC2626">' + esc(spec.legExpr) + ' cm</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'staircase_perimeter' || k === 'concaved_u_perimeter' || k === 'composite_l_area' || k === 'hollow_frame_area' || k === 'overlapping_rects_cross') {
+      if (k === 'staircase_perimeter') {
+        return '<svg viewBox="0 0 210 116" width="202" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 48 16 L 106 16 L 106 44 L 146 44 L 146 68 L 178 68 L 178 96 L 48 96 Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="24" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalH || 24) + ' cm</text>' +
+          '<text x="113" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalW || 18) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'concaved_u_perimeter') {
+        return '<svg viewBox="0 0 220 116" width="212" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 38 18 L 86 18 L 86 48 L 134 48 L 134 18 L 182 18 L 182 96 L 38 96 Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="18" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerW || 14) + ' cm</text>' +
+          '<text x="110" y="111" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerL || 20) + ' cm</text>' +
+          '<text x="110" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">' + esc(L.depth) + ' ' + (spec.cutDepth || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'overlapping_rects_cross') {
+        return '<svg viewBox="0 0 180 116" width="174" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="44" width="128" height="28" fill="#93C5FD" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="10" width="28" height="96" fill="#FDE68A" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="44" width="28" height="28" fill="#86EFAC" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="164" y="62" font-size="10" font-weight="800" fill="#0F172A">' + (spec.rectWid || 2) + '</text>' +
+        '</svg>';
+      }
+      if (k === 'hollow_frame_area') {
+        return '<svg viewBox="0 0 210 114" width="202" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="35" y="16" width="140" height="80" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>' +
+          '<rect x="65" y="34" width="80" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="105" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.outerL + ' × ' + spec.outerW + ' cm</text>' +
+          '<text x="105" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">' + spec.innerL + ' × ' + spec.innerW + ' cm</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 210 110" width="202" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="36" y="18" width="84" height="60" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>' +
+        '<rect x="120" y="30" width="48" height="48" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>' +
+        '<text x="78" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectA[0] + '×' + spec.rectA[1] + '</text>' +
+        '<text x="144" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectB[0] + '×' + spec.rectB[1] + '</text>' +
+      '</svg>';
+    }
+
+    // 14. Reflex angle / Angle compare
+    if (k === 'reflex_angle_measure' || k === 'angle_compare') {
+      if (k === 'reflex_angle_measure') {
+        return '<svg viewBox="0 0 200 112" width="194" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="100" y1="60" x2="166" y2="60" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<line x1="100" y1="60" x2="64" y2="18" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<path d="M 128 60 A 28 28 0 1 1 82 38" fill="none" stroke="#DC2626" stroke-width="2.2"/>' +
+          '<text x="100" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.reflex) + ' ' + esc(spec.label || 'PQR') + ' (' + esc(L.inner) + ' ' + (spec.innerDeg || 115) + '°)</text>' +
+        '</svg>';
+      }
+      var angs = spec.angles || [{ label: 'A', deg: 55 }, { label: 'B', deg: 125 }, { label: 'C', deg: 90 }];
+      var s = angs.map(function (a, i) {
+        var x = 44 + i * 96, y = 74, rad = a.deg * Math.PI / 180, len = i === 0 ? 44 : 34;
+        return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(rad)).toFixed(1) + '" y2="' + (y - len * Math.sin(rad)).toFixed(1) + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="' + (x + 12) + '" y="94" font-size="11" font-weight="800" fill="#0F172A">' + esc(L.angle) + ' ' + esc(a.label) + '</text>';
+      }).join('');
+      return '<svg viewBox="0 0 300 104" width="292" height="100" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 15. Cube net / Circles
+    if (k === 'cube_net_opposite_face' || k === 'paper_cut_cube_net') {
+      var sz = 28, ox = 60, oy = 14;
+      var lb = spec.labels || { top: 'A', row: ['B', 'C', 'D', 'E'], bottom: 'F' };
+      var cells = [[1, 0, lb.top], [0, 1, lb.row[0]], [1, 1, lb.row[1]], [2, 1, lb.row[2]], [3, 1, lb.row[3]], [1, 2, lb.bottom]];
+      var s = cells.map(function (c) {
+        var x = ox + c[0] * sz, y = oy + c[1] * sz;
+        return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#E0F2FE" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="' + (x + sz / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0F172A">' + esc(k === 'paper_cut_cube_net' ? '' : c[2]) + '</text>';
+      }).join('');
+      if (k === 'paper_cut_cube_net') {
+        s = '<rect x="44" y="8" width="150" height="96" fill="#FFFDF9" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,2"/>' + s +
+          '<text x="119" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#78350F">' + esc(L.card) + '</text>';
+        return '<svg viewBox="0 0 240 124" width="234" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+    if (k === 'four_overlapping_circles_line' || k === 'square_four_circles' || k === 'rect_two_circles' || k === 'three_tangent_circles_triangle' || k === 'nested_3_circles_in_square') {
+      if (k === 'four_overlapping_circles_line') {
+        var s = '';
+        for (var i = 0; i < 4; i++) {
+          var cx = 56 + i * 38;
+          s += '<circle cx="' + cx + '" cy="52" r="38" fill="none" stroke="#0284C7" stroke-width="2"/><circle cx="' + cx + '" cy="52" r="2.5" fill="#DC2626"/>';
+        }
+        s += '<line x1="18" y1="98" x2="208" y2="98" stroke="#1E293B" stroke-width="1.6"/><text x="113" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">AB = ' + (spec.totalLenCm || 80) + ' cm</text>';
+        return '<svg viewBox="0 0 226 118" width="220" height="114" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'square_four_circles') {
+        return '<svg viewBox="0 0 140 124" width="136" height="120" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="10" width="88" height="88" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="48" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="48" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.eachR) + ' ' + (spec.radiusCm || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'rect_two_circles') {
+        return '<svg viewBox="0 0 200 108" width="194" height="104" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="24" y="14" width="144" height="72" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="60" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="132" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="184" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + (spec.rectWidthBC || 12) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'three_tangent_circles_triangle') {
+        return '<svg viewBox="0 0 220 120" width="212" height="116" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="64" cy="64" r="42" fill="#E0F2FE" opacity="0.65" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="134" cy="64" r="28" fill="#FEF3C7" opacity="0.7" stroke="#D97706" stroke-width="1.6"/>' +
+          '<circle cx="116" cy="24" r="16" fill="#DCFCE7" opacity="0.75" stroke="#16A34A" stroke-width="1.6"/>' +
+          '<polygon points="64,64 134,64 116,24" fill="none" stroke="#DC2626" stroke-width="2"/>' +
+          '<text x="64" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">X</text>' +
+          '<text x="134" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Y</text>' +
+          '<text x="116" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Z</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 140 120" width="136" height="116" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="24" y="10" width="92" height="92" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+        '<circle cx="70" cy="56" r="46" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+        '<circle cx="93" cy="56" r="23" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+        '<circle cx="104.5" cy="56" r="11.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>' +
+        '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.smallR) + ' ' + (spec.smallRadiusCm || 3) + ' cm</text>' +
+      '</svg>';
+    }
+
+    // 16. Clean schematic fallback
+    var labelParts = [];
+    Object.keys(spec).forEach(function (key) {
+      if (key === 'kind') return;
+      var v = spec[key];
+      if (typeof v === 'string' || typeof v === 'number') labelParts.push(key + ': ' + v);
+    });
+    return '<svg viewBox="0 0 280 54" width="272" height="52" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="4" y="4" width="272" height="46" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,3"/>' +
+      '<text x="140" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">' + esc(L.diag) + ' (' + esc(k) + ')</text>' +
+      '<text x="140" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">' + esc(labelParts.slice(0, 4).join(' | ')) + '</text>' +
+    '</svg>';
+  }
+
+  H.SVG_EXAM = { render: renderExamSvg };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS;
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  var B = root.LM_MATH_BANKS_BY_LANG["de"] = root.LM_MATH_BANKS_BY_LANG["de"] || {};
+  B["P4"] = B["P4"] || {};
+  var ADDON = {"MATH-P4-01-MUL2D":[[1,"64 × 48 = ?","3072",[],"64 × 8 = 512; 64 × 40 = 2560; 512 + 2560 = 3072. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Zweistellige mal zweistellige Multiplikation mit Übertrag",null],[1,"70 × 136 = ?","9520",[],"Zuerst 7 × 136 = 952 berechnen, dann eine 0 anhängen, um 9520 zu erhalten. | Bewertungshinweis: Das Weglassen der angehängten 0 ergibt 0 Punkte.","fill","Multiplikation einer dreistelligen Zahl mit einem Vielfachen von 10 (Endnull)",null],[2,"Nutze einen geschickten Rechenweg, um die Lücken auszufüllen: 32 × 125 = ( ___ ) × ( 8 × 125 ) = ______","4, 4000",[],"Zerlege 32 in 4 × 8, berechne zuerst 8 × 125 = 1000 und multipliziere dann mit 4, um 4000 zu erhalten. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Assoziativgesetz der Multiplikation (Bildung von 1000)",null],[1,"Chi Chung spart jeden Monat $45. Er verwendet seine gesamten Ersparnisse aus einem Jahr, um ein ferngesteuertes Auto zu kaufen. Wie viel kostet das ferngesteuerte Auto?","$540",[],"Ein Jahr hat 12 Monate.\nPreis des ferngesteuerten Autos: 45 × 12 = 540 (Dollar)\nAntwort: Das ferngesteuerte Auto kostet $540. | Bewertungshinweis: Rechengleichung, Ergebnis und Antwortsatz erforderlich.","word","Versteckte Angabe: 1 Jahr = 12 Monate",null],[1,"Ein 24-Stunden-Supermarkt erzielt einen durchschnittlichen Umsatz von $265 pro Stunde. Wie hoch ist der Gesamtumsatz dieses Supermarkts an einem „halben Tag“?","$3180",[],"Ein Tag hat 24 Stunden, also entspricht ein halber Tag 12 Stunden.\nUmsatz für einen halben Tag: 265 × 12 = 3180 (Dollar)\nAntwort: Der Gesamtumsatz für einen halben Tag beträgt $3180. | Bewertungshinweis: Das Multiplizieren mit 24 (Überlesen von „halber Tag“) ergibt 0 Punkte für die gesamte Aufgabe.","word","Versteckte Angabe: halber Tag = 12 Stunden",null],[1,"Eine Aushilfe in einem Café verdient $55 pro Stunde und arbeitet 8 Stunden am Tag. Im letzten Monat arbeitete sie an 22 Tagen. Wie viel hat die Aushilfe insgesamt verdient?","$9680",[],"Gesamtlohn: 55 × 8 × 22 = 440 × 22 = 9680 (Dollar)\nAntwort: Die Aushilfe hat insgesamt $9680 verdient. | Bewertungshinweis: Punkte für die richtige Rechengleichung vergeben.","word","Dreifache Multiplikation zur Lohnberechnung",null],[1,"Jede Kiste Frischmilch enthält 25 Packungen, und jede Packung fasst 236 mL Milch. Wie viele mL Frischmilch sind insgesamt in 4 Kisten?","23600 mL",[],"Gesamtmenge an Milch: 236 × 25 × 4 = 236 × 100 = 23600 (mL)\nAntwort: In 4 Kisten sind insgesamt 23600 mL Frischmilch. | Bewertungshinweis: Punkte für die richtige Rechengleichung vergeben; zuerst 25 × 4 = 100 zu berechnen minimiert Fehler.","word","Multiplikation dreier Zahlen (Zusammenfassen von 25 × 4 = 100)",null]],"MATH-P4-02-DIV2D":[[1,"756 ÷ 28 = ?","27",[],"28 × 20 = 560; 756 - 560 = 196; 196 ÷ 28 = 7; der Quotient ist also 27. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Division ohne Rest durch einen zweistelligen Divisor",null],[1,"943 ÷ 26 = ? (Schreibe Quotient und Rest auf)","36 … 7",[],"26 × 36 = 936; 943 - 936 = 7, also lautet das Ergebnis 36 … 7. | Bewertungshinweis: Sowohl der Quotient als auch der Rest müssen richtig sein.","fill","Division durch einen zweistelligen Divisor mit Rest",null],[1,"689 ÷ 34 = ? (Schreibe Quotient und Rest auf)","20 … 9",[],"34 × 20 = 680 mit Rest 9. Nachdem man an der Zehnerstelle 2 erhalten hat, lässt sich 9 nicht durch 34 teilen, daher muss eine 0 an die Einerstelle gesetzt werden, was 20 … 9 ergibt. | Bewertungshinweis: Das Weglassen der 0 an der Einerstelle (z. B. 2 … 9) ergibt 0 Punkte.","fill","Dreistellige Zahl geteilt durch zweistellige Zahl mit 0 an der Einerstelle des Quotienten",null],[2,"Mutter bezahlt mit 4 $50-Banknoten Handtücher, die jeweils $18 kosten. Wie viele Handtücher kann sie höchstens kaufen? (Gib Rechengleichung, Rechenschritte, Ergebnis und Antwortsatz an)","11 Handtücher",[],"Maximale Anzahl an Handtüchern: 50 × 4 ÷ 18 = 200 ÷ 18 = 11 (Handtücher) … 2 (Dollar)\nDie restlichen $2 reichen nicht für ein weiteres Handtuch.\nAntwort: Sie kann höchstens 11 Handtücher kaufen. | Bewertungshinweis: Abrunden ergibt 11 Handtücher; fälschliches Aufrunden auf 12 führt zum Abzug des Ergebnispunkts.","word","Restlogik: abrunden („höchstens“), versteckte Gesamtsumme (4 × $50)",null],[3,"Teile 490 durch die „größte zweistellige gerade Zahl“. Der Quotient ist ______.","5",[],"Die größte zweistellige Zahl ist 99 (ungerade), also ist die größte zweistellige gerade Zahl 98; 490 ÷ 98 = 5. | Bewertungshinweis: Teilen durch 99 oder 90 ergibt 0 Punkte.","fill","Verstecktes Wissen: größte zweistellige gerade Zahl = 98",null]],"MATH-P4-05-DISTRIB":[[1,"520 - 864 ÷ 18 = ?","472",[],"Zuerst dividieren (Punkt- vor Strichrechnung): 864 ÷ 18 = 48; dann subtrahieren: 520 - 48 = 472. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Rechenreihenfolge: Division vor Subtraktion",null],[1,"315 - 216 ÷ (12 × 3) = ?","309",[],"Zuerst in der Klammer rechnen: 12 × 3 = 36; dann dividieren: 216 ÷ 36 = 6; schließlich 315 - 6 = 309. | Bewertungshinweis: Das Ignorieren der Klammern (216 ÷ 12 × 3 = 54) ergibt 0 Punkte.","fill","Gemischte mehrstufige Aufgaben mit Klammern",null],[1,"175 + (14 × 9 ÷ 21) - 46 = ?","135",[],"In der Klammer: 14 × 9 = 126, 126 ÷ 21 = 6; dann 175 + 6 - 46 = 135. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Multiplikation und Division in Klammern, gefolgt von Addition und Subtraktion",null],[2,"Jede Kiste Mangos enthält 16 Mangos und jede Kiste Kiwis enthält 28 Kiwis. Die Tante verteilt 1 Kiste Mangos und 2 Kisten Kiwis gleichmäßig auf 4 Familien. Wie viele Früchte erhält jede Familie? (Schreibe eine einzige Rechengleichung mit Klammern)","18 Früchte",[],"Früchte pro Familie: (16 + 28 × 2) ÷ 4 = (16 + 56) ÷ 4 = 72 ÷ 4 = 18 (Früchte)\nAntwort: Jede Familie erhält 18 Früchte. | Bewertungshinweis: Das Weglassen der Klammern (16 + 28 × 2 ÷ 4) macht die Rechengleichung falsch und ergibt 0 Punkte für die gesamte Aufgabe!","word","Zwingende Klammern in einer Gesamtgleichung (zuerst addieren, dann gleichmäßig teilen)",null],[2,"Der ursprüngliche Preis einer Lunchbox beträgt $38, und Yan Yee hat genau genug Geld, um 3 Lunchboxen zu kaufen. Heute sind die Lunchboxen für je $29 im Angebot. Nachdem Yan Yee 2 Lunchboxen zum Angebotspreis gekauft hat, bleiben ihr noch $______ übrig.","56",[],"Geld, das Yan Yee anfangs hatte: 38 × 3 = $114; ausgegeben für 2 Angebots-Lunchboxen: 29 × 2 = $58; Restbetrag: 114 - 58 = $56. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Gesamtbudget aus dem Originalpreis berechnen, dann Restgeld nach dem Angebotspreis bestimmen",null],[2,"Der jüngere Bruder hat ein Glas mit 320 Fruchtbonbons. Nachdem er 264 Bonbons gegessen hat, isst er den Rest in genau zwei Wochen auf. Während dieser zwei Wochen isst er durchschnittlich ______ Bonbons pro Tag.","4",[],"Zwei Wochen = 14 Tage; verbleibende Bonbons = 320 - 264 = 56; Durchschnitt pro Tag = 56 ÷ 14 = 4 Bonbons. | Bewertungshinweis: Teilen durch 2 oder 7 ergibt 0 Punkte.","fill","Zuerst subtrahieren, dann durch zwei Wochen (14 Tage) teilen",null],[3,"Wenn bekannt ist, dass 2008 ein Schaltjahr war, wie viele Tage gibt es insgesamt in den fünf Jahren „2008, 2012, 2016, 2020, 2024“? ______","1830",[],"Alle fünf Jahre sind Vielfache von 4 (alle sind Schaltjahre) mit jeweils 366 Tagen; Gesamtzahl der Tage = 366 × 5 = 1830 Tage. | Bewertungshinweis: Die Berechnung 365 × 5 = 1825 ergibt 0 Punkte.","fill","Falle: Gesamtzahl der Tage in fünf aufeinanderfolgenden Schaltjahren",null],[1,"Der reguläre Preis eines Lexikon-Sets beträgt $420, und der Sonderpreis auf der Buchmesse liegt bei $355. Der ältere Bruder und der jüngere Bruder teilen sich die Kosten gleichmäßig, um ein Set zum Sonderpreis zu kaufen. Im Durchschnitt zahlt jeder ______ Dollar ______ Cent.","177, 50",[],"Der reguläre Preis von $420 ist eine Zusatzinformation. 355 ÷ 2 = $177.5, das sind 177 Dollar und 50 Cent. | Bewertungshinweis: Volle Punktzahl nur, wenn beide Lücken richtig sind; $0.5 als 5 Cent zu schreiben ergibt 0 Punkte.","fill","Gleichmäßiges Teilen eines Aktionspreises in Dollar und Cent (Ablenker Originalpreis)",null],[2,"Choy Sum kostet $16 pro kg, und Pak Choi kostet pro kg halb so viel wie Choy Sum. Mutter kauft „jeweils 2 kg“ Choy Sum und Pak Choi. Wie viel muss sie insgesamt bezahlen?","$48",[],"Preis für Pak Choi pro kg: 16 ÷ 2 = $8; Gesamtbetrag: (16 + 16 ÷ 2) × 2 = 24 × 2 = 48 (Dollar)\nAntwort: Sie muss insgesamt $48 bezahlen. | Bewertungshinweis: Das Übersehen von „jeweils 2 kg“ und die Antwort $24 ergeben 0 Punkte für die gesamte Aufgabe.","word","Kauf von jeweils 2 kg + halber Kilopreis (zweistufige Berechnung)",null]],"MATH-P4-03-FACTORS":[[1,"Welche der folgenden Zahlen sind durch 3 teilbar? (Schreibe alle richtigen Buchstaben auf; nur wenn alle richtig sind, gibt es Punkte)\nA. 1245   B. 2468   C. 5070   D. 6214","A, C",[],"A: 1+2+4+5=12 (ja); B: 2+4+6+8=20 (nein); C: 5+0+7+0=12 (ja); D: 6+2+1+4=13 (nein). | Bewertungshinweis: Nur wenn alle Angaben richtig sind, gibt es Punkte.","fill","Teilbarkeit durch 3 (Quersumme ist ein Vielfaches von 3); Alles-oder-Nichts",null],[1,"(a) Was ist die kleinste Zahl, die zu 782 addiert werden muss, damit sie durch 5 teilbar ist? ______; (b) Was ist die kleinste Zahl, die von 3067 subtrahiert werden muss, damit sie durch 10 teilbar ist? ______.","(a) 3; (b) 7",[],"(a) Addiert man 3 zur Einerziffer 2, erhält man 5 (785), was durch 5 teilbar ist; (b) Subtrahiert man 7 von der Einerziffer, erhält man 0 (3060), was durch 10 teilbar ist. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Kleinste Zahl zum Addieren/Subtrahieren für Teilbarkeit durch 5 und 10",null],[2,"Schreibe die kleinste vierstellige ungerade Zahl auf, die „durch 5 teilbar“ ist: ______","1005",[],"Eine durch 5 teilbare Zahl endet auf 0 oder 5. Da sie ungerade sein muss, ist die Einerziffer 5. Für die kleinste vierstellige Zahl setzt man 1 an die Tausenderstelle sowie 0 an die Hunderter- und Zehnerstelle, was 1005 ergibt. | Bewertungshinweis: 1000 (gerade) oder 1025 ergibt 0 Punkte.","fill","Kleinste vierstellige ungerade Zahl, die durch 5 teilbar ist",null],[2,"Die dreistellige Zahl „★52“ ist durch 3 teilbar. Der größtmögliche Wert für ★ ist ______.","8",[],"Die Quersumme ★ + 5 + 2 = ★ + 7 muss ein Vielfaches von 3 sein. ★ kann 2, 5 oder 8 sein, der größte Wert ist also 8 (852 ÷ 3 = 284). | Bewertungshinweis: 2 oder 5 (nicht der größte Wert) ergibt 0 Punkte.","fill","Fehlende Ziffer in dreistelliger durch 3 teilbarer Zahl (Maximum bestimmen)",null],[3,"Die vierstellige Zahl „2 □ 4 △“ ist sowohl durch 2 als auch durch 3 teilbar. Setze passende Ziffern ein, damit diese vierstellige Zahl so groß wie möglich wird: 2 ______ 4 ______","2946",[],"Um den Wert zu maximieren, setzt man zuerst für die Hunderterstelle □ die größte Ziffer 9 ein. Die Quersumme beträgt 2 + 9 + 4 + △ = 15 + △. Damit die Zahl sowohl durch 2 (gerade) als auch durch 3 teilbar ist, muss △ gerade sein und 15 + △ ein Vielfaches von 3 ergeben, also kann △ gleich 0 oder 6 sein. Der größte Wert ist 6, also 2946. | Bewertungshinweis: 2848 (nicht durch 3 teilbar) oder 2940 (nicht die größte) ergibt 0 Punkte.","fill","Größte vierstellige Zahl, die sowohl durch 2 als auch durch 3 teilbar ist",null],[2,"Wie groß ist der Unterschied zwischen der größten zweistelligen Zahl und der kleinsten zweistelligen Zahl, die durch 3 teilbar sind? ______","87",[],"Die größte zweistellige durch 3 teilbare Zahl ist 99, und die kleinste zweistellige durch 3 teilbare Zahl ist 12; der Unterschied beträgt 99 - 12 = 87. | Bewertungshinweis: 3 irrtümlich als kleinste zweistellige Zahl anzunehmen (99 - 3 = 96) ergibt 0 Punkte.","fill","Differenz zwischen größtem und kleinstem zweistelligem Vielfachen von 3",null],[1,"Liste alle Teiler von 24 auf (alle müssen richtig sein, um Punkte zu erhalten): ______","1, 2, 3, 4, 6, 8, 12, 24",[],"Teilerpaare: 1×24, 2×12, 3×8, 4×6 — insgesamt 8 Teiler. | Bewertungshinweis: Das Weglassen eines beliebigen Teilers (besonders 1 oder 24) ergibt 0 Punkte für die gesamte Aufgabe.","fill","Alle Teiler auflisten, ohne 1 oder die Zahl selbst zu vergessen; Alles-oder-Nichts",null],[1,"Das 7. Vielfache einer bestimmten Zahl ist 63. Unter allen Teilern dieser Zahl ist der kleinste ______ und der größte ______.","1, 9",[],"Diese Zahl ist 63 ÷ 7 = 9. Für jede positive ganze Zahl ist der kleinste Teiler immer 1 und der größte Teiler immer die Zahl selbst (9). | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Zahl aus ihrem k-ten Vielfachen bestimmen, dann kleinsten und größten Teiler angeben",null],[1,"Liste alle Primzahlen zwischen 10 und 25 auf (alle müssen richtig sein, um Punkte zu erhalten): ______","11, 13, 17, 19, 23",[],"Einzeln prüfen: 11, 13, 17, 19 und 23 haben jeweils nur zwei Teiler (1 und sich selbst); 15 = 3×5 und 21 = 3×7 sind zusammengesetzte Zahlen. | Bewertungshinweis: Nur wenn alle richtig sind, gibt es Punkte; Lernende halten 21 oft fälschlich für eine Primzahl.","fill","Primzahlen in einem Bereich auflisten (Falle 15/21/27 vermeiden); Alles-oder-Nichts",null],[2,"Wenn P eine Primzahl ist, welche der folgenden Aussagen ist „FALSCH“?","P muss eine ungerade Zahl sein",["P hat genau zwei Teiler","1 ist ein Teiler von P","Das Zweifache von P ist eine zusammengesetzte Zahl"],"2 ist eine Primzahl, aber 2 ist eine gerade Zahl, daher ist „P muss eine ungerade Zahl sein“ falsch! Alle anderen Aussagen sind richtig. | Bewertungshinweis: Punkt für die Wahl von „P muss eine ungerade Zahl sein“ vergeben.","mc","2 ist die einzige gerade Primzahl (Widerlegung des Irrtums „alle Primzahlen sind ungerade“)",null],[1,"Wenn zwei beliebige Primzahlen miteinander multipliziert werden, was für eine Zahl muss das Produkt dann sein?","Zusammengesetzte Zahl",["Primzahl","Gerade Zahl","Ungerade Zahl"],"Seien die beiden Primzahlen p und q. Ihr Produkt p×q hat mindestens die Teiler 1, p, q und p×q (oder wenn p = q, hat es immer noch 3 Teiler: 1, p, p²), also muss es eine zusammengesetzte Zahl sein. | Bewertungshinweis: Punkt für die Wahl von „Zusammengesetzte Zahl“ vergeben.","mc","Das Produkt zweier Primzahlen ist immer eine zusammengesetzte Zahl",null]],"MATH-P4-04-HCFLCM":[[1,"Bestimme durch Auflisten den größten gemeinsamen Teiler (ggT) von 18 und 24:\n(a) Alle Teiler von 18: ______; (b) Alle Teiler von 24: ______; (c) Der ggT von 18 und 24 ist ______.","(a) 1, 2, 3, 6, 9, 18; (b) 1, 2, 3, 4, 6, 8, 12, 24; (c) 6",[],"Ihre gemeinsamen Teiler sind 1, 2, 3 und 6, also ist der größte gemeinsame Teiler (ggT) 6. | Bewertungshinweis: In (a) und (b) müssen alle Teiler richtig sein, um Punkte für diese Teilaufgaben zu erhalten.","fill","ggT durch Auflisten bestimmen",null],[1,"Bestimme mithilfe der Kurzdivision (gemeinsames Teilen) den ggT von 24 und 36: ______","12",[],"Teile 24 und 36 durch 2, um 12 und 18 zu erhalten; teile erneut durch 2, um 6 und 9 zu erhalten; teile durch 3, um 2 und 3 (teilerfremd) zu erhalten. ggT = 2 × 2 × 3 = 12. | Bewertungshinweis: Punkt für die richtige Antwort; Lernende vergessen oft, durch den letzten gemeinsamen Teiler 3 zu teilen, und antworten 4.","fill","ggT durch Kurzdivision bestimmen",null],[1,"Bestimme das kleinste gemeinsame Vielfache (kgV) von 12 und 18: ______","36",[],"Der ggT von 12 und 18 ist 6, mit den verbleibenden Quotienten 2 und 3, also ist kgV = 6 × 2 × 3 = 36. | Bewertungshinweis: Punkt für die richtige Antwort vergeben.","fill","kgV durch Kurzdivision bestimmen",null],[1,"Gegeben sei, dass 45 ein Vielfaches von 9 ist: (a) Der ggT von 9 und 45 ist ______; (b) Das kgV von 9 und 45 ist ______.","(a) 9; (b) 45",[],"Wenn die größere Zahl ein Vielfaches der kleineren Zahl ist, gilt: ggT = kleinere Zahl (9) und kgV = größere Zahl (45). | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Abkürzung für ggT und kgV, wenn eine Zahl ein Vielfaches der anderen ist",null],[1,"(a) Der ggT von 8 und 9 ist ______; (b) Das kgV von 8 und 9 ist ______.","(a) 1; (b) 72",[],"Zwei aufeinanderfolgende positive ganze Zahlen (8 und 9) sind teilerfremd: ihr ggT ist 1 und ihr kgV ist ihr Produkt 8 × 9 = 72. | Bewertungshinweis: 1 Punkt für jede Lücke; Lernende schreiben bei teilerfremden Zahlen oft fälschlich 0 für den ggT.","fill","Teilerfremde Zahlen: ggT = 1 und kgV = Produkt",null],[1,"Das erste gemeinsame Vielfache (kgV) von 14 und 9 ist 126. Ihr drittes gemeinsames Vielfache ist ______.","378",[],"Alle gemeinsamen Vielfachen sind Vielfache des kgV, also ist das dritte gemeinsame Vielfache = 126 × 3 = 378. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Bestimmen des k-ten gemeinsamen Vielfachen aus dem kgV",null],[2,"Die Buslinie A fährt alle 12 Minuten ab, und die Buslinie B fährt alle 15 Minuten ab. Beide Buslinien fahren gemeinsam um 8:00 Uhr morgens ab. Sie fahren das nächste Mal gemeinsam um ______ : ______ Uhr ab.","9:00 Uhr (9 Std. 0 Min.)",[],"Das kgV von 12 und 15 beträgt 60 Minuten (d. h. 1 Stunde); 8:00 Uhr + 1 Stunde = 9:00 Uhr. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Alltagsanwendung des kgV: gleichzeitig abfahrende Busse",null],[2,"Eine Lehrerin hat 30 Bleistifte und 45 Radiergummis. Sie möchte das gesamte Schreibmaterial gleichmäßig auf mehrere identische Geschenkpakete aufteilen, sodass nichts übrig bleibt. Wie viele Geschenkpakete können höchstens gepackt werden? ______","15",[],"Die maximale Anzahl an Geschenkpaketen ist der ggT von 30 und 45 = 15 Pakete (mit jeweils 2 Bleistiften und 3 Radiergummis). | Bewertungshinweis: Das Verwechseln von ggT und kgV (Antwort 90) ergibt 0 Punkte.","fill","Alltagsanwendung des ggT: maximale Anzahl identischer Geschenkpakete",null],[3,"Der ggT zweier Zahlen ist 6 und ihr kgV ist 36. Wenn eine der beiden Zahlen 12 ist, dann ist die andere Zahl ______.","18",[],"Mit der Eigenschaft „Erste Zahl × Zweite Zahl = ggT × kgV“: 6 × 36 = 216, also ist die andere Zahl = 216 ÷ 12 = 18. Probe: ggT(12, 18) = 6, kgV(12, 18) = 36. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Unbekannte Zahl aus ggT und kgV berechnen",null]],"MATH-P4-06-IMPROPER":[[1,"Welcher der folgenden Brüche ist „KEIN“ unechter Bruch?","7/8",["8/8","19/7","15/6"],"Bei einem unechten Bruch ist der Zähler größer als oder gleich dem Nenner (daher ist auch 8/8 ein unechter Bruch). Nur bei 7/8 ist der Zähler kleiner als der Nenner, es handelt sich also um einen echten Bruch. | Bewertungshinweis: Punkt für 7/8 vergeben; Lernende halten 8/8 oft fälschlich für einen echten Bruch.","mc","Ein Bruch mit gleichem Zähler und Nenner (8/8) ist ein unechter Bruch",null],[1,"Wandle 12 5/8 in einen unechten Bruch um: ______","101/8",[],"Zähler = 12 × 8 + 5 = 96 + 5 = 101; der Nenner bleibt 8, das ergibt 101/8. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Gemischte Zahl in einen unechten Bruch umwandeln",null],[1,"Wandle 42/8 in eine gemischte Zahl in vollständig gekürzter Form um: ______","5 1/4",[],"42 ÷ 8 = 5 … 2, also 5 2/8. Zähler und Nenner durch 2 kürzen ergibt die vollständig gekürzte Form: 5 1/4. | Bewertungshinweis: Wird nicht vollständig gekürzt (z. B. 5 2/8), gibt es Punktabzug oder 0 Punkte (strenge Regel ab Klasse 4!).","fill","Unechten Bruch in eine vollständig gekürzte gemischte Zahl umwandeln",null],[1,"Vergleiche und setze „>“, „<“ oder „=“ ein: (a) 6 ___ 48/8; (b) 13/13 ___ 5/6.","(a) =; (b) >",[],"(a) 48 ÷ 8 = 6, also sind sie gleich; (b) 13/13 = 1, was größer ist als der echte Bruch 5/6. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Gleichwertigkeit zwischen ganzen Zahlen und unechten Brüchen erkennen",null],[3,"Ordne 7/8, 9/10 und 5/6 der Größe nach absteigend (alle müssen richtig sein für Punkte): ______ > ______ > ______","9/10 > 7/8 > 5/6",[],"Jeder Bruch ist 1 Teil von 1 entfernt: 9/10 fehlt 1/10 bis 1 (kleinster Abstand), 7/8 fehlt 1/8 bis 1 und 5/6 fehlt 1/6 bis 1 (größter Abstand). Je näher an 1, desto größer ist der Bruch, also 9/10 > 7/8 > 5/6. | Bewertungshinweis: Alle müssen richtig sein für Punkte; klassische anspruchsvolle Aufgabe zum Zahlenverständnis.","fill","Brüche mit verschiedenen Nennern über ihren Abstand zu 1 vergleichen",null]],"MATH-P4-07-EQUIV":[[1,"Fülle die Lücken mit passenden Zahlen aus: (a) 5/9 = ( ___ )/18 = ( ___ )/54; (b) 7 = ( ___ )/4.","(a) 10, 30; (b) 28",[],"(a) Zähler und Nenner mit 2 erweitern ergibt 10/18, und mit 6 erweitern ergibt 30/54; (b) 7 × 4 = 28, also 28/4. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Gleichwertige Brüche durch Erweitern; ganze Zahl als unechter Bruch",null],[1,"Kürze 36/48 vollständig: ______","3/4",[],"Der ggT von 36 und 48 ist 12; Zähler und Nenner durch 12 teilen ergibt 3/4. | Bewertungshinweis: Nicht vollständig gekürzte Brüche (z. B. 6/8 oder 9/12) ergeben 0 Punkte.","fill","Einen Bruch vollständig kürzen",null],[2,"Ordne 0.28, 1.105 und 1 2/10 der Größe nach absteigend (alle müssen richtig sein für Punkte): ______ > ______ > ______","1 2/10 > 1.105 > 0.28",[],"Wandle 1 2/10 in die Dezimalzahl 1.2 (d. h. 1.200) um. Vergleich der Zehntelstelle: 1.200 > 1.105 > 0.28. | Bewertungshinweis: Alle müssen richtig sein für Punkte; ein häufiger Fehler ist die Annahme, 1.105 sei größer, weil es mehr Nachkommastellen hat.","fill","Brüche, gemischte Zahlen und Dezimalzahlen ordnen; Alles-oder-Nichts",null],[2,"Der Februar hat in diesem Jahr 28 Tage, davon sind 1/4 gesetzliche Feiertage und Schulferien, und die übrigen Tage sind Schultage. Wie viele Schultage gibt es in diesem Februar? ______","21",[],"Anzahl der freien Tage: 28 ÷ 4 = 7 Tage; Schultage: 28 - 7 = 21 Tage (oder die Schultage machen 3/4 aus: 28 ÷ 4 × 3 = 21 Tage). | Bewertungshinweis: Die Antwort 7 Tage (Überlesen von „Schultage“) ergibt 0 Punkte.","fill","Ergänzungsbruchteil bestimmen (Schultage, wenn Ferien 1/4 ausmachen)",null],[3,"Die Abbildung rechts ist ein 3×3-Quadratgitter (insgesamt 9 gleich große kleine Quadrate), bei dem 3 ganze kleine Quadrate und 2 diagonal geteilte Halbquadrate schattiert sind. Welcher Bruchteil der gesamten Figur ist schattiert?","4/9",[],"2 Halbquadrate ergeben zusammen 1 ganzes kleines Quadrat; insgesamt schattierte Fläche = 3 + 1 = 4 Quadrate, das sind 4/9 der gesamten Figur. | Bewertungshinweis: Das Zählen von Halbquadraten als ganze Quadrate (Antwort 5/9) ergibt 0 Punkte.","fill","Diagonale Halbquadrate im Gitter kombinieren, um den vollständig gekürzten Bruch zu finden",{"kind":"fraction_grid_diagonal","size":3,"fullCells":3,"halfCells":2}],[1,"Wenn 4/7 = 8/14 = y/21 gilt, dann ist y = ______.","12",[],"Der Nenner vergrößert sich von 7 auf 21 (× 3), also multipliziert man den Zähler 4 mit 3 und erhält y = 12. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Unbekannten Zähler mithilfe gleichwertiger Brüche bestimmen",null]],"MATH-P4-08-FRACMIX":[[1,"7/16 + 13/16 = ? (Gib das Ergebnis als vollständig gekürzte gemischte Zahl an)","1 1/4",[],"7/16 + 13/16 = 20/16 = 1 4/16 = 1 1/4. | Bewertungshinweis: 20/16 oder 1 4/16 (nicht vollständig gekürzt) führt zu Punktabzug.","fill","Addition gleichnamiger Brüche, Umwandlung in gemischte Zahl und Kürzen",null],[1,"5 5/9 + 4 7/9 = ? (Gib das Ergebnis in vollständig gekürzter Form an)","10 1/3",[],"Ganze Zahlen: 5 + 4 = 9; Brüche: 5/9 + 7/9 = 12/9 = 1 3/9 = 1 1/3; Summe = 9 + 1 1/3 = 10 1/3. | Bewertungshinweis: 9 12/9 oder 10 3/9 (nicht gekürzt) führt zu Punktabzug.","fill","Addition gemischter Zahlen mit Übertrag und Kürzen",null],[1,"8 - 2 3/10 = ?","5 7/10",[],"Schreibe 8 als 7 10/10; 7 - 2 = 5 und 10/10 - 3/10 = 7/10, was 5 7/10 ergibt. | Bewertungshinweis: Häufiger Fehler: 8 - 2 = 6 rechnen, ohne 1 auszuleihen, und 6 3/10 schreiben (ergibt 0 Punkte).","fill","Subtraktion einer gemischten Zahl von einer ganzen Zahl mit Entbündeln",null],[1,"3 5/14 + 9/14 - 6/14 = ? (Gib das Ergebnis in vollständig gekürzter Form an)","3 4/7",[],"Bruchanteil: 5/14 + 9/14 - 6/14 = 8/14 = 4/7; zusammen mit der ganzen Zahl 3 ergibt sich 3 4/7. | Bewertungshinweis: 3 8/14 ohne Kürzen führt zu Punktabzug.","fill","Gemischte Addition und Subtraktion gleichnamiger Brüche mit Kürzen",null],[2,"6 1/12 - 2 7/12 = ? (Gib das Ergebnis in vollständig gekürzter Form an)","3 1/2",[],"1/12 ist kleiner als 7/12, also leihe 1 von 6 aus, um 5 13/12 zu erhalten; 5 - 2 = 3 und 13/12 - 7/12 = 6/12 = 1/2, was 3 1/2 ergibt. | Bewertungshinweis: 3 6/12 (nicht gekürzt) führt zu Punktabzug.","fill","Subtraktion gemischter Zahlen mit Entbündeln und Kürzen",null],[1,"Die jüngere Schwester wiegt 34 3/8 kg und die ältere Schwester wiegt 41 3/8 kg. Wie viel wiegen sie zusammen in kg? (Gib das Ergebnis in vollständig gekürzter Form an)","75 3/4 kg",[],"Gesamtgewicht: 34 3/8 + 41 3/8 = 75 6/8 = 75 3/4 (kg)\nAntwort: Ihr Gesamtgewicht beträgt 75 3/4 kg. | Bewertungshinweis: Fehlendes Kürzen (75 6/8) führt zum Abzug des Ergebnispunkts.","word","Textaufgabe zur Addition gemischter Zahlen mit gleichem Nenner",null],[2,"Ein grünes Band ist 5 3/10 m lang. Ein oranges Band ist 3 7/10 m kürzer als das grüne Band. Wie lang sind die beiden Bänder zusammen in m? (Rechenweg angeben; Ergebnis in vollständig gekürzter Form)","6 9/10 m",[],"Länge des orangen Bandes: 5 3/10 - 3 7/10 = 1 6/10 (m)\nGesamtlänge: 5 3/10 + 1 6/10 = 6 9/10 (m)\nAntwort: Die Gesamtlänge der beiden Bänder beträgt 6 9/10 m. | Bewertungshinweis: Häufiger Fehler: nach dem Berechnen des orangen Bandes aufhören und vergessen, das grüne Band zu addieren!","word","Zweistufige Textaufgabe mit gemischten Zahlen (subtrahieren, dann addieren); vollständig gekürzt",null],[2,"Ein Bautrupp repariert eine 40 m lange Straße. Am Vormittag wurden 18 5/8 m und am Nachmittag 19 7/8 m repariert. Wie viele Meter der Straße sind noch unrepariert? (Gib das Ergebnis in vollständig gekürzter Form an)","1 1/2 m",[],"Unreparierte Länge: 40 - (18 5/8 + 19 7/8) = 40 - 38 4/8 = 1 4/8 = 1 1/2 (m)\nAntwort: 1 1/2 m der Straße sind noch unrepariert. | Bewertungshinweis: Fehlendes Kürzen (1 4/8) führt zu Punktabzug.","word","Ganze Zahl minus Summe zweier gemischter Zahlen; muss gekürzt werden",null]],"MATH-P4-09-DEC1":[[1,"Jedes große Quadratgitter steht für 1.\n(a) Gib den schattierten Teil als Dezimalzahl an: ______; (b) Schreibe diese Dezimalzahl in Worten: ______.","(a) 2.06; (b) zwei Komma null sechs",[],"2 ganze Quadrate stehen für 2, und 6 von 100 kleinen Quadraten stehen für 0.06, was 2.06 ergibt, gelesen als „zwei Komma null sechs“. | Bewertungshinweis: 2.6 ergibt 0 Punkte; die Ziffern nach dem Dezimaltrennzeichen müssen einzeln gelesen werden.","fill","Hunderterfeld-Darstellung einer Dezimalzahl mit zwei Nachkommastellen und Platzhalter-Null",{"kind":"decimal_hundred_grid","wholeGrids":2,"shadedHundredths":6}],[1,"In der Zahl „364.287“: (a) steht die Ziffer „8“ an der ______stelle; (b) hat die Ziffer „2“ den Wert ______.","(a) Hundertstel; (b) 0.2 (oder 2/10)",[],"Die Stellen nach dem Komma bzw. Dezimalpunkt sind Zehntel, Hundertstel und Tausendstel. „8“ steht an der Hundertstelstelle; „2“ steht an der Zehntelstelle und hat den Wert 0.2. | Bewertungshinweis: 1 Punkt für jede Lücke; „Hunderter“ bei (a) ergibt 0 Punkte.","fill","Stellenwert bei Dezimalzahlen und Wert einer Ziffer",null],[1,"Wandle die folgenden Brüche in Dezimalzahlen um: (a) 9/10 = ______; (b) 7 5/100 = ______; (c) 3 24/1000 = ______.","(a) 0.9; (b) 7.05; (c) 3.024",[],"Nenner 100 hat 2 Nachkommastellen (5/100 = 0.05); Nenner 1000 hat 3 Nachkommastellen (24/1000 = 0.024). | Bewertungshinweis: 1 Punkt für jede Lücke; 7.5 für (b) oder 3.24 für (c) ergibt 0 Punkte.","fill","Umwandlung von Zehnerbrüchen in Dezimalzahlen mit Platzhalter-Nullen",null],[2,"Rechne die Einheiten mithilfe von Dezimalzahlen oder ganzen Zahlen um: (a) 3 m 8 cm = ______ m; (b) 6.07 L = ______ mL; (c) 7 km 5 m = ______ km.","(a) 3.08; (b) 6070; (c) 7.005",[],"(a) 8 cm = 0.08 m, also 3.08 m; (b) 6.07 × 1000 = 6070 mL; (c) 5 m = 0.005 km, also 7.005 km. | Bewertungshinweis: 1 Punkt für jede Lücke; häufige Fallen: 6007 oder 670 bei (b), oder 7.05 bei (c).","fill","Umrechnung gemischter Einheiten in einzelne Dezimaleinheiten mit Nullen",null],[1,"Verwende die Zahlenkarten „5, 0, 3“ und die Dezimalpunktkarte „.“ jeweils genau einmal, um die kleinstmögliche Zahl mit zwei Nachkommastellen zu bilden: ______","0.35",[],"Setze 0 an die Einerstelle, um den ganzzahligen Teil zu minimieren, lege die kleinere Ziffer 3 an die Zehntelstelle und 5 an die Hundertstelstelle, was 0.35 ergibt. | Bewertungshinweis: 3.05 ergibt 0 Punkte (bei einer Dezimalzahl darf 0 an der Einerstelle stehen!).","fill","Bildung der kleinsten Dezimalzahl mit zwei Nachkommastellen aus Ziffernkarten",null],[1,"Runde die folgenden Zahlen: (a) Runde 96 auf den nächsten Zehner: ______; (b) Runde 581 auf den nächsten Hunderter: ______.","(a) 100; (b) 600",[],"(a) Die Einerziffer 6 ≥ 5 wird aufgerundet, also 90 + 10 = 100; (b) Die Zehnerziffer 8 ≥ 5 wird auf 600 aufgerundet. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Runden auf den nächsten Zehner und den nächsten Hunderter",null],[2,"Welche der folgenden Zahlen ergibt 35000, wenn man sie auf den „nächsten Hunderter“ rundet?","34991",["35711","34063","35528"],"Betrachte beim Runden auf den nächsten Hunderter die Zehnerziffer: 35711 → 35700; 34063 → 34100; 35528 → 35500; bei 34991 wird die Zehnerziffer 9 aufgerundet, wodurch ein Übertrag in der Hunderterstelle (9 + 1 = 10) auf die Tausenderstelle entsteht und 35000 ergibt! | Bewertungshinweis: Punkt für 34991 vergeben.","mc","Falle: Runden mit aufeinanderfolgendem Übertrag (34991 → 35000)",null],[3,"Ein Ladenbericht zeigt, dass etwa 60 Stück eines Artikels verkauft wurden (gerundet auf den nächsten Zehner). Wie groß ist der Unterschied zwischen der „größten“ und der „kleinsten“ möglichen tatsächlichen Verkaufszahl?","9 Stück",["5 Stück","10 Stück","11 Stück"],"Ganze Zahlen, die auf den nächsten Zehner gerundet 60 ergeben, liegen zwischen 55 und 64. Der Unterschied zwischen der größten (64) und kleinsten (55) beträgt 64 - 55 = 9 Stück. | Bewertungshinweis: Punkt für 9 Stück vergeben; viele Lernende schließen fälschlich 65 mit ein und antworten 10 Stück.","mc","Obere und untere Grenze aus einer auf den nächsten Zehner gerundeten Zahl bestimmen",null]],"MATH-P4-10-DEC2":[[1,"8 + 7.65 = ?","15.65",[],"Schreibe 8 als 8.00 und richte die Dezimalpunkte genau untereinander aus: 8.00 + 7.65 = 15.65. | Bewertungshinweis: Falsches Ausrichten der 8 an der Hundertstelstelle (7.73) ergibt 0 Punkte.","fill","Addition einer ganzen Zahl und einer Dezimalzahl (stellengerecht ausrichten)",null],[1,"6.04 + 8.16 = ?","14.2",[],"6.04 + 8.16 = 14.20; streiche die unnötige Endnull und schreibe 14.2. | Bewertungshinweis: Bei der Bewertung in der Grundschule müssen bedeutungslose Endnullen bei Dezimalzahlen gestrichen werden (sofern keine bestimmte Anzahl von Nachkommastellen verlangt wird).","fill","Addition zweistelliger Dezimalzahlen und Streichen der Endnull",null],[1,"12 - 4.78 = ?","7.22",[],"12.00 - 4.78 = 7.22. | Bewertungshinweis: Häufiger Fehler: .78 direkt herunterziehen und 8.78 antworten (ergibt 0 Punkte).","fill","Subtraktion einer Dezimalzahl mit zwei Nachkommastellen von einer ganzen Zahl mit Entbündeln",null],[2,"Wie groß ist in der Zahl „15.56“ der Unterschied zwischen den Werten der beiden „5“en? ______","4.5",[],"Die „5“ an der Einerstelle steht für 5, und die „5“ an der Zehntelstelle steht für 0.5; ihr Unterschied ist 5 - 0.5 = 4.5. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Unterschied zwischen den Werten derselben Ziffer an verschiedenen Dezimalstellen",null],[2,"18.45 - 21.6 + 3.21 = ?","0.06",[],"Addiere zuerst vor dem Subtrahieren, um negative Zahlen zu vermeiden: (18.45 + 3.21) - 21.6 = 21.66 - 21.6 = 0.06. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Umstellen von Summanden und Subtrahend bei Dezimalzahlen, um negative Zahlen zu vermeiden",null],[3,"Wenn 20.54 - 15.7 + ▲ = 24.1, dann ist ▲ = ______.","19.26",[],"Berechne zuerst den bekannten Teil auf der linken Seite: 20.54 - 15.7 = 4.84; somit ist 4.84 + ▲ = 24.1, also ▲ = 24.1 - 4.84 = 19.26. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Umkehrrechnung zur Bestimmung einer Unbekannten in gemischten Dezimalaufgaben",null],[2,"Herr Chan radelte 2400 m von Stadt A nach Stadt B und fuhr dann noch 2 km 850 m bis nach Stadt C. Er radelte insgesamt ______ km (gib dein Ergebnis als Dezimalzahl an).","5.25",[],"2400 m = 2.4 km; 2 km 850 m = 2.85 km; 2.4 + 2.85 = 5.25 km. | Bewertungshinweis: Gib das Ergebnis als Dezimalzahl in km an (ohne unnötige Endnull).","fill","Einheitenumrechnung bei Dezimalzahlen und Addition (m und km)",null]],"MATH-P4-12-AREA1":[[1,"Der Flächeninhalt eines $20-Hongkong-Dollar-Scheins beträgt ungefähr 98 ______.","Quadratzentimeter",["Zentimeter","Meter","Quadratmeter"],"Der Flächeninhalt muss in „Quadrat“-Einheiten gemessen werden; ein Geldschein misst ungefähr 14 cm × 7 cm ≈ 98 Quadratzentimeter. | Bewertungshinweis: Punkt für die Wahl von Quadratzentimeter vergeben.","mc","Unterscheidung zwischen Längeneinheiten und Flächeneinheiten",null],[1,"Eine quadratische Holzplatte hat eine Seitenlänge von 8 m. Wie groß ist ihr Flächeninhalt in m²?","64 m²",["16 m²","32 m²","80 m²"],"Flächeninhalt eines Quadrats = Seite × Seite = 8 × 8 = 64 m² (32 m ist der Umfang, nicht der Flächeninhalt). | Bewertungshinweis: Punkt für 64 m² vergeben.","mc","Verwechslung von Flächeninhalt und Umfang eines Quadrats (8×8 vs. 8×4)",null],[1,"Ein rechteckiger Karton hat einen Flächeninhalt von 96 cm² und eine Breite von 8 cm. Seine Länge beträgt ______ cm.","12",[],"Länge = Flächeninhalt ÷ Breite = 96 ÷ 8 = 12 cm. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Länge eines Rechtecks aus Flächeninhalt und Breite bestimmen",null],[1,"Eine rechteckige Rasenfläche ist 36 m lang, und ihre Breite ist halb so groß wie ihre Länge. Wie groß ist der Flächeninhalt dieser Rasenfläche in m²?","648 m²",[],"Breite = 36 ÷ 2 = 18 (m)\nFlächeninhalt der Rasenfläche: 36 × (36 ÷ 2) = 36 × 18 = 648 (m²)\nAntwort: Der Flächeninhalt dieser Rasenfläche beträgt 648 m². | Bewertungshinweis: Rechengleichung, Einheiten und Antwortsatz erforderlich.","word","Breite ist halb so groß wie die Länge, dann Flächeninhalt berechnen",null],[1,"Betrachte die schattierte Figur auf dem Karopapier (jedes kleine Quadrat hat eine Seitenlänge von 1 cm und einen Flächeninhalt von 1 cm²): Es gibt 11 ganze Quadrate und 4 Halbquadrat-Dreiecke. Der Flächeninhalt des schattierten Teils beträgt ______ cm².","13",[],"4 Halbquadrate ergeben 2 ganze Quadrate; Gesamtflächeninhalt = 11 + 2 = 13 cm². | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Kästchen zählen auf Karopapier (2 Halbquadrate = 1 ganzes Quadrat)",{"kind":"grid_count_area","cellCm":1,"fullCells":11,"halfCells":4}],[1,"Eine Lehrerin schneidet ein großes Blatt Zeichenpapier gleichmäßig in 4 Teile, und jeder Teil ist ein Quadrat mit einer Seitenlänge von 9 cm. Wie groß war der ursprüngliche Flächeninhalt des großen Zeichenpapiers in cm²?","324 cm²",[],"Ursprünglicher Flächeninhalt des Zeichenpapiers: 9 × 9 × 4 = 81 × 4 = 324 (cm²)\nAntwort: Der ursprüngliche Flächeninhalt des großen Zeichenpapiers betrug 324 cm². | Bewertungshinweis: Häufiger Fehler: 9 × 4 = 36 berechnen (fälschlich den Umfang bestimmen).","word","Ursprünglichen Flächeninhalt eines in 4 gleiche Quadrate geschnittenen Papiers bestimmen",null],[2,"Eine rechteckige Bodenmatte ist 4 m lang und 200 cm breit. Der Flächeninhalt dieser Bodenmatte beträgt ______ m².","8",[],"Zuerst die Einheiten auf Meter angleichen: 200 cm = 2 m; Flächeninhalt = 4 × 2 = 8 m². | Bewertungshinweis: Direkt 4 × 200 = 800 zu rechnen ergibt 0 Punkte!","fill","Gemischte Längeneinheiten bei der Flächenberechnung (zuerst cm in m umrechnen)",null],[2,"Ein 1 m langer Draht wird genau zu einem Quadrat gebogen. Der Flächeninhalt dieses Quadrats beträgt ______ cm².","625",[],"1 m = 100 cm; Seitenlänge des Quadrats = 100 ÷ 4 = 25 cm; Flächeninhalt = 25 × 25 = 625 cm². | Bewertungshinweis: Punkt für das richtige Ergebnis; doppelte Falle (in 100 cm umrechnen, durch 4 teilen für die Seitenlänge, dann quadrieren).","fill","1 m Draht zu einem Quadrat gebogen: Einheitenumrechnung + vom Umfang zum Flächeninhalt",null],[2,"Eine rechteckige Rasenfläche hat einen Umfang von 256 m und eine Breite von 58 m. Wie groß ist der Flächeninhalt dieser Rasenfläche in m²? (Gib Rechengleichung, Rechenschritte, Ergebnis und Antwortsatz an)","4060 m²",[],"Länge des Rechtecks = 256 ÷ 2 - 58 = 128 - 58 = 70 (m)\nFlächeninhalt der Rasenfläche: 70 × 58 = 4060 (m²)\nAntwort: Der Flächeninhalt dieser Rasenfläche beträgt 4060 m². | Bewertungshinweis: Länge bestimmen (2 Punkte), Flächeninhalt berechnen (2 Punkte), Einheiten und Antwortsatz (2 Punkte).","word","Flächeninhalt aus dem Umfang bestimmen (klassische Prüfungsaufgabe)",null],[2,"Aus einem rechteckigen Bastelpapier mit einer Länge von 18 cm und einer Breite von 11 cm wird das „größtmögliche“ Quadrat ausgeschnitten. Der Flächeninhalt des verbleibenden Teils beträgt ______ cm².","77",[],"Die Seitenlänge des größten Quadrats entspricht der Breite des Rechtecks (11 cm). Der verbleibende Teil ist 11 cm lang und 18 - 11 = 7 cm breit, sein Flächeninhalt beträgt also 11 × 7 = 77 cm² (oder 18×11 - 11×11 = 77). | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Größtes Quadrat aus einem Rechteck ausschneiden und Restfläche bestimmen",null],[1,"(a) 9 L 34 mL = ______ mL; (b) 50 cm 1 mm = ______ mm.","(a) 9034; (b) 501",[],"(a) 9000 + 34 = 9034 mL; (b) 50 × 10 + 1 = 501 mm. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Wiederholung der Umrechnung von Hohlmaß- und Längeneinheiten",null],[1,"Flug HX101 startet in Hongkong um `10:20` Uhr, und Flug HX102 startet um `16:55` Uhr. Der Zeitunterschied zwischen den Abflugzeiten der beiden Flüge beträgt ______ Stunden ______ Minuten.","6, 35",[],"16:55 minus 10:20 = 6 Stunden 35 Minuten. | Bewertungshinweis: Beide Lücken müssen richtig sein für Punkte.","fill","Zeitspanne zwischen zwei Abflugzeiten berechnen",null],[2,"Die Weihnachts- und Neujahrsferien der Schule beginnen am 23. Dezember und enden am 3. Januar des folgenden Jahres (beide Tage einschließlich). Wie viele Tage dauern die gesamten Ferien? ______","12",[],"Der Dezember hat 31 Tage: Tage im Dezember = 31 - 23 + 1 = 9 Tage; Tage im Januar = 3 Tage; insgesamt = 9 + 3 = 12 Tage. | Bewertungshinweis: Das Vergessen der + 1 (31 - 23 = 8) oder zu vergessen, dass der Dezember 31 Tage hat, ergibt 0 Punkte.","fill","Jahresübergreifendes Zählen von Tagen inklusive Start- und Endtag (Dezember hat 31 Tage)",null]],"MATH-P4-11-PERIM":[[1,"Berechne den Umfang der folgenden Formen:\n(a) Ein Quadrat mit einer Seitenlänge von 7 cm hat einen Umfang von ______ cm;\n(b) Ein Rechteck mit einer Länge von 23 m und einer Breite von 11 m hat einen Umfang von ______ m.","(a) 28; (b) 68",[],"(a) 7 × 4 = 28 cm; (b) (23 + 11) × 2 = 34 × 2 = 68 m. | Bewertungshinweis: 1 Punkt für jede Lücke; häufiger Fehler bei (b) ist das Vergessen der Multiplikation mit 2 (34 m).","fill","Umfang von Quadrat und Rechteck",{"kind":"rect_square_perim","squareSideCm":7,"rectLenM":23,"rectWidM":11}],[1,"Ein rechteckiges Blumenbeet hat einen Umfang von 72 m und eine Länge von 22 m. Wie groß ist seine Breite in m?","14 m",["28 m","36 m","50 m"],"Länge + Breite = 72 ÷ 2 = 36 m; Breite = 36 - 22 = 14 m. | Bewertungshinweis: Punkt für 14 m vergeben; Ablenker 50 m = 72 - 22 (Teilen durch 2 vergessen).","mc","Breite eines Rechtecks aus Umfang und Länge bestimmen",null],[2,"Berechne den Umfang der Treppenform rechts (alle Ecken sind rechte Winkel). Der Umfang dieser Figur beträgt ______ cm.","84",[],"Mithilfe der Verschiebungsmethode verschiebt man die waagerechten Stufen oben rechts nach oben und die senkrechten Stufen nach rechts, sodass ein vollständiges Rechteck mit 24 cm mal 18 cm entsteht! Umfang = (24 + 18) × 2 = 84 cm. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben; Lernende geben oft auf, weil nicht alle einzelnen Stufenlängen angegeben sind.","fill","Verschiebungsmethode beim Umfang einer Treppenfigur",{"kind":"staircase_perimeter","totalH":24,"totalW":18,"stepTopW":6,"stepRightH":8}],[3,"In der Mitte der oberen Kante eines 20 cm langen und 14 cm breiten rechteckigen Papiers wird ein 6 cm breiter und 5 cm tiefer rechteckiger Einschnitt herausgeschnitten (sodass eine U-Form entsteht). Der Umfang der verbleibenden Figur beträgt ______ cm.","78",[],"Durch das Hochschieben der unteren Kante des Einschnitts (6 cm) wird die ursprüngliche Oberkante wiederhergestellt, aber die beiden senkrechten Innenkanten von jeweils 5 cm heben sich nicht auf und müssen addiert werden! Umfang = (20 + 14) × 2 + 5 × 2 = 68 + 10 = 78 cm. | Bewertungshinweis: Blindes Anwenden der Treppen-Abkürzung mit der Antwort 68 cm (Vergessen der beiden 5 cm langen Innenkanten) ergibt 0 Punkte!","fill","Umfang einer konkaven U-Form (beide senkrechten Innenkanten müssen mitgezählt werden)",{"kind":"concaved_u_perimeter","outerL":20,"outerW":14,"cutW":6,"cutDepth":5}],[3,"3 gleich große Quadrate mit jeweils einer Seitenlänge von 6 cm werden nebeneinander in einer Reihe zu einem großen Rechteck zusammengelegt. Der Umfang dieses großen Rechtecks beträgt ______ cm.","48",[],"Länge des großen Rechtecks = 6 × 3 = 18 cm, Breite = 6 cm; Umfang = (18 + 6) × 2 = 48 cm (man darf nicht 24 × 3 = 72 cm rechnen, da 4 aneinanderstoßende Seiten im Inneren verschwinden). | Bewertungshinweis: Das Addieren der Umfänge von 3 Quadraten (72 cm) ergibt 0 Punkte.","fill","Umfangsänderung beim Aneinanderlegen von Quadraten (verborgene Innenkanten)",null]],"MATH-P4-13-AREA2":[[1,"Die Figur rechts entsteht, indem ein 7 cm mal 5 cm großes Rechteck und ein Quadrat mit Seitenlänge 4 cm (ohne Überlappung) nebeneinander gelegt werden. Der Gesamtflächeninhalt der Figur beträgt ______ cm².","51",[],"Flächeninhalt des Rechtecks = 7 × 5 = 35 cm²; Flächeninhalt des Quadrats = 4 × 4 = 16 cm²; Gesamtflächeninhalt = 35 + 16 = 51 cm². | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Zerlegungsmethode für L-förmige zusammengesetzte Flächen",{"kind":"composite_l_area","rectA":[7,5],"rectB":[4,4]}],[2,"Zwei identische rechteckige Karten (jeweils 8 cm lang und 2 cm breit) überlappen einander teilweise im rechten Winkel, sodass eine Kreuzform entsteht. Wie groß ist der gesamte abgedeckte Flächeninhalt der ganzen Figur in cm²?","28 cm²",["16 cm²","24 cm²","32 cm²"],"Summe der Flächeninhalte beider Karten = 8 × 2 × 2 = 32 cm²; der Überlappungsbereich in der Mitte ist ein Quadrat mit Seitenlänge 2 cm (Flächeninhalt = 2 × 2 = 4 cm²); abgedeckter Flächeninhalt = 32 - 4 = 28 cm². | Bewertungshinweis: Punkt für 28 cm² vergeben; Ablenker 32 cm² prüft, ob das Subtrahieren der Überlappungsfläche vergessen wurde!","mc","Flächeninhalt sich überlappender Figuren (überlappendes Quadrat muss subtrahiert werden)",{"kind":"overlapping_rects_cross","rectLen":8,"rectWid":2}],[1,"Ein rechteckiger Bilderrahmen misst außen 14 cm in der Länge und 10 cm in der Breite und hat innen eine rechteckige Öffnung von 8 cm Länge und 6 cm Breite für das Foto. Der Flächeninhalt des Holzrahmens (schattierter Teil) beträgt ______ cm².","92",[],"Flächeninhalt des großen Rechtecks = 14 × 10 = 140 cm²; Flächeninhalt der inneren Öffnung = 8 × 6 = 48 cm²; schattierter Flächeninhalt = 140 - 48 = 92 cm². | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Subtraktionsmethode (außen minus innen) beim Flächeninhalt eines Bilderrahmens",{"kind":"hollow_frame_area","outerL":14,"outerW":10,"innerL":8,"innerW":6}]],"MATH-P4-15-RHOMBUS":[[1,"Welches der folgenden Vierecke ist nach der einschließenden Klassifikation von Vierecken eine „Art von Rechteck“?","Quadrat",["Raute","Trapez","Allgemeines Parallelogramm"],"Ein Quadrat hat vier rechte Winkel sowie gleich lange und parallele gegenüberliegende Seiten und erfüllt damit vollständig die Definition eines Rechtecks. Daher ist ein Quadrat eine Art von Rechteck (wie auch eine Raute und ein Parallelogramm). | Bewertungshinweis: Punkt für Quadrat vergeben.","mc","Einschließende Vierecks-Hierarchie: Ein Quadrat ist eine Art von Rechteck",null],[1,"Welche der folgenden sind „gemeinsame“ Eigenschaften eines allgemeinen Parallelogramms und einer Raute?\nI. Zwei Paare gegenüberliegender Seiten sind gleich lang  II. Zwei Paare gegenüberliegender Seiten sind parallel  III. Alle vier Seiten sind gleich lang","Nur I und II",["Nur I und III","Nur II und III","I, II und III"],"Beide haben zwei Paare gegenüberliegender Seiten, die parallel und gleich lang sind (I und II); jedoch hat nur eine Raute zwingend vier gleich lange Seiten (III gilt nicht für ein allgemeines Parallelogramm). | Bewertungshinweis: Punkt für „Nur I und II“ vergeben.","mc","Gemeinsame Eigenschaften von Parallelogramm und Raute (I/II/III-Auswahl)",null],[1,"Tsz Lok hat 3 Bambusstäbe mit den Längen 5 cm, 5 cm und 8 cm. Um ein Parallelogramm zu legen, braucht er noch einen weiteren Bambusstab mit der Länge ______ cm.","8",[],"Gegenüberliegende Seiten eines Parallelogramms sind gleich lang. Er hat bereits zwei 5-cm-Stäbe und einen 8-cm-Stab, also braucht er noch einen 8-cm-Stab. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Fehlende Seitenlänge zum Bilden eines Parallelogramms bestimmen",null],[1,"Auf einem 5×5-Karopapier bildet das Verbinden der vier Eckpunkte (2, 4), (4, 2), (2, 0) und (0, 2) der Reihe nach ein Quadrat. Werden stattdessen der linke und rechte Eckpunkt nach innen auf (3, 2) und (1, 2) verschoben, hat die entstehende Figur vier gleich lange Seiten und keine rechten Winkel. Es ist eine ______.","Raute",[],"Die Diagonalen halbieren sich im rechten Winkel, sind aber unterschiedlich lang (4 Einheiten senkrecht, 2 Einheiten waagerecht). Alle vier schrägen Seiten sind gleich lang und es gibt keine rechten Winkel, daher muss es eine Raute sein. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Zeichnen einer Raute auf Geobrett/Karopapier (4 gleiche Seiten, keine rechten Winkel)",{"kind":"pinboard_rhombus","grid":5,"points":[[2,4],[4,2],[2,0],[0,2]]}],[1,"Ho Hin hat zwei Holzstäbe mit den Längen 5 cm und 8 cm. Welchen der folgenden Stäbe muss er hinzufügen, damit er ein Dreieck legen kann?","8 cm",["3 cm","13 cm","15 cm"],"Die dritte Seite muss größer sein als die Differenz der beiden Seiten (8 - 5 = 3 cm) und kleiner als ihre Summe (8 + 5 = 13 cm), also zwischen 4 cm und 12 cm liegen; daher ist 8 cm richtig. | Bewertungshinweis: Punkt für 8 cm vergeben; 3 cm (3+5=8) und 13 cm (5+8=13) liegen genau auf der Grenze und können kein Dreieck bilden.","mc","Dreiecksungleichung: gültiger Längenbereich der dritten Seite",null]],"MATH-P4-16-DISSECT":[[2,"Wenn man zwei identische „gleichschenklige rechtwinklige Dreiecke“ entlang gleich langer Kanten aneinanderlegt, welche der folgenden Formen kann dann „NICHT“ gebildet werden?","Trapez",["Quadrat","Parallelogramm","Größeres gleichschenkliges rechtwinkliges Dreieck"],"Das Aneinanderlegen entlang der Hypotenusen ergibt ein Quadrat; das Aneinanderlegen entlang der Katheten ergibt ein größeres gleichschenkliges rechtwinkliges Dreieck oder ein Parallelogramm; keine Anordnung kann ein Trapez mit nur einem Paar paralleler Seiten bilden. | Bewertungshinweis: Punkt für Trapez vergeben.","mc","Aneinanderlegen zweier identischer gleichschenkliger rechtwinkliger Dreiecke (kein Trapez möglich)",null],[1,"Wenn zwei identische Rauten (die keine Quadrate sind) entlang einer Seite aneinandergelegt werden, bilden sie auf jeden Fall ein(e) ______.","Parallelogramm",["Quadrat","Rechteck","Trapez"],"Eine Raute hat parallele gegenüberliegende Seiten und vier gleich lange Seiten; legt man zwei identische Rauten nebeneinander, bleiben die oberen/unteren Kanten parallel und die linken/rechten Kanten parallel, sodass ein Parallelogramm entsteht. | Bewertungshinweis: Punkt für Parallelogramm vergeben.","mc","Aneinanderlegen zweier identischer Rauten",null],[1,"(a) 4 identische gleichseitige Dreiecke lassen sich zu einer ______ zusammensetzen; (b) 2 Dreiecke und 3 Rechtecke lassen sich zu einem ______ zusammensetzen.","(a) dreiseitigen Pyramide; (b) dreiseitigen Prisma",[],"(a) 1 dreieckige Grundfläche + 3 dreieckige Seitenflächen = dreiseitige Pyramide; (b) 2 dreieckige Grundflächen + 3 rechteckige Seitenflächen = dreiseitiges Prisma. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Erkennen von 3-D-Körpern anhand ihrer 2-D-Flächen",null],[3,"Die Figur rechts besteht aus 4 identischen kleinen gleichseitigen Dreiecken, die zusammen ein großes gleichseitiges Dreieck bilden (1 oben, 3 in der unteren Reihe: aufrecht-links, umgedreht-Mitte, aufrecht-rechts). Wie viele „Rauten“ lassen sich in dieser Figur insgesamt zählen?","3",[],"Das umgedrehte gleichseitige Dreieck in der Mitte kann jeweils mit dem „oberen Dreieck“, dem „unteren linken Dreieck“ und dem „unteren rechten Dreieck“ ein Paar bilden, sodass 3 Rauten in verschiedenen Ausrichtungen entstehen! | Bewertungshinweis: Das Übersehen der schrägen Rauten (Antwort 1 oder 2) ergibt 0 Punkte.","fill","Alle Rauten in einer zusammengesetzten Dreiecksfigur lückenlos zählen",{"kind":"equilateral_4_count_rhombus","totalSmallTriangles":4}]],"MATH-P4-17-SYMMETRY":[[2,"Welche der folgenden 2-D-Formen ist „KEINE“ achsensymmetrische Figur (d. h. hat 0 Symmetrieachsen)?","Allgemeines Parallelogramm (weder Rechteck noch Raute)",["Rechteck","Raute","Gleichschenkliges Trapez"],"Ein Rechteck hat 2 Symmetrieachsen, eine Raute hat 2 und ein gleichschenkliges Trapez hat 1. Ein allgemeines Parallelogramm lässt sich entlang keiner geraden Linie so falten, dass die beiden Hälften genau aufeinanderliegen, es hat also 0 Symmetrieachsen! | Bewertungshinweis: Punkt für Allgemeines Parallelogramm vergeben; die wichtigste Symmetrie-Falle in Grundschulprüfungen!","mc","Allgemeines Parallelogramm hat 0 Symmetrieachsen",null],[1,"Schreibe die Anzahl der Symmetrieachsen für jede 2-D-Form auf: (a) Ein Quadrat hat ______; (b) Ein gleichseitiges Dreieck hat ______; (c) Ein Rechteck (kein Quadrat) hat ______.","(a) 4; (b) 3; (c) 2",[],"Ein Quadrat hat 4 (2 Mittellinien und 2 Diagonalen); ein gleichseitiges Dreieck hat 3; ein Rechteck hat nur 2 (beim Falten entlang einer Diagonalen decken sich die Hälften nicht!). | Bewertungshinweis: 1 Punkt für jede Lücke; bei (c) wird oft fälschlich 4 geantwortet.","fill","Anzahl der Symmetrieachsen gängiger Vielecke",null],[1,"Welche der folgenden Buchstaben sind achsensymmetrische Figuren? (Alle müssen richtig sein für Punkte) `A  F  H  M  N  S  T`","A, H, M, T",[],"A, M und T haben jeweils 1 senkrechte Symmetrieachse; H hat 2 Symmetrieachsen; F, N und S haben keine Symmetrieachsen (Hinweis: N und S haben nur Drehsymmetrie, keine Achsensymmetrie). | Bewertungshinweis: Alle müssen richtig sein für Punkte; Lernende verwechseln oft Drehsymmetrie (N, S) mit Achsensymmetrie.","fill","Erkennen achsensymmetrischer Buchstaben; Alles-oder-Nichts",null]],"MATH-P4-14-COMPASS8":[[1,"Wenn Sze Ki gerade nach „Südosten (SO)“ blickt, welche Himmelsrichtung liegt dann hinter ihr?","Nordwesten (NW)",["Südwesten (SW)","Nordosten (NO)","Westen (W)"],"Osten liegt gegenüber von Westen und Süden liegt gegenüber von Norden, also ist die entgegengesetzte Richtung von Südosten (SO) Nordwesten (NW). | Bewertungshinweis: Punkt für Nordwesten (NW) vergeben.","mc","Entgegengesetzte Himmelsrichtungen bei der 8-Punkt-Windrose",null],[1,"Tsz Lok blickt nach Nordosten (NO). (a) Nach einer Rechtsdrehung um einen rechten Winkel blickt er nach ______; (b) Wenn er sich stattdessen um zwei rechte Winkel nach links dreht, blickt er nach ______.","(a) Südosten (SO); (b) Südwesten (SW)",[],"8 Himmelsrichtungen im Uhrzeigersinn: N → NO → O → SO → S → SW → W → NW. Jeder rechte Winkel (90°) entspricht 2 Schritten: Eine Rechtsdrehung um 90° von NO führt nach SO; eine Drehung um 180° führt in die entgegengesetzte Richtung SW. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Drehen um rechte Winkel (90°/180° im/gegen den Uhrzeigersinn) auf der 8-Punkt-Windrose",null],[1,"Beziehe dich auf den Tierpark-Plan (Norden ist oben; 3×3-Raster: obere Reihe „Schule, Haifischhalle, Theater“ | mittlere Reihe „Pandahalle, Busbahnhof, Toilette“ | untere Reihe „Kiosk, Pinguinhalle, Postamt“):\n(a) Das Postamt liegt ______ vom Busbahnhof;\n(b) Die Schule liegt ______ vom Busbahnhof;\n(c) Der/Die ______ liegt südwestlich (SW) vom Busbahnhof.","(a) Südosten (SO); (b) Nordwesten (NW); (c) Kiosk",[],"Mit dem Busbahnhof als Bezugspunkt in der Mitte: Postamt (unten rechts) liegt im SO; Schule (oben links) liegt im NW; Kiosk (unten links) liegt im SW. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Relative Lagebestimmung auf einer 8-Richtungs-Rasterkarte",{"kind":"grid_map_8dir","northArrow":"up","grid":[["Schule","Haifischhalle","Theater"],["Pandahalle","Busbahnhof","Toilette"],["Kiosk","Pinguinhalle","Postamt"]]}],[2,"Auf der 3×3-Pausenhofkarte (Norden ist oben: obere Reihe „Kiosk, Blumenbeet, Gewächshaus“ | mittlere Reihe „Punkt A, Punkt B, Punkt C“ | untere Reihe „Eingang, Punkt D, Halle“) steht Summer „südöstlich (SO) vom Kiosk“ und zugleich „südwestlich (SW) vom Gewächshaus“. An welchem Punkt steht Summer? ______","Punkt B",[],"Die SO-Diagonale vom Kiosk (oben links) verläuft über „Punkt B, Halle“; die SW-Diagonale vom Gewächshaus (oben rechts) verläuft über „Punkt B, Eingang“; ihr Schnittpunkt ist „Punkt B“. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben.","fill","Schnittpunkt aus zwei Himmelsrichtungs-Hinweisen bestimmen",{"kind":"grid_map_8dir","northArrow":"up","grid":[["Kiosk","Blumenbeet","Gewächshaus"],["Punkt A","Punkt B","Punkt C"],["Eingang","Punkt D","Halle"]]}],[2,"Betrachte den Lageplan des Einkaufszentrums (Achtung: Der Nordpfeil N zeigt „45° nach oben links“! 3×3-Raster: obere Reihe „Juwelier, Restaurant, Boutique“ | mittlere Reihe „Infoschalter, Atrium, Bekleidung“ | untere Reihe „Buchhandlung, Toilette, Café“):\n(a) Der Juwelier liegt im ______ des Atriums;\n(b) Das Restaurant liegt im ______ des Atriums;\n(c) Die Bekleidung liegt im ______ des Atriums.","(a) Norden (N); (b) Nordosten (NO); (c) Südosten (SO)",[],"Da N nach oben links zeigt: oben links = N, oben = NO, oben rechts = O, rechts = SO, unten rechts = S, unten = SW, unten links = W, links = NW. Daher liegt Juwelier (oben links) im N, Restaurant (oben) im NO und Bekleidung (rechts) im SO. | Bewertungshinweis: 1 Punkt für jede Lücke; klassische Falle mit schrägem Nordpfeil!","fill","Neuorientierung der 8 Himmelsrichtungen bei einem schrägen Nordpfeil (45° nach oben links)",{"kind":"grid_map_8dir","northArrow":"up_left","grid":[["Juwelier","Restaurant","Boutique"],["Infoschalter","Atrium","Bekleidung"],["Buchhandlung","Toilette","Café"]]}],[2,"Auf einer 3×3-Stadtteilkarte (Norden ist oben: obere Reihe „Postamt, Park, Schule“ | mittlere Reihe „Buchhandlung, Platz, Markt“ | untere Reihe „Klinik, Bahnhof, Bank“):\n(a) Die Buchhandlung liegt südwestlich (SW) von ______;\n(b) Die Klinik liegt südlich (S) von ______.","(a) Park; (b) Buchhandlung (oder Postamt)",[],"(a) „Buchhandlung liegt SW von X“ bedeutet, dass X NO von der Buchhandlung liegt — NO von der Buchhandlung (Mitte links) liegt der Park (oben Mitte)!\n(b) Die Klinik (unten links) liegt südlich der Buchhandlung (Mitte links) und des Postamts (oben links). | Bewertungshinweis: 1 Punkt für jede Lücke; häufiger Fehler bei (a) ist das Schauen nach SW von der Buchhandlung aus (umgekehrte Richtung)!","fill","Umgekehrte Richtungsformulierung: „A liegt SW von ___“",null],[1,"Bus 45A fährt am Busbahnhof (0, 2) los, fährt zuerst nach Nordosten (NO) zum Park (1, 1), dann nach Osten (O) zum Einkaufszentrum (2, 1) und schließlich nach Norden (N) zum Schwimmbad (2, 0). Auf seiner „Rückfahrt“ auf derselben Strecke vom Schwimmbad zurück zum Busbahnhof fährt er zuerst nach ______, dann nach ______ und schließlich nach ______.","Süden (S), Westen (W), Südwesten (SW)",[],"Jeder Abschnitt der Rückfahrt hat genau die entgegengesetzte Richtung: N → S, O → W, NO → SW. | Bewertungshinweis: Alle drei Richtungen müssen richtig sein für Punkte.","fill","Rückfahrtrichtungen einer mehrteiligen Buslinie",{"kind":"bus_route_8dir","northArrow":"up","stops":[{"name":"Busbahnhof","pos":[0,2]},{"name":"Park","pos":[1,1]},{"name":"Einkaufszentrum","pos":[2,1]},{"name":"Schwimmbad","pos":[2,0]}]}],[3,"Auf einer Karte gibt es keinen Nordpfeil, aber Punkt A liegt genau über Punkt B, und wir wissen, dass „Punkt A südöstlich (SO) von Punkt B“ liegt. Wenn Punkt C genau rechts von Punkt B liegt, dann liegt Punkt C ______ von Punkt B.","Südwesten (SW)",[],"Wenn genau nach oben SO ist, entspricht eine Drehung um 90° im Uhrzeigersinn (genau nach rechts) einer Drehung um 90° im Uhrzeigersinn von SO aus: SO → S → SW! Also liegt Punkt C südwestlich (SW) von Punkt B. | Bewertungshinweis: Punkt für das richtige Ergebnis vergeben; anspruchsvolles räumliches Drehungsverständnis.","fill","Richtung eines dritten Punktes ohne Nordpfeil ableiten",null]],"MATH-P4-18-BAR2":[[1,"Betrachte das waagerechte Balkendiagramm „Heute am Kiosk verkaufte Snacks“ (jeder Teilstrich steht für 10 Portionen): Sandwich 30, Würstchen 20, Hähnchenflügel 60, Siu Mai 70, Fischbällchen 100.\n(a) Die Anzahl verkaufter Hähnchenflügel ist ______-mal so groß wie die der Sandwiches;\n(b) Siu Mai macht ______ aller verkauften Snacks aus (vollständig gekürzt angeben).","(a) 2; (b) 1/4",[],"(a) 60 ÷ 30 = 2-mal; (b) Gesamt = 30 + 20 + 60 + 70 + 100 = 280 Portionen; Siu Mai = 70/280 = 1/4. | Bewertungshinweis: Fehlendes Kürzen bei (b) (70/280) führt zu Punktabzug.","fill","Waagerechtes Balkendiagramm ablesen + Bruch kürzen",{"kind":"bar_chart","orientation":"horizontal","title":"Heute am Kiosk verkaufte Snacks","unitPerGrid":10,"items":[{"label":"Sandwich","value":30},{"label":"Würstchen","value":20},{"label":"Hähnchenflügel","value":60},{"label":"Siu Mai","value":70},{"label":"Fischbällchen","value":100}]}],[1,"Beziehe dich auf das Säulendiagramm „Lieblingsfächer der Schülerinnen und Schüler“ (1 Teilstrich steht für 50 Lernende): Chinesisch 100, Englisch 50, Mathematik 150, Sachkunde 150, Informatik 250.\n(a) Wie viele Lernende haben insgesamt abgestimmt? ______;\n(b) Die Anzahl der Lernenden, die Informatik mögen, ist ______-mal so groß wie die bei Englisch.","(a) 700; (b) 5",[],"(a) 100 + 50 + 150 + 150 + 250 = 700 Lernende; (b) 250 ÷ 50 = 5-mal. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Säulendiagramm mit großem Maßstab (1 Teilstrich = 50)",{"kind":"bar_chart","orientation":"vertical","title":"Lieblingsfächer der Schülerinnen und Schüler","unitPerGrid":50,"items":[{"label":"Chinesisch","value":100},{"label":"Englisch","value":50},{"label":"Mathematik","value":150},{"label":"Sachkunde","value":150},{"label":"Informatik","value":250}]}],[2,"Eine Schule erfasst die Teilnehmerzahlen für Arbeitsgemeinschaften: Lateintanz 118, Blasorchester 104, Tischtennis 135, Fußball 109. Wenn alle Zahlen vor dem Zeichnen eines Säulendiagramms, bei dem 1 Teilstrich für 10 Lernende steht, „auf den nächsten Zehner gerundet“ werden:\n(a) Tischtennis muss mit ______ Teilstrichen gezeichnet werden; (b) Blasorchester muss mit ______ Teilstrichen gezeichnet werden.","(a) 14; (b) 10",[],"135 wird auf 140 gerundet (140 ÷ 10 = 14 Teilstriche); 104 wird auf 100 gerundet (100 ÷ 10 = 10 Teilstriche). | Bewertungshinweis: 1 Punkt für jede Lücke; 135 hat die Einerziffer 5 und muss auf 140 aufgerundet werden!","fill","Daten vor dem Zeichnen eines Säulendiagramms auf den nächsten Zehner runden",null],[2,"Ein Bekleidungsgeschäft rundet die Verkaufszahlen verschiedener Oberteile „auf den nächsten Zehner“, um ein Säulendiagramm zu erstellen, das etwa 60 verkaufte Damenoberteile zeigt. Welche der folgenden Zahlen könnte der „tatsächliche“ Verkauf von Damenoberteilen sein?","64 Stück",["54 Stück","65 Stück","49 Stück"],"Zahlen, die auf den nächsten Zehner gerundet 60 ergeben, liegen zwischen 55 und 64: 54 → 50, 65 → 70, 49 → 50; nur 64 Stück ergibt gerundet 60. | Bewertungshinweis: Punkt für 64 Stück vergeben.","mc","Mögliche tatsächliche Werte aus einem gerundeten Wert im Säulendiagramm (60) ableiten",null],[1,"In der letzten Stunde von einem Getränkeautomaten verkaufte Getränke: Apfelsaft 5 Packungen, Orangensaft 6 Packungen, Chrysanthementee (Chrys.-Tee) 3 Packungen, Traubensaft 4 Packungen, Grüner Tee 2 Packungen.\n(a) Wie viele Packungen „Saft“ wurden in der letzten Stunde verkauft? ______;\n(b) Saft machte ______ aller verkauften Getränke aus (vollständig gekürzt angeben).","(a) 15; (b) 3/4",[],"(a) Zu den Säften zählen Apfelsaft, Orangensaft und Traubensaft: 5 + 6 + 4 = 15 Packungen (Tees ausschließen); (b) Gesamte Getränke = 20 Packungen, also 15/20 = 3/4. | Bewertungshinweis: Chrysanthementee oder Grünen Tee als Saft mitzuzählen ist falsch; fehlendes Kürzen bei (b) führt zu Punktabzug.","fill","Kategorien vor dem Summieren filtern (nur Säfte zählen, Tees ausschließen)",{"kind":"bar_chart","orientation":"vertical","title":"Vom Getränkeautomaten verkaufte Getränke (letzte Stunde)","unitPerGrid":1,"items":[{"label":"Apfelsaft","value":5},{"label":"Orangensaft","value":6},{"label":"Chrys.-Tee","value":3},{"label":"Traubensaft","value":4},{"label":"Grüner Tee","value":2}]}],[1,"Betrachte das Säulendiagramm „Monatliche Ersparnisse von vier Schülerinnen und Schülern“ (1 Teilstrich steht für $20): Alex $120, Chloe $160, Ryan $90 (4.5 Teilstriche), Sonia $140.\n(a) Alex und Chloe sparten zusammen $______;\n(b) Ryan sparte $______ weniger als Sonia.","(a) 280; (b) 50",[],"(a) 120 + 160 = $280; (b) 140 - 90 = $50. | Bewertungshinweis: 1 Punkt für jede Lücke.","fill","Säulendiagramm mit 1 Teilstrich = $20 und Ablesen eines halben Teilstrichs ($90)",{"kind":"bar_chart","orientation":"vertical","title":"Monatliche Ersparnisse von vier Schülerinnen und Schülern","unitPerGrid":20,"items":[{"label":"Alex","value":120},{"label":"Chloe","value":160},{"label":"Ryan","value":90},{"label":"Sonia","value":140}]}],[3,"Fortsetzung der Daten aus dem Säulendiagramm des Bekleidungsgeschäfts: Die tatsächlichen Verkäufe betrugen 68 Herrenoberteile und 54 Damenoberteile. Jeder Karton fasst höchstens 8 Kleidungsstücke. Um alle Herrenoberteile für die Lieferung zu verpacken, werden mindestens ______ Kartons benötigt.","9",[],"Nur Herrenoberteile verpacken (54 Damenoberteile ist eine Zusatzinformation): 68 ÷ 8 = 8 (Kartons) … 4 (Kleidungsstücke). Für die verbleibenden 4 Kleidungsstücke wird 1 weiterer Karton benötigt, also werden mindestens 8 + 1 = 9 Kartons gebraucht. | Bewertungshinweis: Das Hinzuzählen der Damenoberteile oder das Vergessen des Aufrundens (Antwort 8) ergibt 0 Punkte.","fill","Säulendiagramm-Daten mit Zusatzinformation + Aufrunden bei Rest",null]]};
+  Object.keys(ADDON).forEach(function (tid) {
+    B["P4"][tid] = B["P4"][tid] || [];
+    ADDON[tid].forEach(function (row) {
+      B["P4"][tid].push(function () {
+        var svgHtml = (row[7] && H.SVG_EXAM) ? H.SVG_EXAM.render(row[7], "de") : '';
+        return H.mkQ(row[0], row[1], row[2], row[3], row[4], { mode: row[5], trap: row[6], svg: svgHtml });
+      });
+    });
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+/* __LM_HK_EXAM_ADDON_END__ */

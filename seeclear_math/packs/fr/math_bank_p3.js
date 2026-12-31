@@ -3111,3 +3111,580 @@
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* __LM_HK_EXAM_ADDON_START__ */
+/* ============================================================================
+   LearnMore HK Primary Math — Universal Real-Exam Vector SVG Renderer (P2–P6)
+   Zero-spoiler crisp exam-grade <svg> diagrams for all 105 P2–P6 real-exam SVG specs.
+   Supports all 16 LearnMore languages via H.SVG_EXAM.render(spec, lang).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS = root.LM_MATH_HELPERS || {};
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var SVG_I18N = {
+    'zh-HK': { cols:['百','十','個'], addBeads:'（另加 {n} 粒算珠）', hr:'時', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 個後', pcs:'個', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'陰影', depth:'深', reflex:'反角', inner:'內角', angle:'角', card:'卡紙 1 m × 60 cm（橫 4 格 × 直 3 格）', eachR:'每圓半徑', smallR:'小圓半徑', diag:'📐 試題示意圖' },
+    'zh-CN': { cols:['百','十','个'], addBeads:'（另加 {n} 颗算珠）', hr:'时', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 个后', pcs:'个', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'阴影', depth:'深', reflex:'优角', inner:'内角', angle:'角', card:'卡纸 1 m × 60 cm（横 4 格 × 竖 3 格）', eachR:'每圆半径', smallR:'小圆半径', diag:'📐 试题示意图' },
+    'en':    { cols:['H','T','U'], addBeads:'(+ {n} beads)', hr:':00', ym:'{m}/{y}', wds:['Su','Mo','Tu','We','Th','Fr','Sa'], north:'N', cup:'Cup', before:'Before', after:'After ({n})', pcs:'×', base:'Base', height:'h', top:'Top', bottom:'Base', shaded:'Shaded', depth:'Depth', reflex:'Reflex', inner:'Inner', angle:'∠', card:'Card 1 m × 60 cm (4 × 3)', eachR:'Radius', smallR:'Small r', diag:'📐 Diagram' },
+    'ja':    { cols:['百','十','一'], addBeads:'（＋{n} 玉）', hr:'時', ym:'{y}年{m}月', wds:['日','月','火','水','木','金','土'], north:'北', cup:'カップ', before:'入れる前', after:'{n}個入れた後', pcs:'個', base:'底辺', height:'高さ', top:'上底', bottom:'下底', shaded:'斜線', depth:'深さ', reflex:'優角', inner:'内角', angle:'角', card:'厚紙 1 m × 60 cm（4×3）', eachR:'各半径', smallR:'小円半径', diag:'📐 図' },
+    'ko':    { cols:['백','십','일'], addBeads:'(+{n}알)', hr:'시', ym:'{y}년 {m}월', wds:['일','월','화','수','목','금','토'], north:'북', cup:'비커', before:'넣기 전', after:'{n}개 넣은 후', pcs:'개', base:'밑변', height:'높이', top:'윗변', bottom:'아랫변', shaded:'색칠', depth:'깊이', reflex:'우각', inner:'내각', angle:'각', card:'종이 1 m × 60 cm (4×3)', eachR:'반지름', smallR:'작은 반지름', diag:'📐 그림' },
+    'es':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','X','J','V','S'], north:'N', cup:'Vaso', before:'Antes', after:'Después ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Cóncavo', inner:'Int.', angle:'∠', card:'Cartón 1 m × 60 cm (4×3)', eachR:'Radio', smallR:'Radio p.', diag:'📐 Diagrama' },
+    'it':    { cols:['h','da','u'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['D','L','M','M','G','V','S'], north:'N', cup:'Bicch.', before:'Prima', after:'Dopo ({n})', pcs:'×', base:'Base', height:'h', top:'Base min.', bottom:'Base mag.', shaded:'Area', depth:'Prof.', reflex:'Concavo', inner:'Int.', angle:'∠', card:'Foglio 1 m × 60 cm (4×3)', eachR:'Raggio', smallR:'Raggio p.', diag:'📐 Figura' },
+    'fr':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','M','J','V','S'], north:'N', cup:'Verre', before:'Avant', after:'Après ({n})', pcs:'×', base:'Base', height:'h', top:'Petite b.', bottom:'Grande b.', shaded:'Grisé', depth:'Prof.', reflex:'Rent.', inner:'Int.', angle:'∠', card:'Carton 1 m × 60 cm (4×3)', eachR:'Rayon', smallR:'Petit r', diag:'📐 Schéma' },
+    'de':    { cols:['H','Z','E'], addBeads:'(+{n})', hr:'Uhr', ym:'{m}/{y}', wds:['So','Mo','Di','Mi','Do','Fr','Sa'], north:'N', cup:'Becher', before:'Vorher', after:'Nachher ({n})', pcs:'×', base:'Basis', height:'h', top:'Oben', bottom:'Unten', shaded:'Fläche', depth:'Tiefe', reflex:'Überst.', inner:'Innen', angle:'∠', card:'Pappe 1 m × 60 cm (4×3)', eachR:'Radius', smallR:'Klein r', diag:'📐 Skizze' },
+    'ru':    { cols:['С','Д','Е'], addBeads:'(+{n})', hr:'ч', ym:'{m}.{y}', wds:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], north:'С', cup:'Сосуд', before:'До', after:'После ({n})', pcs:'×', base:'Осн.', height:'h', top:'Верх', bottom:'Низ', shaded:'Закр.', depth:'Глуб.', reflex:'Вып.', inner:'Внутр.', angle:'∠', card:'Картон 1 м × 60 см (4×3)', eachR:'Радиус', smallR:'Мал. r', diag:'📐 Схема' },
+    'pt':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','S','T','Q','Q','S','S'], north:'N', cup:'Copo', before:'Antes', after:'Depois ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Côncavo', inner:'Int.', angle:'∠', card:'Cartão 1 m × 60 cm (4×3)', eachR:'Raio', smallR:'Raio p.', diag:'📐 Diagrama' },
+    'nl':    { cols:['H','T','E'], addBeads:'(+{n})', hr:'u', ym:'{m}/{y}', wds:['Zo','Ma','Di','Wo','Do','Vr','Za'], north:'N', cup:'Maat', before:'Voor', after:'Na ({n})', pcs:'×', base:'Basis', height:'h', top:'Boven', bottom:'Onder', shaded:'Vlak', depth:'Diepte', reflex:'Inspr.', inner:'Binnen', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Straal', smallR:'Kleine r', diag:'📐 Figuur' },
+    'pl':    { cols:['S','D','J'], addBeads:'(+{n})', hr:':00', ym:'{m}.{y}', wds:['Nd','Pn','Wt','Śr','Cz','Pt','So'], north:'N', cup:'Nacz.', before:'Przed', after:'Po ({n})', pcs:'×', base:'Podst.', height:'h', top:'Góra', bottom:'Dół', shaded:'Pole', depth:'Głęb.', reflex:'Wklęsły', inner:'Wewn.', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Promień', smallR:'Mały r', diag:'📐 Rysunek' },
+    'el':    { cols:['Ε','Δ','Μ'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Κ','Δ','Τ','Τ','Π','Π','Σ'], north:'Β', cup:'Δοχ.', before:'Πριν', after:'Μετά ({n})', pcs:'×', base:'Βάση', height:'υ', top:'Άνω β.', bottom:'Κάτω β.', shaded:'Σκιασ.', depth:'Βάθος', reflex:'Μη κυρτή', inner:'Εσωτ.', angle:'∠', card:'Χαρτόνι 1 m × 60 cm (4×3)', eachR:'Ακτίνα', smallR:'Μικρή r', diag:'📐 Σχήμα' },
+    'fi':    { cols:['S','K','Y'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Su','Ma','Ti','Ke','To','Pe','La'], north:'P', cup:'Mitta', before:'Ennen', after:'Jälkeen ({n})', pcs:'×', base:'Kanta', height:'h', top:'Ylä', bottom:'Ala', shaded:'Ala', depth:'Syvyys', reflex:'Kupera', inner:'Sisä', angle:'∠', card:'Pahvi 1 m × 60 cm (4×3)', eachR:'Säde', smallR:'Pieni r', diag:'📐 Kaavio' },
+    'tr':    { cols:['Y','O','B'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], north:'K', cup:'Kap', before:'Önce', after:'Sonra ({n})', pcs:'×', base:'Taban', height:'h', top:'Üst', bottom:'Alt', shaded:'Taralı', depth:'Derin.', reflex:'Geniş+', inner:'İç', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Yarıçap', smallR:'Küçük r', diag:'📐 Şekil' }
+  };
+
+  function getL(lang) {
+    return SVG_I18N[lang] || SVG_I18N['zh-HK'];
+  }
+
+  function renderExamSvg(spec, lang) {
+    if (!spec || !spec.kind) return '';
+    var k = spec.kind;
+    var L = getL(lang || 'zh-HK');
+
+    // 1. Abacus (3/5/6 columns)
+    if (k === 'abacus_3col' || k === 'abacus_5col' || k === 'abacus_6col') {
+      var cols = spec.columns || L.cols;
+      var beads = spec.beads || [];
+      var n = cols.length;
+      var gap = n >= 6 ? 40 : (n === 5 ? 44 : 52);
+      var w = 36 + n * gap;
+      var body = '<rect x="14" y="92" width="' + (w - 28) + '" height="8" rx="3" fill="#92400E" stroke="#1E293B" stroke-width="1.4"/>';
+      for (var i = 0; i < n; i++) {
+        var x = 18 + gap / 2 + i * gap;
+        body += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="92" stroke="#475569" stroke-width="2.2"/>' +
+          '<text x="' + x + '" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(cols[i]) + '</text>';
+        var cnt = Math.min(9, beads[i] || 0);
+        for (var b = 0; b < cnt; b++) {
+          var by = 86 - b * 7.6;
+          body += '<ellipse cx="' + x + '" cy="' + by.toFixed(1) + '" rx="9.5" ry="3.2" fill="#0284C7" stroke="#0F172A" stroke-width="0.9"/>';
+        }
+      }
+      if (spec.addBeads) {
+        body += '<text x="' + (w / 2) + '" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">' + esc(L.addBeads.replace('{n}', spec.addBeads)) + '</text>';
+      }
+      return '<svg viewBox="0 0 ' + w + ' 122" width="' + Math.min(310, w) + '" height="118" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
+
+    // 2. Ruler measurement (cm or mm)
+    if (k === 'ruler_measure' || k === 'ruler_measure_mm') {
+      var maxCm = spec.rulerMaxCm || 15;
+      var items = spec.items || [];
+      var scale = 280 / maxCm;
+      var h = 72 + items.length * 24;
+      var s = '<rect x="18" y="' + (h - 38) + '" width="284" height="28" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>';
+      for (var c = 0; c <= maxCm; c++) {
+        var cx = 20 + c * scale;
+        s += '<line x1="' + cx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + cx.toFixed(1) + '" y2="' + (h - 24) + '" stroke="#1E293B" stroke-width="1.3"/>';
+        if (maxCm <= 10 || c % 2 === 0 || c === maxCm) {
+          s += '<text x="' + cx.toFixed(1) + '" y="' + (h - 13) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">' + c + '</text>';
+        }
+        if (c < maxCm) {
+          var mx = cx + scale / 2;
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + mx.toFixed(1) + '" y2="' + (h - 30) + '" stroke="#64748B" stroke-width="0.9"/>';
+        }
+      }
+      var colors = ['#3B82F6', '#10B981', '#F59E0B'];
+      items.forEach(function (it, idx) {
+        var st = it.startCm != null ? it.startCm : (it.startMm / 10);
+        var en = it.endCm != null ? it.endCm : (it.endMm / 10);
+        var x1 = 20 + st * scale, x2 = 20 + en * scale, y = 14 + idx * 24;
+        s += '<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(8, x2 - x1).toFixed(1) + '" height="14" rx="4" fill="' + colors[idx % 3] + '" opacity="0.85" stroke="#1E293B" stroke-width="1.2"/>' +
+          '<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y + 10.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">' + esc(it.name) + '</text>' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x1.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>' +
+          '<line x1="' + x2.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x2.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      });
+      return '<svg viewBox="0 0 320 ' + h + '" width="310" height="' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 3. Analog clock & clock angle MC
+    if (k === 'analog_clock' || k === 'clock_angle_mc') {
+      function drawClock(cx, cy, r, hr, mn, lbl) {
+        var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var tx = cx + (r - 11) * Math.cos(ang), ty = cy + (r - 11) * Math.sin(ang) + 3.5;
+          out += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (r < 36 ? 7.5 : 10) + '" font-weight="800" fill="#1E293B">' + n + '</text>';
+        }
+        var hAng = (((hr % 12) + mn / 60) * 30 - 90) * Math.PI / 180;
+        var mAng = (mn * 6 - 90) * Math.PI / 180;
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.52 * Math.cos(hAng)).toFixed(1) + '" y2="' + (cy + r * 0.52 * Math.sin(hAng)).toFixed(1) + '" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>';
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.76 * Math.cos(mAng)).toFixed(1) + '" y2="' + (cy + r * 0.76 * Math.sin(mAng)).toFixed(1) + '" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#0F172A"/>';
+        if (lbl) out += '<text x="' + cx + '" y="' + (cy + r + 14) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + esc(lbl) + '</text>';
+        return out;
+      }
+      if (k === 'analog_clock') {
+        return '<svg viewBox="0 0 150 130" width="142" height="124" xmlns="http://www.w3.org/2000/svg">' + drawClock(75, 64, 52, spec.hour || 4, spec.minute || 0, '') + '</svg>';
+      }
+      var clks = spec.clocks || ['2:00', '3:00', '5:00', '6:00'];
+      var letters = ['A', 'B', 'C', 'D'];
+      var allC = clks.map(function (t, i) {
+        var ps = String(t).split(':');
+        return drawClock(42 + i * 78, 44, 32, parseInt(ps[0], 10) || 12, parseInt(ps[1], 10) || 0, letters[i] + '. ' + ps[0] + L.hr);
+      }).join('');
+      return '<svg viewBox="0 0 320 96" width="312" height="94" xmlns="http://www.w3.org/2000/svg">' + allC + '</svg>';
+    }
+
+    // 4. Monthly calendar
+    if (k === 'calendar_month') {
+      var days = spec.days || 31, fw = spec.firstWeekday || 0;
+      var wds = L.wds;
+      var ymTxt = L.ym.replace('{y}', spec.year || 2026).replace('{m}', spec.month || 5);
+      var s = '<rect x="10" y="6" width="238" height="22" rx="4" fill="#7C583B"/>' +
+        '<text x="129" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">' + esc(ymTxt) + '</text>';
+      for (var i = 0; i < 7; i++) {
+        s += '<text x="' + (27 + i * 34) + '" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="' + (i === 0 ? '#DC2626' : '#334155') + '">' + esc(wds[i]) + '</text>';
+      }
+      var row = 0, col = fw;
+      for (var d = 1; d <= days; d++) {
+        s += '<text x="' + (27 + col * 34) + '" y="' + (60 + row * 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (col === 0 ? '#DC2626' : '#0F172A') + '">' + d + '</text>';
+        col++;
+        if (col === 7) { col = 0; row++; }
+      }
+      var ch = 66 + (row + 1) * 19;
+      return '<svg viewBox="0 0 258 ' + ch + '" width="248" height="' + ch + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 5. Compass 4-dir / 8-dir grid map & bus route
+    if (k === 'grid_map_4dir' || k === 'grid_map_8dir' || k === 'bus_route_8dir') {
+      var grid = spec.grid || [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      var arrow = spec.northArrow || 'up';
+      var rot = arrow === 'left' ? -90 : (arrow === 'up_left' ? -45 : (arrow === 'right' ? 90 : (arrow === 'down' ? 180 : 0)));
+      var s = '<g transform="translate(278,34) rotate(' + rot + ')"><circle cx="0" cy="0" r="18" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/><path d="M0 -13 L5 2 L0 -1 L-5 2 Z" fill="#DC2626"/><text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400E">' + esc(L.north) + '</text></g>';
+      if (k === 'bus_route_8dir' && Array.isArray(spec.stops)) {
+        var pts = spec.stops.map(function (st) { return [40 + st.pos[0] * 85, 28 + st.pos[1] * 42, st.name]; });
+        for (var i = 0; i < pts.length - 1; i++) {
+          s += '<line x1="' + pts[i][0] + '" y1="' + pts[i][1] + '" x2="' + pts[i + 1][0] + '" y2="' + pts[i + 1][1] + '" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="4,2"/>';
+        }
+        pts.forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#0284C7"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">' + esc(p[2]) + '</text>';
+        });
+        return '<svg viewBox="0 0 310 135" width="300" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 0; c < grid[r].length; c++) {
+          var gx = 12 + c * 80, gy = 10 + r * 38;
+          var txt = String(grid[r][c] || '');
+          var fsz = txt.length > 9 ? 8 : (txt.length > 6 ? 9 : 10.5);
+          s += '<rect x="' + gx + '" y="' + gy + '" width="74" height="32" rx="6" fill="#FFFDF9" stroke="#94A3B8" stroke-width="1.3"/>' +
+            '<text x="' + (gx + 37) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="800" fill="#0F172A">' + esc(txt) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 310 132" width="304" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 6. Bar chart / Compound bar chart / Pictogram
+    if (k === 'bar_chart' || k === 'compound_bar_chart' || k === 'pictogram_1to1') {
+      var items = spec.items || [];
+      var title = spec.title || '';
+      var s = '<text x="160" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(title) + '</text>';
+      if (k === 'pictogram_1to1') {
+        var ph = 32 + items.length * 22;
+        items.forEach(function (it, idx) {
+          var y = 34 + idx * 22;
+          var lb = String(it.label || '');
+          s += '<text x="74" y="' + y + '" text-anchor="end" font-size="' + (lb.length > 8 ? 8.5 : 10) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+          for (var j = 0; j < Math.min(12, it.count || 0); j++) {
+            s += '<circle cx="' + (88 + j * 17) + '" cy="' + (y - 3.5) + '" r="5.8" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>';
+          }
+        });
+        return '<svg viewBox="0 0 310 ' + ph + '" width="302" height="' + ph + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'compound_bar_chart') {
+        var maxV = 10;
+        items.forEach(function (it) { maxV = Math.max(maxV, it.v1 || 0, it.v2 || 0, spec.style === 'stacked' ? (it.v1 + it.v2) : 0); });
+        var ser = spec.series || ['A', 'B'];
+        s += '<rect x="175" y="20" width="9" height="9" fill="#2563EB"/><text x="187" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[0]) + '</text>' +
+          '<rect x="245" y="20" width="9" height="9" fill="#F59E0B"/><text x="257" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[1]) + '</text>' +
+          '<line x1="36" y1="32" x2="36" y2="112" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="112" x2="302" y2="112" stroke="#334155" stroke-width="1.4"/>';
+        var bw = 250 / Math.max(1, items.length);
+        items.forEach(function (it, i) {
+          var bx = 46 + i * bw;
+          var h1 = Math.round(((it.v1 || 0) / maxV) * 72);
+          var h2 = Math.round(((it.v2 || 0) / maxV) * 72);
+          if (spec.style === 'stacked') {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="24" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + bx + '" y="' + (112 - h1 - h2) + '" width="24" height="' + h2 + '" fill="#F59E0B"/>';
+          } else {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="14" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + (bx + 16) + '" y="' + (112 - h2) + '" width="14" height="' + h2 + '" fill="#F59E0B"/>';
+          }
+          s += '<text x="' + (bx + 14) + '" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">' + esc(it.label) + '</text>';
+        });
+        return '<svg viewBox="0 0 320 134" width="310" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var mx = 1;
+      items.forEach(function (it) { mx = Math.max(mx, it.value || 0); });
+      s += '<line x1="38" y1="24" x2="38" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="38" y1="108" x2="304" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var stepX = 256 / Math.max(1, items.length);
+      items.forEach(function (it, i) {
+        var x = 48 + i * stepX, bh = Math.round(((it.value || 0) / mx) * 74);
+        var lb = String(it.label || '');
+        s += '<rect x="' + x + '" y="' + (108 - bh) + '" width="' + Math.min(28, stepX - 14) + '" height="' + bh + '" rx="2" fill="#0284C7"/>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="' + (104 - bh) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">' + it.value + '</text>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="122" text-anchor="middle" font-size="' + (lb.length > 7 ? 8 : 9) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 7. Line chart & Travel graph
+    if (k === 'line_chart' || k === 'travel_graph') {
+      var pts = k === 'travel_graph'
+        ? (spec.points || []).map(function (p) { return { label: p[0], value: p[1] }; })
+        : (spec.items || []);
+      var mx = 1;
+      pts.forEach(function (p) { mx = Math.max(mx, p.value || 0); });
+      var s = '<text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>' +
+        '<line x1="36" y1="24" x2="36" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="108" x2="302" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var coords = pts.map(function (p, i) {
+        var x = 44 + (pts.length > 1 ? i * (248 / (pts.length - 1)) : 0);
+        var y = 108 - ((p.value || 0) / mx) * 76;
+        return [x, y, p.label, p.value];
+      });
+      s += '<polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="' + coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + '"/>';
+      coords.forEach(function (c) {
+        s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.4" fill="#DC2626"/>' +
+          '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F172A">' + c[3] + '</text>' +
+          '<text x="' + c[0].toFixed(1) + '" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">' + esc(c[2]) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 8. Pie chart (pct or angles)
+    if (k === 'pie_chart' || k === 'pie_chart_angles') {
+      var slices = spec.slices || [];
+      var cols = ['#3B82F6', '#F59E0B', '#10B981', '#EC4899', '#8B5CF6'];
+      var cx = 74, cy = 66, r = 46, cur = -90;
+      var s = '<text x="155" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>';
+      slices.forEach(function (sl, idx) {
+        var sweep = sl.deg != null ? sl.deg : (sl.pct * 3.6);
+        var a1 = cur * Math.PI / 180, a2 = (cur + sweep) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="' + cols[idx % cols.length] + '" stroke="#FFF" stroke-width="1.4"/>';
+        var ly = 32 + idx * 18;
+        s += '<rect x="142" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + cols[idx % cols.length] + '"/>' +
+          '<text x="157" y="' + ly + '" font-size="10" font-weight="800" fill="#1E293B">' + esc(sl.label) + ' ' + (sl.deg != null ? (sl.deg + '°') : (sl.pct + '%')) + '</text>';
+        cur += sweep;
+      });
+      return '<svg viewBox="0 0 310 124" width="300" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 9. Measuring cups & Displacement
+    if (k === 'measuring_cup' || k === 'measuring_cup_compare' || k === 'measuring_cup_multi' || k === 'displacement_cup') {
+      function cup(x, maxMl, wMl, lbl) {
+        var h = Math.round(Math.min(1, wMl / maxMl) * 66);
+        return '<rect x="' + x + '" y="24" width="58" height="72" rx="3" fill="#FFF" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="' + (x + 1.5) + '" y="' + (95 - h) + '" width="55" height="' + h + '" fill="#7DD3FC" opacity="0.85"/>' +
+          '<text x="' + (x + 29) + '" y="18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">' + esc(lbl || (maxMl + ' mL')) + '</text>' +
+          '<text x="' + (x + 29) + '" y="' + (92 - h) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">' + wMl + ' mL</text>';
+      }
+      if (k === 'measuring_cup') {
+        return '<svg viewBox="0 0 140 108" width="136" height="104" xmlns="http://www.w3.org/2000/svg">' + cup(41, spec.maxMl || 500, spec.waterMl || 350, (spec.maxMl || 500) + ' mL ' + L.cup) + '</svg>';
+      }
+      if (k === 'displacement_cup') {
+        return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          cup(22, spec.maxMl || 1000, spec.beforeMl || 450, L.before) +
+          '<text x="115" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#64748B">→</text>' +
+          cup(142, spec.maxMl || 1000, spec.afterMl || 790, L.after.replace('{n}', spec.itemCount || 1)) + '</svg>';
+      }
+      if (k === 'measuring_cup_compare') {
+        return '<svg viewBox="0 0 230 110" width="224" height="106" xmlns="http://www.w3.org/2000/svg">' +
+          cup(26, spec.cupA.maxMl, spec.cupA.waterMl, spec.cupA.name) +
+          cup(136, spec.cupB.maxMl, spec.cupB.waterMl, spec.cupB.name) + '</svg>';
+      }
+      var cs = (spec.cups || []).map(function (c, i) { return cup(28 + i * 86, c.maxMl, c.waterMl, L.cup + ' ' + (i + 1)); }).join('');
+      return '<svg viewBox="0 0 210 108" width="204" height="104" xmlns="http://www.w3.org/2000/svg">' + cs + '</svg>';
+    }
+
+    // 10. Circles, Semicircles, Quarter-circles, Annulus, Square-minus-circle
+    if (k === 'semicircle_perimeter' && H.SVG) return H.SVG.semiOrTrack('semi_d', spec.diameterM || 28, 0, 'm');
+    if (k === 'quarter_circle_perimeter' && H.SVG) return H.SVG.semiOrTrack('quarter', spec.radiusCm || 10, 0, 'cm');
+    if (k === 'concentric_ring_area' && H.SVG) return H.SVG.ringOrSquare('ring', spec.outerRCm || 10, spec.innerRCm || 6, 'm');
+    if (k === 'square_minus_circle_corners' && H.SVG) return H.SVG.ringOrSquare('sq_minus_c', spec.squareSideCm || 20, 0, 'cm');
+    if (k === 'circle_parts' && H.SVG) return H.SVG.circle(spec.radiusCm || 8, false, 'cm');
+
+    // 11. Balance scale / symbols
+    if (k === 'balance_scale' || k === 'balance_symbols') {
+      var lTxt = k === 'balance_scale'
+        ? (spec.left[0].count + ' × ' + spec.left[0].item)
+        : (spec.left.count + ' ' + L.pcs + ' ' + spec.left.symbol);
+      var rTxt = k === 'balance_scale'
+        ? (spec.rightWeightsG || []).map(function (w) { return w + 'g'; }).join(' + ')
+        : (spec.right.count + ' ' + L.pcs + ' ' + spec.right.symbol);
+      return '<svg viewBox="0 0 280 94" width="272" height="92" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="140,48 124,84 156,84" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>' +
+        '<line x1="36" y1="48" x2="244" y2="48" stroke="#1E293B" stroke-width="3"/>' +
+        '<rect x="20" y="20" width="96" height="26" rx="6" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/>' +
+        '<text x="68" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">' + esc(lTxt) + '</text>' +
+        '<rect x="156" y="20" width="112" height="26" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>' +
+        '<text x="212" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A">' + esc(rTxt) + '</text>' +
+      '</svg>';
+    }
+
+    // 12. Fraction grids & Decimal hundred grid
+    if (k === 'fraction_grid' || k === 'equivalent_fraction_bars' || k === 'decimal_hundred_grid' || k === 'fraction_grid_diagonal') {
+      if (k === 'fraction_grid') {
+        var r = spec.rows || 2, c = spec.cols || 5, sh = spec.shaded || 3, cells = '';
+        for (var i = 0; i < r * c; i++) {
+          var rx = 20 + (i % c) * 34, ry = 14 + Math.floor(i / c) * 34;
+          cells += '<rect x="' + rx + '" y="' + ry + '" width="34" height="34" fill="' + (i < sh ? '#60A5FA' : '#FFFFFF') + '" stroke="#1E293B" stroke-width="1.5"/>';
+        }
+        return '<svg viewBox="0 0 ' + (40 + c * 34) + ' ' + (28 + r * 34) + '" width="205" height="94" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+      }
+      if (k === 'equivalent_fraction_bars') {
+        var s = '';
+        [spec.bar1, spec.bar2].forEach(function (b, row) {
+          var bw = 200 / b.parts;
+          for (var i = 0; i < b.parts; i++) {
+            s += '<rect x="' + (24 + i * bw).toFixed(1) + '" y="' + (14 + row * 36) + '" width="' + bw.toFixed(1) + '" height="24" fill="' + (i < b.shaded ? '#38BDF8' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+          }
+        });
+        return '<svg viewBox="0 0 248 84" width="242" height="82" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'decimal_hundred_grid') {
+        var wg = spec.wholeGrids || 2, shH = spec.shadedHundredths || 6, s = '';
+        for (var g = 0; g < wg; g++) {
+          s += '<rect x="' + (14 + g * 72) + '" y="14" width="60" height="60" fill="#2563EB" stroke="#1E293B" stroke-width="1.6"/>' +
+            '<text x="' + (44 + g * 72) + '" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">1</text>';
+        }
+        var gx = 14 + wg * 72;
+        s += '<rect x="' + gx + '" y="14" width="60" height="60" fill="#FFF" stroke="#1E293B" stroke-width="1.6"/>';
+        for (var i = 0; i < shH; i++) {
+          s += '<rect x="' + (gx + (i % 10) * 6) + '" y="' + (14 + Math.floor(i / 10) * 6) + '" width="6" height="6" fill="#2563EB"/>';
+        }
+        for (var l = 1; l < 10; l++) {
+          s += '<line x1="' + (gx + l * 6) + '" y1="14" x2="' + (gx + l * 6) + '" y2="74" stroke="#CBD5E1" stroke-width="0.6"/>' +
+               '<line x1="' + gx + '" y1="' + (14 + l * 6) + '" x2="' + (gx + 60) + '" y2="' + (14 + l * 6) + '" stroke="#CBD5E1" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 ' + (gx + 76) + ' 88" width="230" height="86" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var s3 = '';
+      for (var i = 0; i < 9; i++) {
+        var cx = 24 + (i % 3) * 32, cy = 10 + Math.floor(i / 3) * 32;
+        s3 += '<rect x="' + cx + '" y="' + cy + '" width="32" height="32" fill="' + (i < (spec.fullCells || 3) ? '#60A5FA' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+      }
+      s3 += '<polygon points="24,42 56,42 24,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>' +
+        '<polygon points="56,42 88,42 56,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>';
+      return '<svg viewBox="0 0 144 114" width="138" height="110" xmlns="http://www.w3.org/2000/svg">' + s3 + '</svg>';
+    }
+
+    // 13. Polygons & Area
+    if (k === 'parallelogram_area' || k === 'parallelogram_find_base' || k === 'parallelogram_find_h' || k === 'parallelogram_alg_area' || k === 'parallelogram_sides') {
+      var bLbl = spec.baseCm ? (spec.baseCm + ' cm') : (spec.baseM ? (spec.baseM + ' m') : (spec.ab ? ('AB=' + spec.ab + ' cm') : (L.base + ' = ?')));
+      var hLbl = spec.heightCm ? (spec.heightCm + ' cm') : (spec.heightM ? (spec.heightM + ' m') : (spec.heightExpr ? (spec.heightExpr + ' m') : ''));
+      var sLbl = spec.slantCm ? (spec.slantCm + ' cm') : (spec.slantM ? (spec.slantM + ' m') : (spec.bc ? ('BC=' + spec.bc + ' cm') : ''));
+      return '<svg viewBox="0 0 240 112" width="232" height="108" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="54,22 204,22 174,88 24,88" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+        (hLbl ? '<line x1="54" y1="22" x2="54" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/><rect x="54" y="78" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.4"/><text x="72" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hLbl) + '</text>' : '') +
+        '<text x="100" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + esc(bLbl) + '</text>' +
+        (sLbl ? '<text x="200" y="62" font-size="10.5" font-weight="800" fill="#475569">' + esc(sLbl) + '</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'obtuse_triangle_ext_height' || k === 'triangle_area_basic') {
+      var bT = (spec.baseCm || 25) + ' cm', hT = (spec.heightCm || 24) + ' cm';
+      if (k === 'obtuse_triangle_ext_height') {
+        return '<svg viewBox="0 0 260 114" width="250" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="44,20 130,86 236,86" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="44" y1="86" x2="130" y2="86" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>' +
+          '<line x1="44" y1="20" x2="44" y2="86" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+          '<rect x="44" y="76" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.3"/>' +
+          '<text x="22" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(hT) + '</text>' +
+          '<text x="87" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">' + (spec.extCm || 20) + ' cm</text>' +
+          '<text x="183" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 220 110" width="212" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="104,18 28,88 192,88" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+        '<line x1="104" y1="18" x2="104" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+        '<text x="128" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hT) + '</text>' +
+        '<text x="110" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+      '</svg>';
+    }
+    if (k === 'trapezium_area' || k === 'trapezium_shaded_tri_height' || k === 'isosceles_trapezium' || k === 'isosceles_trapezium_alg') {
+      var u = spec.topM ? 'm' : 'cm';
+      var topV = (spec.topM || spec.topCm || 12) + ' ' + u;
+      var botV = (spec.bottomM || spec.bottomCm || (spec.topCm && spec.bottomRatio ? '?' : 18)) + (spec.bottomRatio ? '' : (' ' + u));
+      var hV = spec.heightM ? (spec.heightM + ' m') : (spec.heightCm ? (spec.heightCm + ' cm') : '');
+      return '<svg viewBox="0 0 240 114" width="232" height="110" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="62,24 178,24 212,88 28,88" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>' +
+        (k === 'trapezium_shaded_tri_height' ? '<polygon points="62,24 212,88 28,88" fill="#93C5FD" opacity="0.65" stroke="#1D4ED8" stroke-width="1.4"/><text x="112" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#1E3A8A">' + esc(L.shaded) + ' ' + spec.triAreaCm2 + ' cm²</text>' : '') +
+        (hV ? '<line x1="62" y1="24" x2="62" y2="88" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="82" y="60" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hV) + '</text>' : '') +
+        '<text x="120" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.top) + ' ' + esc(topV) + '</text>' +
+        '<text x="120" y="105" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.bottom) + ' ' + esc(botV) + '</text>' +
+        (spec.legExpr ? '<text x="34" y="58" font-size="11" font-weight="800" fill="#DC2626">' + esc(spec.legExpr) + ' cm</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'staircase_perimeter' || k === 'concaved_u_perimeter' || k === 'composite_l_area' || k === 'hollow_frame_area' || k === 'overlapping_rects_cross') {
+      if (k === 'staircase_perimeter') {
+        return '<svg viewBox="0 0 210 116" width="202" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 48 16 L 106 16 L 106 44 L 146 44 L 146 68 L 178 68 L 178 96 L 48 96 Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="24" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalH || 24) + ' cm</text>' +
+          '<text x="113" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalW || 18) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'concaved_u_perimeter') {
+        return '<svg viewBox="0 0 220 116" width="212" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 38 18 L 86 18 L 86 48 L 134 48 L 134 18 L 182 18 L 182 96 L 38 96 Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="18" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerW || 14) + ' cm</text>' +
+          '<text x="110" y="111" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerL || 20) + ' cm</text>' +
+          '<text x="110" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">' + esc(L.depth) + ' ' + (spec.cutDepth || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'overlapping_rects_cross') {
+        return '<svg viewBox="0 0 180 116" width="174" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="44" width="128" height="28" fill="#93C5FD" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="10" width="28" height="96" fill="#FDE68A" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="44" width="28" height="28" fill="#86EFAC" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="164" y="62" font-size="10" font-weight="800" fill="#0F172A">' + (spec.rectWid || 2) + '</text>' +
+        '</svg>';
+      }
+      if (k === 'hollow_frame_area') {
+        return '<svg viewBox="0 0 210 114" width="202" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="35" y="16" width="140" height="80" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>' +
+          '<rect x="65" y="34" width="80" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="105" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.outerL + ' × ' + spec.outerW + ' cm</text>' +
+          '<text x="105" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">' + spec.innerL + ' × ' + spec.innerW + ' cm</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 210 110" width="202" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="36" y="18" width="84" height="60" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>' +
+        '<rect x="120" y="30" width="48" height="48" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>' +
+        '<text x="78" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectA[0] + '×' + spec.rectA[1] + '</text>' +
+        '<text x="144" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectB[0] + '×' + spec.rectB[1] + '</text>' +
+      '</svg>';
+    }
+
+    // 14. Reflex angle / Angle compare
+    if (k === 'reflex_angle_measure' || k === 'angle_compare') {
+      if (k === 'reflex_angle_measure') {
+        return '<svg viewBox="0 0 200 112" width="194" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="100" y1="60" x2="166" y2="60" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<line x1="100" y1="60" x2="64" y2="18" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<path d="M 128 60 A 28 28 0 1 1 82 38" fill="none" stroke="#DC2626" stroke-width="2.2"/>' +
+          '<text x="100" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.reflex) + ' ' + esc(spec.label || 'PQR') + ' (' + esc(L.inner) + ' ' + (spec.innerDeg || 115) + '°)</text>' +
+        '</svg>';
+      }
+      var angs = spec.angles || [{ label: 'A', deg: 55 }, { label: 'B', deg: 125 }, { label: 'C', deg: 90 }];
+      var s = angs.map(function (a, i) {
+        var x = 44 + i * 96, y = 74, rad = a.deg * Math.PI / 180, len = i === 0 ? 44 : 34;
+        return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(rad)).toFixed(1) + '" y2="' + (y - len * Math.sin(rad)).toFixed(1) + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="' + (x + 12) + '" y="94" font-size="11" font-weight="800" fill="#0F172A">' + esc(L.angle) + ' ' + esc(a.label) + '</text>';
+      }).join('');
+      return '<svg viewBox="0 0 300 104" width="292" height="100" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 15. Cube net / Circles
+    if (k === 'cube_net_opposite_face' || k === 'paper_cut_cube_net') {
+      var sz = 28, ox = 60, oy = 14;
+      var lb = spec.labels || { top: 'A', row: ['B', 'C', 'D', 'E'], bottom: 'F' };
+      var cells = [[1, 0, lb.top], [0, 1, lb.row[0]], [1, 1, lb.row[1]], [2, 1, lb.row[2]], [3, 1, lb.row[3]], [1, 2, lb.bottom]];
+      var s = cells.map(function (c) {
+        var x = ox + c[0] * sz, y = oy + c[1] * sz;
+        return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#E0F2FE" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="' + (x + sz / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0F172A">' + esc(k === 'paper_cut_cube_net' ? '' : c[2]) + '</text>';
+      }).join('');
+      if (k === 'paper_cut_cube_net') {
+        s = '<rect x="44" y="8" width="150" height="96" fill="#FFFDF9" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,2"/>' + s +
+          '<text x="119" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#78350F">' + esc(L.card) + '</text>';
+        return '<svg viewBox="0 0 240 124" width="234" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+    if (k === 'four_overlapping_circles_line' || k === 'square_four_circles' || k === 'rect_two_circles' || k === 'three_tangent_circles_triangle' || k === 'nested_3_circles_in_square') {
+      if (k === 'four_overlapping_circles_line') {
+        var s = '';
+        for (var i = 0; i < 4; i++) {
+          var cx = 56 + i * 38;
+          s += '<circle cx="' + cx + '" cy="52" r="38" fill="none" stroke="#0284C7" stroke-width="2"/><circle cx="' + cx + '" cy="52" r="2.5" fill="#DC2626"/>';
+        }
+        s += '<line x1="18" y1="98" x2="208" y2="98" stroke="#1E293B" stroke-width="1.6"/><text x="113" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">AB = ' + (spec.totalLenCm || 80) + ' cm</text>';
+        return '<svg viewBox="0 0 226 118" width="220" height="114" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'square_four_circles') {
+        return '<svg viewBox="0 0 140 124" width="136" height="120" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="10" width="88" height="88" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="48" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="48" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.eachR) + ' ' + (spec.radiusCm || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'rect_two_circles') {
+        return '<svg viewBox="0 0 200 108" width="194" height="104" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="24" y="14" width="144" height="72" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="60" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="132" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="184" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + (spec.rectWidthBC || 12) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'three_tangent_circles_triangle') {
+        return '<svg viewBox="0 0 220 120" width="212" height="116" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="64" cy="64" r="42" fill="#E0F2FE" opacity="0.65" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="134" cy="64" r="28" fill="#FEF3C7" opacity="0.7" stroke="#D97706" stroke-width="1.6"/>' +
+          '<circle cx="116" cy="24" r="16" fill="#DCFCE7" opacity="0.75" stroke="#16A34A" stroke-width="1.6"/>' +
+          '<polygon points="64,64 134,64 116,24" fill="none" stroke="#DC2626" stroke-width="2"/>' +
+          '<text x="64" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">X</text>' +
+          '<text x="134" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Y</text>' +
+          '<text x="116" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Z</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 140 120" width="136" height="116" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="24" y="10" width="92" height="92" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+        '<circle cx="70" cy="56" r="46" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+        '<circle cx="93" cy="56" r="23" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+        '<circle cx="104.5" cy="56" r="11.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>' +
+        '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.smallR) + ' ' + (spec.smallRadiusCm || 3) + ' cm</text>' +
+      '</svg>';
+    }
+
+    // 16. Clean schematic fallback
+    var labelParts = [];
+    Object.keys(spec).forEach(function (key) {
+      if (key === 'kind') return;
+      var v = spec[key];
+      if (typeof v === 'string' || typeof v === 'number') labelParts.push(key + ': ' + v);
+    });
+    return '<svg viewBox="0 0 280 54" width="272" height="52" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="4" y="4" width="272" height="46" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,3"/>' +
+      '<text x="140" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">' + esc(L.diag) + ' (' + esc(k) + ')</text>' +
+      '<text x="140" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">' + esc(labelParts.slice(0, 4).join(' | ')) + '</text>' +
+    '</svg>';
+  }
+
+  H.SVG_EXAM = { render: renderExamSvg };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS;
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  var B = root.LM_MATH_BANKS_BY_LANG["fr"] = root.LM_MATH_BANKS_BY_LANG["fr"] || {};
+  B["P3"] = B["P3"] || {};
+  var ADDON = {"MATH-P3-01-NUM5D":[[1,"Écris « 60028 » en lettres : ______","soixante mille vingt-huit",[],"Le chiffre des dizaines de mille est 6 (soixante mille), les chiffres des milliers et des centaines sont tous deux 0, et les chiffres des dizaines et des unités forment vingt-huit ; on le lit donc « soixante mille vingt-huit ». | Note de correction : Toute faute d'orthographe ou l'ajout incorrect de « et » entraîne 0 point.","fill","Lire et écrire des nombres comportant des zéros internes consécutifs",null],[1,"Écris « quatre-vingt-treize mille quarante » en chiffres : ______","93040",[],"9 au rang des dizaines de mille, 3 au rang des milliers, 0 au rang des centaines, 4 au rang des dizaines et 0 au rang des unités donnent 93040. | Note de correction : 0 point si un seul chiffre est faux.","fill","Zéros internes et zéro final lors de l'écriture en chiffres",null],[1,"Dans le nombre « 74815 » : (a) le chiffre « 4 » occupe le rang des ______ ; (b) le chiffre « 7 » vaut ______.","(a) milliers ; (b) 70000",[],"De droite à gauche, les rangs sont les unités, les dizaines, les centaines, les milliers et les dizaines de mille. « 4 » occupe le rang des milliers ; « 7 » occupe le rang des dizaines de mille et vaut 70000. | Note de correction : Pour (b), écrire « dizaines de mille » au lieu de « 70000 » entraîne 0 point.","fill","Distinguer le nom du rang de la valeur de position",null],[1,"Lequel des nombres suivants a « 8 » au rang des dizaines de mille et « 0 » au rang des centaines ?","83045",["80345","38045","83405"],"83045 a 8 au rang des dizaines de mille et 0 au rang des centaines ; 80345 a 0 au rang des milliers ; 38045 a 3 au rang des dizaines de mille ; 83405 a 0 au rang des dizaines. | Note de correction : Attribuer les points pour 83045.","mc","Filtrer des nombres selon deux conditions de valeur de position",null],[1,"Range les nombres suivants par ordre croissant (tout doit être exact) : 76420, 9986, 76240, 78015","9986 < 76240 < 76420 < 78015",[],"Compare d'abord le nombre de chiffres : le nombre à 4 chiffres 9986 est le plus petit. Compare ensuite les chiffres des milliers et des centaines des trois nombres à 5 chiffres : 76240 < 76420 < 78015. | Note de correction : Tout doit être exact ; une erreur fréquente consiste à ne regarder que le premier chiffre « 9 » et à placer 9986 comme le plus grand.","fill","Nombre à 4 chiffres comme piège dans le classement à 5 chiffres ; tout ou rien",null],[1,"Lis le boulier et écris le nombre représenté :\n(a) En chiffres : ______ ; (b) En lettres : ______.","(a) 40520 ; (b) quarante mille cinq cent vingt",[],"Dizaines de mille : 4, milliers : 0, centaines : 5, dizaines : 2, unités : 0, ce qui donne 40520 et se lit « quarante mille cinq cent vingt ». | Note de correction : (a) et (b) valent chacun la moitié des points.","fill","Zéros marqueurs de place sur un boulier à 5 colonnes",{"kind":"abacus_5col","columns":["DM","M","C","D","U"],"beads":[4,0,5,2,0]}],[2,"Compte à rebours selon la suite et complète les cases : 50002, 50001, 50000, ______, ______, ______","49999, 49998, 49997",[],"Soustrais 1 à chaque étape ; 50000 moins 1 franchit le rang des dizaines de mille pour donner 49999, suivi de 49998 et 49997. | Note de correction : Tout doit être exact ; les erreurs courantes incluent 59999 ou 4999.","fill","Compter à rebours en franchissant les dizaines de mille / milliers avec retenue",null],[2,"Utilise les cartes-chiffres « 0, 3, 5, 7, 8 » une seule fois chacune pour former le plus petit nombre pair à 5 chiffres : ______","30578",[],"Le chiffre des dizaines de mille ne peut pas être 0, on choisit donc le plus petit chiffre non nul, 3. Le chiffre des unités doit être pair : placer 0 aux unités donne 35780, qui est plus grand que de placer 8 aux unités et 0 aux milliers pour obtenir 30578. | Note de correction : Écrire 35780 ou 03578 entraîne 0 point.","fill","0 ne peut pas être aux dizaines de mille ; contrainte du chiffre des unités pair",null],[2,"Utilise les cartes-chiffres « 0, 2, 4, 6, 9 » pour former un nombre impair à 5 chiffres supérieur à 60000 et inférieur à 62000 : ______","60249 (ou 60429)",[],"Pour être supérieur à 60000 et inférieur à 62000, le chiffre des dizaines de mille doit être 6 et celui des milliers doit être 0. Pour former un nombre impair à 5 chiffres, le chiffre des unités doit être le seul chiffre impair, 9. Les chiffres restants 2 et 4 vont aux centaines et aux dizaines, ce qui donne 60249 ou 60429. | Note de correction : Attribuer les points pour 60249 ou 60429.","fill","Contrainte d'intervalle combinée à la contrainte de nombre impair",null],[3,"Des triangles équilatéraux reliés sont formés avec des allumettes : la Figure 1 utilise 3 allumettes, la Figure 2 utilise 5 allumettes, la Figure 3 utilise 7 allumettes et la Figure 4 utilise 9 allumettes. Selon cette suite, la Figure 8 nécessite ______ allumettes au total.","17",[],"Chaque triangle supplémentaire ne nécessite que 2 allumettes de plus (en partageant 1 côté). La Figure n nécessite 2 × n + 1 allumettes, donc la Figure 8 nécessite 2 × 8 + 1 = 17 allumettes. | Note de correction : Répondre 3 × 8 = 24 entraîne 0 point.","fill","Raisonnement sur une suite numérique avec côtés partagés",{"kind":"matchstick_triangles","figures":[1,2,3,4],"sticksPerFig":[3,5,7,9]}],[1,"Complète les blancs avec les nombres qui conviennent : 42059 = 40000 + ______ + 50 + ______","2000, 9",[],"42059 est composé de 4 dizaines de mille, 2 milliers, 5 dizaines et 9 unités ; les nombres manquants sont donc 2000 et 9. | Note de correction : 1 point par case.","fill","Décomposition d'un nombre à 5 chiffres",null],[2,"Utilise les cartes-chiffres « 0, 2, 4, 7, 9 » une seule fois chacune pour former le plus grand nombre impair à 5 chiffres : ______","94207",[],"Pour obtenir le plus grand nombre possible, place le plus grand chiffre 9 au rang des dizaines de mille. Comme le chiffre des unités doit être impair, réserve le plus petit chiffre impair 7 pour les unités, puis range 4, 2, 0 du plus grand au plus petit aux milliers, centaines et dizaines pour obtenir 94207. | Note de correction : Écrire 74209 ou ignorer la condition d'imparité (97420) entraîne 0 point.","fill","Former le plus grand nombre impair à 5 chiffres à partir de cinq cartes",null]],"MATH-P3-02-EST4D":[[1,"3867 + 2594 = ?","6461",[],"Additionne colonne par colonne en partant des unités avec retenue : 3867 + 2594 = 6461. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Addition à 4 chiffres avec retenues consécutives",null],[1,"5003 - 1768 = ?","3235",[],"Soustrais avec emprunts consécutifs à travers les zéros : 5003 - 1768 = 3235. | Note de correction : Attribuer les points pour la bonne réponse ; les élèves oublient souvent de diminuer les centaines et les dizaines après l'emprunt.","fill","Soustraction à travers des zéros internes consécutifs",null],[1,"1425 - 678 - 349 = ?","398",[],"Calcule de gauche à droite : 1425 - 678 = 747 ; 747 - 349 = 398. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Soustractions successives avec emprunt",null]],"MATH-P3-03-MUL1":[[1,"408 × 7 = ?","2856",[],"Unités : 8 × 7 = 56 (retenue 5) ; dizaines : 0 × 7 + 5 = 5 ; centaines : 4 × 7 = 28, ce qui donne 2856. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Multiplication d'un nombre à 3 chiffres comportant un zéro interne par 1 chiffre",null],[1,"7000 × 6 = ?","42000",[],"7 × 6 = 42, puis ajoute 3 zéros pour obtenir 42000. | Note de correction : Des zéros manquants ou en trop entraînent 0 point.","fill","Multiplier un multiple de 1000 par un nombre à 1 chiffre",null]],"MATH-P3-04-DIV1":[[1,"856 ÷ 8 = ?","107",[],"Centaines : 8 ÷ 8 = 1 ; dizaines : 5 ne se divise pas par 8, on écrit donc 0 ; 56 ÷ 8 = 7. Le quotient est 107. | Note de correction : L'erreur courante 17 (omettre le 0 aux dizaines) entraîne 0 point.","fill","Oubli du zéro interne dans le quotient",null],[1,"619 ÷ 6 = ? (Donne le quotient et le reste)","103 … 1",[],"600 ÷ 6 = 100 ; 19 ÷ 6 = 3 reste 1, donc 619 ÷ 6 = 103 … 1. | Note de correction : Le quotient et le reste doivent tous deux être exacts ; omettre le 0 dans le quotient (13 … 1) entraîne 0 point.","fill","Écriture d'une division avec reste",null],[2,"Laquelle des divisions suivantes n'a « aucun reste » ?","512 ÷ 8",["314 ÷ 5","429 ÷ 4","265 ÷ 3"],"512 ÷ 8 = 64 (division exacte) ; 314 ÷ 5 a pour reste 4 ; 429 ÷ 4 a pour reste 1 ; 265 ÷ 3 a pour reste 1. | Note de correction : Attribuer les points pour 512 ÷ 8.","mc","Vérifier la divisibilité et un reste nul",null],[3,"Dans la division « ★ ÷ 7 = 28 … ▲ », si le reste ▲ est le plus grand nombre entier possible, alors le dividende ★ = ______.","202",[],"Le reste doit être inférieur au diviseur 7, donc le plus grand reste est ▲ = 6. Le dividende est ★ = 28 × 7 + 6 = 196 + 6 = 202. | Note de correction : Utiliser 7 comme reste pour obtenir 203 entraîne 0 point.","fill","Trouver le plus grand dividende en utilisant reste < diviseur",null],[2,"Chaque page d'un album de timbres peut contenir au maximum 8 timbres. Anson veut ranger tous ses 139 timbres dans l'album. De combien de pages a-t-il besoin au minimum ? (Écris le calcul en ligne, la réponse et la phrase-réponse)","18 pages",[],"139 ÷ 8 = 17 (pages) … 3 (timbres)\nLes 3 timbres restants nécessitent encore 1 page supplémentaire : 17 + 1 = 18 (pages)\nIl a besoin d'au moins 18 pages. | Note de correction : Calcul en ligne 139 ÷ 8 = 17 … 3 (1 point), ajout d'1 page et phrase-réponse pour 18 pages (2 points) ; répondre seulement 17 pages fait perdre les points de réponse.","word","Logique du reste : arrondir à l'entier supérieur (au minimum)",null],[2,"Une professeure de bricolage coupe un ruban de 1 m en petits morceaux de 8 cm chacun. Elle peut couper au maximum ______ morceaux, et il reste ______ cm de ruban.","12, 4",[],"Convertis d'abord dans la même unité : 1 m = 100 cm ; 100 ÷ 8 = 12 (morceaux) … 4 (cm). Les 4 cm restants ne suffisent pas pour faire un autre morceau. | Note de correction : Tout doit être exact ; oublier de convertir 1 m en 100 cm est une erreur fréquente.","fill","Logique du reste : arrondir à l'entier inférieur avec conversion d'unités (m en cm)",null],[3,"La professeure d'arts visuels dispose de 189 crayons de couleur. Après les avoir répartis équitablement entre 8 groupes, elle donne tous les crayons de couleur restants au Groupe 1. Combien de crayons de couleur le Groupe 1 a-t-il au total ? ______","28",[],"189 ÷ 8 = 23 (crayons) … 5 (crayons). Le Groupe 1 reçoit 23 crayons plus les 5 crayons restants : 23 + 5 = 28 crayons. | Note de correction : Donner seulement le quotient 23 ou le reste 5 entraîne 0 point.","fill","Logique du reste : donner tous les restes à un seul groupe",null],[1,"Un arboriculteur emballe 144 poires dans des sachets de 6 poires chacun, puis met 4 sachets dans chaque carton. De combien de cartons l'arboriculteur a-t-il besoin au total ? (Écris le calcul en ligne, la réponse et la phrase-réponse)","6 cartons",[],"Nombre de cartons nécessaires : 144 ÷ 6 ÷ 4 = 24 ÷ 4 = 6 (cartons)\nL'arboriculteur a besoin de 6 cartons au total. | Note de correction : 144 ÷ 6 ÷ 4 ou 144 ÷ (6 × 4) sont acceptés ; un calcul en ligne incorrect entraîne 0 point.","word","Conditionnement en deux étapes avec divisions successives",null],[2,"Un stand de kermesse propose un « tarif groupe de 4 pour $76 ». Jayden et 3 camarades de classe jouent ensemble au jeu. En moyenne, chaque personne doit payer $______.","19",[],"Jayden et 3 camarades font 1 + 3 = 4 personnes au total, ce qui correspond à l'offre groupe de 4 : 76 ÷ 4 = $19. | Note de correction : Diviser par 3 entraîne 0 point.","fill","Quantité cachée : le protagoniste plus 3 amis",null]],"MATH-P3-05-MIXEDOPS":[[1,"620 - 48 × 9 = ?","188",[],"Multiplie avant de soustraire : 48 × 9 = 432 ; 620 - 432 = 188. | Note de correction : Calculer de gauche à droite comme (620 - 48) × 9 entraîne 0 point.","fill","Priorité des opérations : multiplication avant soustraction",null],[1,"850 - 7 × (134 - 58) = ?","318",[],"Calcule d'abord entre parenthèses : 134 - 58 = 76 ; puis multiplie : 7 × 76 = 532 ; enfin soustrais : 850 - 532 = 318. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Les parenthèses d'abord, puis la multiplication",null],[2,"2348 - 3000 + 852 = ?","200",[],"Réorganise les termes avec leurs signes d'opération pour additionner avant de soustraire : (2348 + 852) - 3000 = 3200 - 3000 = 200. | Note de correction : Les nombres négatifs ne sont pas enseignés en 3e année primaire (P3) ; regroupe les deux termes à additionner avant de soustraire 3000.","fill","Réorganiser les termes avec leurs signes pour éviter les valeurs intermédiaires négatives",null],[2,"36 × 7 + 64 × 7 = ?","700",[],"Mets en facteur le multiplicateur commun 7 : (36 + 64) × 7 = 100 × 7 = 700. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Utiliser la distributivité pour former un nombre rond",null],[1,"Une tablette coûte $4280. Kelvin a économisé $1895 et sa petite sœur a économisé $1460. S'ils réunissent leurs économies pour acheter cette tablette, combien d'argent leur manque-t-il encore ? (Utilise obligatoirement des parenthèses pour écrire une expression combinée)","$925",[],"Somme encore nécessaire : 4280 - (1895 + 1460) = 4280 - 3355 = 925 (dollars)\nIl leur manque encore $925. | Note de correction : La question exige des parenthèses ; écrire des soustractions successives sans parenthèses fait perdre les points de méthode selon les critères de notation.","word","Parenthèses obligatoires ; trouver la somme manquante après mise en commun des économies",null],[2,"Des chaussures de sport coûtaient à l'origine $385 la paire et sont maintenant en solde à $298 la paire. L'équipe de basket-ball achète 6 paires de chaussures de sport. Combien économise-t-elle au total ? (Utilise obligatoirement des parenthèses pour écrire l'expression)","$522",[],"Montant total économisé : (385 - 298) × 6 = 87 × 6 = 522 (dollars)\nCela coûte $522 de moins au total. | Note de correction : Expression (385 - 298) × 6 (1 point), calcul et phrase-réponse (2 points) ; calculer le prix soldé total 298 × 6 entraîne 0 point.","word","Différence de prix multipliée par la quantité (combien de moins) ; parenthèses obligatoires",null],[1,"Une tasse en céramique coûte $58. Une bouilloire électrique coûte $45 de moins que 4 tasses en céramique. Combien coûte la bouilloire électrique ?","$187",[],"Prix de la bouilloire électrique : 58 × 4 - 45 = 232 - 45 = 187 (dollars)\nLa bouilloire électrique coûte $187. | Note de correction : Attribuer les points pour l'expression et la réponse exactes.","word","Multiplication et soustraction mixtes (multiple moins différence)",null],[2,"Une caisse d'oranges contient 54 oranges, soit 38 de plus qu'une caisse de melons miel. Un magasin de fruits achète 7 caisses de melons miel. Combien y a-t-il de melons miel au total ?","112",["266","378","644"],"Une caisse d'oranges en a 38 de plus qu'une caisse de melons miel, donc une caisse de melons miel en a moins : 54 - 38 = 16 melons. 7 caisses contiennent 16 × 7 = 112 melons. | Note de correction : Attribuer les points pour 112 ; le distracteur 644 = (54 + 38) × 7 teste le piège « voir 'de plus', additionner tout de suite ».","mc","Comparaison inversée combinée à une multiplication",null],[1,"Une salle polyvalente scolaire est divisée en 5 sections, avec 125 places dans chaque section. Lors de la Journée des parents, il reste 48 places vides dans la salle. Combien y a-t-il de parents dans la salle ?","577 parents",[],"Nombre de parents : 125 × 5 - 48 = 625 - 48 = 577 (parents)\nIl y a 577 parents dans la salle. | Note de correction : Attribuer les points pour l'expression, la réponse et l'unité exactes.","word","Multiplier puis soustraire pour trouver le nombre de places occupées",null],[2,"Une petite voiture coûte $95, soit $25 de moins qu'une peluche. Une boutique de cadeaux vend en moyenne 5 peluches par jour. Combien la boutique encaisse-t-elle en vendant des peluches en une semaine ? $______","4200",[],"Une petite voiture coûte $25 de moins qu'une peluche, donc une peluche coûte plus cher : 95 + 25 = $120. Il y a 7 jours dans une semaine, donc la recette totale est de 120 × 5 × 7 = $4200. | Note de correction : Les erreurs courantes consistent à calculer 95 - 25 ou à oublier qu'une semaine compte 7 jours.","fill","Comparaison inversée plus quantité cachée (7 jours dans une semaine)",null],[3,"Si ♥ - 18 + 35 = 82, que vaut ♥ ?","65",["47","99","135"],"Remonte à l'envers : 82 - 35 = 47 ; 47 + 18 = 65. Vérification : 65 - 18 + 35 = 47 + 35 = 82. | Note de correction : Attribuer les points pour 65.","mc","Raisonner à rebours pour résoudre une équation à symbole",null],[3,"Les sodas coûtent $9 la canette dans une supérette, avec une promotion « 3 achetées, 1 gratuite ». Papa veut obtenir 12 canettes de soda. Quel est le montant minimum qu'il doit payer ? $______","81",[],"Chaque lot « 3 achetées, 1 gratuite » donne 4 canettes. 12 ÷ 4 = 3 lots, et Papa ne paie que 3 canettes par lot, il paie donc pour 3 × 3 = 9 canettes : 9 × 9 = $81. | Note de correction : Répondre 9 × 12 = 108 ou ne soustraire qu'1 canette (99) entraîne 0 point.","fill","Logique de regroupement pour les promotions « N achetés, 1 gratuit »",null],[1,"(145 + 55) × 6 = ?","1200",[],"Calcule d'abord entre parenthèses : 145 + 55 = 200 ; puis multiplie par 6 : 200 × 6 = 1200. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Addition entre parenthèses suivie d'une multiplication par 1 chiffre",null],[1,"1800 - (1120 + 295) = ?","385",[],"Calcule d'abord entre parenthèses : 1120 + 295 = 1415 ; puis soustrais : 1800 - 1415 = 385. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Soustraction avec parenthèses calculées en premier",null],[1,"Chaque carton de biscuits contient 8 boîtes, et chaque boîte contient 15 biscuits. Un supermarché achète 5 cartons de biscuits. Combien y a-t-il de biscuits au total ?","600 biscuits",[],"Nombre total de biscuits : 15 × 8 × 5 = 15 × 40 = 600 (biscuits)\nIl y a 600 biscuits au total. | Note de correction : Attribuer les points pour l'expression exacte ; regrouper 8 × 5 = 40 simplifie le calcul mental.","word","Multiplications successives pour trouver le total",null],[2,"Dans un supermarché, 6 boîtes de jambon en conserve coûtent $138 au total. Maman achète 4 boîtes du même jambon en conserve. Combien doit-elle payer au total ?","$92",[],"Montant total à payer : 138 ÷ 6 × 4 = 23 × 4 = 92 (dollars)\nElle doit payer $92 au total. | Note de correction : Expression 138 ÷ 6 × 4 (1 point), calcul et phrase-réponse (2 points).","word","Passage à l'unité : trouver d'abord le prix unitaire, puis multiplier",null]],"MATH-P3-12-MONEY3":[[2,"Une formule goûter dans un fast-food coûte $42. Il y a une offre spéciale : « Achetez une formule et obtenez la deuxième à moitié prix ». Sonia et sa cousine achètent ensemble 2 formules goûter. Combien doivent-elles payer au total ? $______","63",[],"La première formule coûte $42, et la deuxième à moitié prix coûte 42 ÷ 2 = $21. Coût total = 42 + 21 = $63. | Note de correction : Répondre uniquement la moitié du prix ($21) ou 42 × 2 = $84 entraîne 0 point.","fill","Logique de promotion « deuxième article à moitié prix »",null],[1,"(a) 2 billets de $50 peuvent être échangés contre ______ pièces de $5 ; (b) 1 billet de $1000 peut être échangé contre ______ billets de $20.","(a) 20 ; (b) 50",[],"(a) 50 × 2 = $100, et 100 ÷ 5 = 20 pièces ; (b) 1000 ÷ 20 = 50 billets. | Note de correction : 1 point par case.","fill","Échanger des billets de grande valeur",null]],"MATH-P3-06-FRAC1":[[1,"(a) 7/12 correspond à ______ fois 1/12 ; (b) 9 fois 1/9 est égal au nombre entier ______.","(a) 7 ; (b) 1",[],"7/12 est composé de 7 parts de 1/12 ; une fraction dont le numérateur est égal au dénominateur, 9/9, est égale à 1. | Note de correction : 1 point par case.","fill","Notion de fractions unitaires",null],[2,"Le rectangle ci-contre est divisé en 10 parts égales, dont 3 parts sont coloriées. Quelle fraction de la figure entière est « non coloriée (blanche) » ? ______ (Donne ta réponse sous forme de fraction)","7/10",[],"Il y a 10 parts égales au total et 3 parts sont coloriées. La question demande la partie blanche (non coloriée) : 10 - 3 = 7 parts, soit 7/10 de la figure entière. | Note de correction : Mal lire la question et écrire la fraction coloriée 3/10 entraîne 0 point.","fill","Demander la partie non coloriée au lieu de la partie coloriée",{"kind":"fraction_grid","rows":2,"cols":5,"shaded":3,"askPart":"unshaded"}],[1,"Dans laquelle des figures suivantes la partie coloriée représente-t-elle 1/3 de la figure entière ?","Figure B",["Figure A","Figure C","Figure D"],"Une fraction exige que le tout soit divisé en parts égales. Seule la Figure B est divisée en 3 parts égales avec 1 part coloriée. | Note de correction : Attribuer les points pour la Figure B.","mc","Exigence de parts égales pour une fraction valide",{"kind":"fraction_equal_parts_mc","options":[{"label":"A","equal":false,"parts":3,"shaded":1},{"label":"B","equal":true,"parts":3,"shaded":1},{"label":"C","equal":true,"parts":4,"shaded":1},{"label":"D","equal":false,"parts":3,"shaded":1}]}],[1,"Il y a 5 autocollants étoile et 8 autocollants lune dans un tiroir. Quelle fraction de tous les autocollants représentent les autocollants étoile ? ______ (Donne ta réponse sous forme de fraction)","5/13",[],"Il y a 5 + 8 = 13 autocollants au total, donc les autocollants étoile représentent 5/13 de tous les autocollants. | Note de correction : Utiliser 8 comme dénominateur (5/8) entraîne 0 point.","fill","Partie d'un ensemble (il faut additionner pour trouver le dénominateur)",null],[1,"Laquelle des comparaisons de fractions suivantes est exacte ?","3/5 > 3/11",["1/7 > 1/4","5/9 > 7/9","12/13 < 9/13"],"Pour des fractions ayant le même numérateur, plus le dénominateur est petit, plus la fraction est grande ; donc 3/5 > 3/11 est exact. Les signes d'inégalité dans les trois autres options sont tous inversés. | Note de correction : Attribuer les points pour 3/5 > 3/11.","mc","Même numérateur : un plus grand dénominateur donne une plus petite fraction",null],[1,"Range les fractions suivantes par ordre croissant (tout doit être exact) : 4/7, 4/11, 4/5","4/11 < 4/7 < 4/5",[],"Les numérateurs sont tous identiques (4). Plus le dénominateur est grand, plus la fraction est petite, donc 4/11 < 4/7 < 4/5. | Note de correction : Tout doit être exact.","fill","Ranger des fractions de même numérateur ; tout ou rien",null],[2,"Complète la case avec un nombre entier qui convient pour que « 5 / ( ___ ) > 5 / 9 » soit vrai (ce doit être une fraction propre) : ______","6, 7 ou 8 (n'importe lequel)",[],"Avec le même numérateur 5, pour que la fraction soit supérieure à 5/9, le dénominateur doit être inférieur à 9. Pour rester une fraction propre, le dénominateur doit être supérieur à 5 ; 6, 7 ou 8 sont donc tous valides. | Note de correction : Attribuer les points pour 6, 7 ou 8 ; les nombres >= 9 entraînent 0 point.","fill","Trouver un dénominateur valide pour des fractions de même numérateur",null],[1,"Les deux bandes de papier de même longueur ci-dessous représentent le même tout. Écris la fraction équivalente d'après les parties coloriées : 4/6 = ( ___ ) / 3.","2",[],"Les longueurs coloriées des deux bandes sont identiques : la bande du haut montre 4/6 et celle du bas montre 2/3, donc 4/6 = 2/3. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Identifier des fractions équivalentes à partir de schémas en bandes",{"kind":"equivalent_fraction_bars","bar1":{"parts":6,"shaded":4},"bar2":{"parts":3,"shaded":2}}],[2,"Un fleuriste a 24 tulipes, dont 5/8 sont rouges. Combien y a-t-il de tulipes rouges ? ______","15",[],"Divise 24 tulipes en 8 groupes égaux : 24 ÷ 8 = 3 tulipes par groupe. Les tulipes rouges forment 5 groupes : 3 × 5 = 15 tulipes. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Trouver une fraction d'un ensemble d'objets",null],[3,"Une boîte de chocolats contient 20 chocolats. Les chocolats noirs représentent 2/5 de toute la boîte, et les chocolats blancs représentent 3/4 du « reste ». Combien y a-t-il de chocolats blancs ? ______","9",[],"Chocolats noirs : 20 ÷ 5 × 2 = 8 chocolats. Chocolats restants : 20 - 8 = 12 chocolats. Les chocolats blancs représentent 3/4 du reste : 12 ÷ 4 × 3 = 9 chocolats. | Note de correction : Calculer 3/4 de 20 (15 chocolats) en oubliant « du reste » entraîne 0 point.","fill","Piège en deux étapes « fraction du reste »",null],[3,"Marcus a mangé 1/2 de sa pizza, et Chloé a aussi mangé 1/2 de sa pizza. Les quantités de pizza qu'ils ont mangées sont-elles forcément identiques ?","Pas nécessairement ; cela dépend si les deux pizzas d'origine avaient la même taille",["Oui, elles sont forcément identiques car 1/2 = 1/2","Marcus en a mangé plus","Chloé en a mangé plus"],"Une fraction représente une partie d'un tout. Si les deux pizzas d'origine (les touts) sont de tailles différentes, 1/2 de chaque pizza aura une taille réelle différente. | Note de correction : Question conceptuelle essentielle sur les fractions de touts différents.","mc","Une même fraction de touts différents ne peut pas être comparée directement en quantité",null]],"MATH-P3-07-FRAC2":[[1,"3/11 + 2/11 + 4/11 = ?","9/11",[],"Lorsqu'on additionne des fractions de même dénominateur, on garde le dénominateur 11 inchangé et on additionne les numérateurs : 3 + 2 + 4 = 9, ce qui donne 9/11. | Note de correction : Additionner les dénominateurs pour obtenir 9/33 entraîne 0 point.","fill","Additionner des fractions de même dénominateur (ne jamais additionner les dénominateurs)",null],[2,"Un grand frère a acheté une pizza pour la partager avec sa petite sœur. Ils ont « chacun mangé » 2/7 de la pizza. Quelle fraction de la pizza reste-t-il ?","3/7 d'une pizza",[],"« Chacun mangé 2/7 » signifie qu'on soustrait 2/7 deux fois.\nPizza restante : 1 - 2/7 - 2/7 = 7/7 - 2/7 - 2/7 = 3/7 (d'une pizza)\nIl reste 3/7 de la pizza. | Note de correction : Ne soustraire 2/7 qu'une seule fois (en ratant « chacun mangé ») entraîne 0 point.","word","Soustraire des fractions de même dénominateur à 1 entier ; « chacun mangé » caché (deux parts)",null],[1,"13/15 - 6/15 = ?","7/15",[],"Garde le dénominateur commun 15 inchangé et soustrais les numérateurs : 13 - 6 = 7, ce qui donne 7/15. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Soustraction de fractions de même dénominateur",null],[1,"Hayden a passé 5/12 d'heure à faire du jogging puis 7/12 d'heure à sauter à la corde. Combien d'heures a-t-il passées à faire du sport au total ?","1 heure",[],"Durée totale : 5/12 + 7/12 = 12/12 = 1 (heure)\nIl a passé 1 heure à faire du sport au total. | Note de correction : 12/12 doit être simplifié en 1 heure pour obtenir tous les points.","word","Somme de fractions égale à 1 heure entière",null]],"MATH-P3-08-MMKM":[[2,"Conversion d'unités : (a) 6 km 35 m = ______ m ; (b) 4 kg 8 g = ______ g ; (c) 70 mm = ______ cm.","(a) 6035 ; (b) 4008 ; (c) 7",[],"1 km = 1000 m, donc 6000 + 35 = 6035 m ; 1 kg = 1000 g, donc 4000 + 8 = 4008 g ; 1 cm = 10 mm, donc 70 ÷ 10 = 7 cm. | Note de correction : 1 point par case ; écrire 635 pour (a) ou 408 / 48 pour (b) entraîne 0 point.","fill","Piège des zéros internes marqueurs de place dans les conversions en base 1000",null],[1,"Complète les blancs avec les unités de mesure qui conviennent (mm / cm / m / km / g / kg) :\n(a) L'épaisseur d'une pièce de $10 est d'environ 3 ______ ;\n(b) La longueur totale du pont Hong Kong-Zhuhai-Macao est d'environ 55 ______ ;\n(c) Le poids d'un élève de 3e année primaire est d'environ 28 ______.","(a) mm ; (b) km ; (c) kg",[],"L'épaisseur d'une pièce est très petite, elle se mesure en millimètres (mm) ; la longueur d'un pont maritime se mesure en kilomètres (km) ; le poids d'un élève se mesure en kilogrammes (kg). | Note de correction : 1 point par case ; il faut utiliser les unités métriques standard.","fill","Sens des unités de mesure du quotidien",null],[2,"Laquelle des longueurs suivantes est la plus grande ?","3 km 450 m",["3 km 45 m","3405 m","345 m"],"Convertis tout en mètres pour comparer : 3 km 45 m = 3045 m ; 3405 m = 3405 m ; 3 km 450 m = 3450 m ; 345 m = 345 m. Ainsi 3 km 450 m est la plus grande. | Note de correction : Attribuer les points pour 3 km 450 m.","mc","Comparer des longueurs données en unités composées",null],[2,"Observe le schéma de la règle (chaque grande graduation vaut 1 cm ; chaque petite graduation vaut 1 mm) :\n(a) Le surligneur mesure ______ mm de long ; (b) Le trombone mesure ______ mm de moins que le surligneur.","(a) 72 ; (b) 45",[],"Longueur du surligneur = 82 - 10 = 72 mm ; longueur du trombone = 82 - 55 = 27 mm ; différence = 72 - 27 = 45 mm. | Note de correction : 1 point par case ; oublier de soustraire le point de départ ou répondre en cm entraîne 0 point.","fill","Point de départ non nul sur la règle ; conversion de la lecture en cm vers mm",{"kind":"ruler_measure_mm","rulerMaxCm":10,"items":[{"name":"Surligneur","startMm":10,"endMm":82},{"name":"Trombone","startMm":55,"endMm":82}]}],[1,"Quel instrument de mesure convient le mieux pour mesurer avec précision l'épaisseur d'une gomme ?","Règle graduée en centimètres",["Odomètre à roue","Mètre ruban","Règle d'un mètre"],"Une gomme ne mesure que quelques millimètres à un peu plus de dix millimètres d'épaisseur. Une règle graduée en centimètres possède de fines graduations en millimètres et convient le mieux. | Note de correction : Attribuer les points pour Règle graduée en centimètres.","mc","Choisir le bon instrument de mesure pour une petite épaisseur",null],[1,"Observe le plan des distances d'itinéraires (en km) : Il y a deux itinéraires de la Résidence à la Piscine — via l'Arrêt de bus (4 km + 5 km), ou via le Parc (6 km + 4 km). Papa conduit de la Résidence à la Piscine. La distance la plus courte est de ______ km.","9",[],"Via l'Arrêt de bus : 4 + 5 = 9 km ; via le Parc : 6 + 4 = 10 km ; la distance la plus courte est 9 km. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Comparer les distances de plusieurs itinéraires pour trouver le plus court chemin",{"kind":"route_distance_map","nodes":["Résidence","Arrêt de bus","Parc","Piscine"],"edges":[["Résidence","Arrêt de bus",4],["Arrêt de bus","Piscine",5],["Résidence","Parc",6],["Parc","Piscine",4]]}],[1,"(a) 8 m 60 cm = ______ cm ; (b) 35 km = ______ m.","(a) 860 ; (b) 35000",[],"1 m = 100 cm, donc 800 + 60 = 860 cm ; 1 km = 1000 m, donc 35 × 1000 = 35000 m. | Note de correction : 1 point par case.","fill","Convertir des unités composées (m et cm) et des km en unités simples",null]],"MATH-P3-11-WEIGHT2":[[1,"5084 g = ______ kg ______ g (tout doit être exact)","5, 84",[],"5084 g = 5000 g + 84 g = 5 kg 84 g. | Note de correction : Tout doit être exact.","fill","Convertir une unité de masse simple en unités composées",null],[1,"Une papaye pèse 1680 g. Elle pèse 1450 g de moins qu'une pastèque. Combien de grammes pèse la pastèque ?","3130 g",[],"La papaye est plus légère que la pastèque, donc la pastèque est plus lourde.\nMasse de la pastèque : 1680 + 1450 = 3130 (g)\nLa pastèque pèse 3130 g. | Note de correction : Soustraire en voyant « de moins » entraîne 0 point.","word","Comparaison de masse inversée (plus léger que)",null],[3,"Observe le schéma de la balance en équilibre. Chaque poire pèse ______ g.","120",[],"Masse totale des poids marqués = 200 + 100 + 50 + 10 = 360 g ; chaque poire pèse 360 ÷ 3 = 120 g. | Note de correction : Donner la masse totale 360 g sans diviser par 3 entraîne 0 point.","fill","Additionner les masses de la balance puis diviser pour trouver la masse unitaire",{"kind":"balance_scale","left":[{"item":"Poire","count":3}],"rightWeightsG":[200,100,50,10]}],[1,"D'après le schéma de la balance en équilibre, la masse de 1 ▲ est égale à la masse de ______ ■.","4",[],"2 ▲ = 8 ■, donc 1 ▲ = 8 ÷ 2 = 4 ■. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Substitution de masse équivalente avec des symboles sur une balance",{"kind":"balance_symbols","left":{"symbol":"▲","count":2},"right":{"symbol":"■","count":8}}],[2,"Une boîte de gâteaux de lune (boîte comprise) pèse 1 kg 250 g sur une balance. Sachant que la boîte vide pèse 380 g, la masse nette des gâteaux de lune à l'intérieur est de ______ g.","870",[],"1 kg 250 g = 1250 g ; masse nette des gâteaux de lune = 1250 - 380 = 870 g. | Note de correction : Convertir d'abord les unités composées en grammes avant de soustraire.","fill","Masse brute moins masse du contenant vide",null]],"MATH-P3-10-CAPACITY":[[2,"(a) 8 L 5 mL = ______ mL ; (b) 3 L 40 mL = ______ mL ; (c) 2007 mL = ______ L ______ mL.","(a) 8005 ; (b) 3040 ; (c) 2, 7",[],"1 L = 1000 mL. (a) 8000 + 5 = 8005 ; (b) 3000 + 40 = 3040 ; (c) 2007 = 2000 + 7 = 2 L 7 mL. | Note de correction : Chaque partie doit être entièrement exacte ; écrire 805 ou 85 pour (a) entraîne 0 point.","fill","Doubles zéros internes lors de la conversion de L en mL",null],[1,"Complète les blancs avec les unités de capacité qui conviennent (L / mL) :\n(a) Une brique de thé au citron contient environ 250 ______ ;\n(b) La capacité d'une marmite familiale est d'environ 4 ______ ;\n(c) La capacité d'une bouilloire électrique est d'environ 2000 ______.","(a) mL ; (b) L ; (c) mL",[],"Une boisson en brique se mesure en mL ; une marmite contient environ 4 L ; 2000 mL équivaut à 2 L, ce qui correspond à une bouilloire électrique (2000 L serait beaucoup trop grand). | Note de correction : 1 point par case ; (c) utilise volontairement 2000 pour tester la cohérence entre le nombre et l'unité.","fill","Unités standard de capacité (L / mL) avec sens de l'ordre de grandeur",null],[1,"Lequel des récipients du quotidien suivants a une capacité supérieure à 1 L ?","Seau de salle de bain",["Tasse à café","Canette de soda","Bol à riz"],"Une tasse à café, une canette de soda (environ 330 mL) et un bol à riz contiennent tous moins de 1 L ; un seau de salle de bain contient environ 8 à 10 L, ce qui est supérieur à 1 L. | Note de correction : Attribuer les points pour Seau de salle de bain.","mc","Sens du quotidien pour la comparaison à 1 L de capacité",null],[1,"Observe le schéma du verre doseur de 500 mL (chaque grande graduation vaut 100 mL, divisée en 2 petites graduations de 50 mL chacune). Il y a ______ mL d'eau dans le verre doseur.","350",[],"300 mL plus 1 petite graduation (50 mL) = 350 mL. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Lire les petites graduations sur un verre doseur",{"kind":"measuring_cup","maxMl":500,"stepMl":50,"waterMl":350}],[2,"Un pichet et un thermos sont chacun remplis d'eau à ras bord, puis toute l'eau est versée dans des verres doseurs. La différence de capacité entre le pichet et le thermos est de ______ mL.","750",[],"Capacité du pichet = 1400 mL ; capacité du thermos = 650 mL ; différence = 1400 - 650 = 750 mL. | Note de correction : Fais attention aux échelles maximales et aux intervalles de graduation différents des deux verres doseurs.","fill","Soustraire des lectures de deux verres doseurs ayant des échelles différentes",{"kind":"measuring_cup_compare","cupA":{"name":"Pichet","maxMl":2000,"waterMl":1400},"cupB":{"name":"Thermos","maxMl":1000,"waterMl":650}}],[1,"Un grand seau est rempli d'eau à ras bord et toute l'eau est versée dans deux verres doseurs de 2 L. Le premier verre doseur est complètement plein, et le niveau d'eau dans le second atteint la graduation 800 mL. La capacité du grand seau est de ______ mL.","2800",[],"2 L = 2000 mL ; 2000 + 800 = 2800 mL. | Note de correction : Répondre « 2 L 800 mL » au lieu de convertir dans l'unité unique « mL » comme demandé fait perdre des points.","fill","Capacité totale répartie sur plusieurs verres doseurs",{"kind":"measuring_cup_multi","cups":[{"maxMl":2000,"waterMl":2000},{"maxMl":2000,"waterMl":800}]}],[1,"1 L de jus de fruit permet de remplir complètement 4 verres identiques. La capacité de chaque verre est de ______ mL.","250",[],"1 L = 1000 mL ; 1000 ÷ 4 = 250 mL. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Partage équitable d'une capacité de 1 L",null],[3,"Le gobelet P, dont la capacité est « inférieure à 1 L », est rempli d'eau et toute l'eau est versée dans un pichet vide Q. Le pichet Q n'est toujours pas plein. Laquelle des conclusions suivantes est « obligatoirement vraie » ?","La capacité du gobelet P est inférieure à celle du pichet Q",["La capacité du pichet Q est supérieure à 1 L","La capacité du pichet Q est inférieure à 1 L","Le gobelet P et le pichet Q ont la même capacité"],"Puisque toute l'eau de P ne suffit pas à remplir Q, la capacité de Q doit être supérieure à celle de P (donc P est plus petit). Cependant, Q pourrait contenir 800 mL (moins de 1 L) ou 1500 mL (plus de 1 L), donc aucune comparaison avec 1 L n'est garantie. | Note de correction : Piège classique de raisonnement logique avancé.","mc","Déduction logique lorsqu'un récipient n'est pas rempli",null],[1,"Une bouteille de jus d'orange contient 2 L. Ethan en a bu 450 mL. Combien de millilitres de jus d'orange reste-t-il dans la bouteille ?","1550 mL",[],"2 L = 2000 mL.\nJus d'orange restant : 2000 - 450 = 1550 (mL)\nIl reste 1550 mL de jus d'orange dans la bouteille. | Note de correction : Ne pas convertir 2 L en 2000 mL et calculer 450 - 2 entraîne 0 point.","word","Unifier L et mL avant de soustraire",null]],"MATH-P3-09-TIME24":[[1,"Lorsque l'aiguille des secondes d'une horloge parcourt 60 petites graduations (1 tour complet), combien de temps s'est écoulé ?","1 minute",["1 seconde","1 heure","60 minutes"],"1 petite graduation pour la trotteuse vaut 1 seconde, donc 60 petites graduations valent 60 secondes = 1 minute. | Note de correction : Attribuer les points pour 1 minute.","mc","La trotteuse effectuant 1 tour complet équivaut à 1 minute",null],[1,"Cyrus a commencé à nouer ses lacets quand le chronomètre indiquait `00:14` et a terminé quand il indiquait `00:41`. Il a mis ______ secondes pour nouer ses lacets.","27",[],"41 - 14 = 27 secondes. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Secondes écoulées sur un chronomètre",null],[1,"Laquelle des heures suivantes correspond à `21:08` au format 24 heures ?","9:08 du soir",["9:08 du matin","1:08 de l'après-midi","11:08 du soir"],"21 - 12 = 9, ce qui est le soir, donc c'est 9:08 du soir. | Note de correction : Attribuer les points pour 9:08 du soir.","mc","Convertir l'heure au format 24 heures vers le format 12 heures",null],[2,"Écris les heures suivantes au « format 24 heures » (tout doit être exact) :\n(a) 4:05 de l'après-midi = ______ ;\n(b) 12:25 du matin (après minuit) = ______ ;\n(c) 12:30 de l'après-midi = ______.","(a) 16:05 ; (b) 00:25 ; (c) 12:30",[],"Ajoute 12 à 4 heures de l'après-midi pour obtenir 16:05 ; 12:25 du matin après minuit s'écrit 00:25 au format 24 heures ; 12:30 de l'après-midi reste 12:30 sans ajouter 12. | Note de correction : Tout doit être exact ; écrire 12:25 pour (b), ou 24:30 / 00:30 pour (c), entraîne 0 point.","fill","Conversions de minuit 00:xx et midi 12:xx ; tout ou rien",null],[1,"Une bibliothèque municipale est ouverte de `09:30` à `20:30`. Combien d'heures par jour la bibliothèque est-elle ouverte ? ______ heures","11",[],"20:30 moins 09:30 = 11 heures. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Heures d'ouverture totales en passant par midi",null],[1,"Les heures de départ du ferry de Central vers l'île de Lamma sont : `07:15, 07:45, 08:15, 08:45`. Un ferry part toutes les ______ minutes. Le prochain ferry partira à ______ (donne ta réponse au format 24 heures).","30, 09:15",[],"Les ferries consécutifs sont espacés de 30 minutes ; 08:45 plus 30 minutes donne 09:15. | Note de correction : 1 point par case ; l'heure au format 24 heures doit s'écrire avec 4 chiffres (09:15).","fill","Horaire de ferry à intervalle régulier",null],[2,"L'horaire de la navette de l'aéroport est : `19:46, 20:20, 21:18, 22:05, 23:02`.\n(a) L'intervalle entre les bus de `21:18` et `22:05` est de ______ minutes ;\n(b) Papa arrive à l'arrêt de bus à 9:25 du soir. Il doit attendre au moins ______ minutes pour le prochain bus.","(a) 47 ; (b) 40",[],"(a) De 21:18 à 22:00 il y a 42 minutes, plus 5 minutes donne 47 minutes ; (b) 9:25 du soir correspond à 21:25, donc Papa a manqué le bus de 21:18 et doit attendre celui de 22:05 : 35 + 5 = 40 minutes. | Note de correction : 1 point par case ; pour (b), convertis au format 24 heures et reconnais que le bus de 21:18 est déjà parti.","fill","Intervalle d'horaire de bus franchissant l'heure et calcul du temps d'attente",null],[2,"Un film dure 1 heure et 50 minutes et se termine à `15:20`. À quelle heure le film a-t-il commencé au format 12 heures (précise « du matin » ou « de l'après-midi ») ? ______ (Tout doit être exact)","1:30 de l'après-midi",[],"15:20 moins 1 heure 50 minutes = 13:30, ce qui correspond à 1:30 de l'après-midi au format 12 heures. | Note de correction : Tout doit être exact ; omettre « de l'après-midi » ou ne pas convertir au format 12 heures entraîne 0 point.","fill","Raisonner à rebours pour trouver l'heure de début au format 12 heures",null],[3,"Un bus de nuit part de la ville à `23:35` et le trajet dure 50 minutes. À quelle heure le bus arrive-t-il au terminus ? ______ (Donne ta réponse au format 24 heures)","00:25",[],"23:35 plus 25 minutes atteint minuit 00:00, puis les 25 minutes restantes donnent 00:25. | Note de correction : Écrire 24:25 entraîne 0 point selon la convention du format 24 heures (00:00–23:59).","fill","Calcul d'heure au format 24 heures passant par minuit",null],[1,"(a) 2026 est une année commune. Le mois de février de cette année compte ______ jours ; (b) Le premier jour de chaque semaine est ______.","(a) 28 ; (b) dimanche",[],"Février compte 28 jours dans une année commune ; dans le programme scolaire de Hong Kong, le premier jour de la semaine est dimanche. | Note de correction : 1 point par case.","fill","Année commune vs année bissextile et premier jour de la semaine",null]],"MATH-P3-13-PARALLEL":[[1,"Parmi les lettres majuscules `E  H  K  M  V  Z`, quelles lettres contiennent des « droites parallèles » ? ______ (Tout doit être exact)","E, H, M, Z",[],"E a trois lignes horizontales parallèles ; H a deux lignes verticales parallèles ; M a deux côtés extérieurs parallèles ; Z a des lignes supérieure et inférieure parallèles ; K et V n'ont aucune droite parallèle. | Note de correction : Tout doit être exact.","fill","Identifier des droites parallèles dans des lettres ; tout ou rien",null]],"MATH-P3-15-TRIS":[[1,"Un fil de laine de 24 cm est coupé en trois morceaux égaux. En assemblant ces trois morceaux bout à bout, quel type de triangle forme-t-on ?","Triangle équilatéral",["Triangle rectangle","Triangle scalène","Triangle rectangle isocèle"],"Couper en 3 morceaux égaux donne trois côtés de 8 cm chacun. Un triangle ayant trois côtés égaux est un triangle équilatéral. | Note de correction : Attribuer les points pour Triangle équilatéral.","mc","Couper une ficelle en trois morceaux égaux pour former un triangle",null],[1,"Observe les quatre triangles.\n(a) Triangle rectangle isocèle : ______ ; (b) Triangle scalène : ______ ; (c) Triangle équilatéral : ______.","(a) B ; (b) C ; (c) A",[],"B a deux côtés égaux et un angle droit ; C a trois côtés de longueurs toutes différentes ; A a trois côtés égaux. | Note de correction : 1 point par case.","fill","Classer les triangles dont le triangle rectangle isocèle et les définitions inclusives",{"kind":"triangle_classify","shapes":[{"label":"A","type":"equilateral"},{"label":"B","type":"isosceles_right"},{"label":"C","type":"scalene"},{"label":"D","type":"isosceles"}]}],[2,"Lequel des ensembles de pailles suivants « ne peut pas » former un triangle ?","3 cm, 4 cm, 8 cm",["5 cm, 5 cm, 5 cm","4 cm, 6 cm, 7 cm","6 cm, 6 cm, 9 cm"],"La somme des deux plus petits côtés d'un triangle doit être supérieure au plus grand côté. Pour 3 cm, 4 cm, 8 cm, 3 + 4 = 7 < 8, ils ne peuvent donc pas former un triangle. | Note de correction : Attribuer les points pour 3 cm, 4 cm, 8 cm.","mc","Inégalité triangulaire : somme de deux côtés > troisième côté",null],[3,"Couper un carré le long d'une de ses diagonales produit deux triangles de quel type ?","Triangles rectangles isocèles",["Triangles équilatéraux","Triangles rectangles scalènes","Triangles obtusangles"],"Un carré a quatre côtés égaux et quatre angles droits. Couper le long d'une diagonale donne deux triangles ayant chacun deux côtés égaux formant un angle droit, c'est-à-dire des triangles rectangles isocèles. | Note de correction : Attribuer les points pour Triangles rectangles isocèles ; couper un rectangle le long d'une diagonale donne des triangles rectangles scalènes.","mc","Couper un quadrilatère le long de sa diagonale en deux triangles superposables",null]],"MATH-P3-14-QUADS2":[[1,"La figure ci-contre est un parallélogramme ABCD avec AB = 7 cm et BC = 5 cm (pas à l'échelle). Sans utiliser de règle, la longueur de AD est de ______ cm et la longueur de CD est de ______ cm.","5, 7",[],"Les côtés opposés d'un parallélogramme sont de même longueur, donc AD = BC = 5 cm et CD = AB = 7 cm. | Note de correction : 1 point par case.","fill","Les côtés opposés d'un parallélogramme sont égaux",{"kind":"parallelogram_sides","vertices":["A","B","C","D"],"ab":7,"bc":5}],[2,"Observe les quadrilatères suivants (tout doit être exact) :\n(a) Tous les parallélogrammes : ______ ;\n(b) Parallélogrammes sans angles droits : ______ ;\n(c) Quadrilatère n'ayant qu'une seule paire de côtés opposés parallèles (trapèze) : ______.","(a) A, B, C, E ; (b) C, E ; (c) D",[],"Selon la classification inclusive du programme HK EDB, les carrés, les rectangles et les losanges ont tous deux paires de côtés opposés parallèles et sont donc des parallélogrammes. Parmi eux, C et E n'ont pas d'angle droit ; le trapèze D n'a qu'une seule paire de côtés opposés parallèles. | Note de correction : Chaque partie doit être entièrement exacte ; omettre le carré A, le rectangle B ou le losange E en (a) entraîne 0 point.","fill","Hiérarchie inclusive : carrés, rectangles et losanges sont des parallélogrammes",{"kind":"quadrilateral_classify","shapes":[{"label":"A","type":"square"},{"label":"B","type":"rectangle"},{"label":"C","type":"parallelogram"},{"label":"D","type":"trapezium"},{"label":"E","type":"rhombus"}]}],[1,"Un trapèze isocèle a une petite base de 4 cm, un côté oblique de 5 cm et une grande base 3 fois plus longue que sa petite base. Son autre côté oblique mesure ______ cm de long et sa grande base mesure ______ cm de long.","5, 12",[],"Les deux côtés obliques d'un trapèze isocèle sont égaux, donc l'autre côté oblique mesure 5 cm ; grande base = 4 × 3 = 12 cm. | Note de correction : 1 point par case.","fill","Côtés obliques égaux d'un trapèze isocèle plus multiple pour la grande base",{"kind":"isosceles_trapezium","topCm":4,"legCm":5,"bottomRatio":3}],[1,"L'enseignante donne à Kylie deux réglettes géométriques de 8 cm et deux réglettes géométriques de 5 cm. Quel quadrilatère « ne peut-elle pas » fabriquer en reliant ces quatre réglettes bout à bout ?","Losange",["Rectangle","Parallélogramme","Cerf-volant"],"Les quatre côtés d'un losange doivent tous avoir la même longueur, alors que ces réglettes ont deux longueurs différentes (8 cm et 5 cm) ; on ne peut donc pas former un losange. | Note de correction : Attribuer les points pour Losange.","mc","Former des quadrilatères à partir de 4 réglettes géométriques",null],[2,"Sur une planche à clous 5×5, trois sommets A(1,3), B(3,3) et C(2,1) sont reliés pour former deux côtés AB et AC. Pour ajouter deux segments droits afin de compléter un parallélogramme ABDC, à quel point du quadrillage faut-il placer le quatrième sommet D ? (Décale horizontalement du même nombre d'unités)","(4, 1) (2 unités à droite de C)",[],"Le côté AB va de 2 unités vers la droite de (1,3) à (3,3). Le côté opposé CD doit être parallèle et égal à AB, donc se déplacer de 2 unités vers la droite depuis C(2,1) donne D(4,1). | Note de correction : Attribuer les points pour avoir placé D(4,1) et tracé les segments à la règle sur la planche à clous / fiche.","fill","Compléter le sommet d'un parallélogramme sur une planche à clous / un quadrillage",{"kind":"pinboard_complete","grid":5,"shape":"parallelogram","givenPoints":[[1,3],[3,3],[2,1]],"missingPoint":[4,1]}],[1,"Un solide a 7 faces au total. Lequel des noms suivants « pourrait » lui correspondre ?","Prisme pentagonal",["Pyramide quadrilatérale","Pyramide pentagonale","Prisme hexagonal"],"Un prisme pentagonal a 5 + 2 = 7 faces (une pyramide hexagonale a aussi 6 + 1 = 7 faces). Une pyramide quadrilatérale a 5 faces, une pyramide pentagonale a 6 faces et un prisme hexagonal a 8 faces. | Note de correction : Attribuer les points pour Prisme pentagonal.","mc","Identifier un prisme ou une pyramide d'après son nombre total de faces",null],[1,"Un solide a 8 faces au total : (a) si c'est une pyramide, c'est une pyramide ______ ; (b) si c'est un prisme, c'est un prisme ______.","(a) heptagonale ; (b) hexagonal",[],"Nombre de côtés de la base d'une pyramide = faces - 1 = 7 (pyramide heptagonale) ; nombre de côtés de la base d'un prisme = faces - 2 = 6 (prisme hexagonal). | Note de correction : 1 point par case.","fill","Distinguer les règles du nombre de faces pour les prismes et les pyramides",null],[1,"Lequel des solides suivants n'a « aucune surface courbe du tout » ?","Prisme triangulaire",["Cylindre","Cône","Sphère"],"Un cylindre, un cône et une sphère ont tous des surfaces courbes ; un prisme triangulaire est composé de 2 triangles et 3 rectangles, qui sont tous des faces planes. | Note de correction : Attribuer les points pour Prisme triangulaire.","mc","Distinguer les surfaces courbes des faces planes dans les solides",null],[1,"La base d'une pyramide heptagonale est un ______, et elle possède ______ faces latérales triangulaires.","heptagone, 7",[],"Une pyramide à n côtés possède un polygone à n côtés comme base et n faces latérales triangulaires ; une pyramide heptagonale a donc un heptagone pour base et 7 faces latérales triangulaires. | Note de correction : 1 point par case.","fill","Identifier la forme de la base et les faces latérales d'une pyramide",null],[1,"Un carré a ______ paires de côtés opposés parallèles, ______ côtés égaux et ______ angles droits.","2, 4, 4",[],"Un carré a 2 paires de côtés opposés parallèles, 4 côtés égaux et 4 angles droits. | Note de correction : 1 point par case.","fill","Propriétés des carrés et des rectangles",null],[2,"Une canette de soda « cylindrique » est posée verticalement sur une feuille de papier blanc et on trace le contour de sa base. Quelle figure plane (2D) obtient-on ?","Cercle",["Carré","Rectangle","Ovale"],"Les deux bases d'un cylindre sont des cercles identiques, donc tracer le contour du bord inférieur produit un cercle. | Note de correction : Attribuer les points pour Cercle.","mc","Déduire une figure plane tracée à partir de la base d'un solide",null]],"MATH-P3-16-GRIDMAP":[[2,"Winnie était à l'origine tournée vers l'Est. Après avoir tourné à gauche de deux angles droits, quelle direction se trouve « derrière elle » ?","Est",["Sud","Ouest","Nord"],"En étant tournée vers l'Est et en tournant à gauche d'1 angle droit, elle fait face au Nord ; en tournant à gauche de 2 angles droits (180°), elle fait face à l'Ouest. La question demande la direction derrière elle : lorsqu'elle fait face à l'Ouest, l'Est est derrière elle ! | Note de correction : Attribuer les points pour Est ; de nombreux élèves oublient « derrière elle » et choisissent Ouest par erreur.","mc","Double piège : tourner à gauche de deux angles droits puis demander la direction derrière",null],[2,"Observe le plan du quartier (Attention : la flèche du Nord pointe vers la « gauche » !) :\n[Ligne du haut : Embarcadère, Fontaine, Arrêt de minibus | Ligne du milieu : Supérette, Parc, Toilettes | Ligne du bas : Station de taxis, École, Bureau de poste]\n(a) La Fontaine se trouve à l'______ du Parc ;\n(b) La Supérette se trouve au ______ du Parc ;\n(c) Les Toilettes se trouvent au ______ du Parc.","(a) Est ; (b) Nord ; (c) Sud",[],"Comme la flèche du Nord pointe vers la gauche (Gauche = Nord, Droite = Sud, Haut = Est, Bas = Ouest) : la Fontaine est au-dessus du Parc (Est) ; la Supérette est à gauche du Parc (Nord) ; les Toilettes sont à droite du Parc (Sud). | Note de correction : 1 point par case ; supposer que « le haut est le Nord » rend toutes les réponses fausses !","fill","Réorienter les points cardinaux lorsque le Nord pointe vers la gauche",{"kind":"grid_map_4dir","northArrow":"left","grid":[["Embarcadère","Fontaine","Arrêt de minibus"],["Supérette","Parc","Toilettes"],["Station de taxis","École","Bureau de poste"]]}],[1,"Hillary se tient face au Sud, et sa petite cousine se tient à sa gauche. Sa cousine se trouve à l'______ d'Hillary.","Est",[],"Lorsqu'on fait face au Sud, l'Est est à gauche, l'Ouest est à droite et le Nord est derrière. | Note de correction : Attribuer les points pour la bonne réponse.","fill","Déterminer les points cardinaux gauche/droite lorsqu'on fait face au Sud",null]],"MATH-P3-17-BARCHART":[[1,"Observe le diagramme en barres horizontales « Programmes préférés des élèves de 3e année lors de la journée portes ouvertes » (chaque graduation représente 2 élèves) : Chant 12, Théâtre 24, Magie 18, Danse 16.\n(a) Le nombre d'élèves qui aiment le Théâtre est ______ fois celui de ceux qui aiment le Chant ;\n(b) ______ élèves de plus aiment la Magie que la Danse ;\n(c) ______ élèves de 3e année ont voté au total.","(a) 2 ; (b) 2 ; (c) 70",[],"(a) 24 ÷ 12 = 2 fois ; (b) 18 - 16 = 2 élèves ; (c) 12 + 24 + 18 + 16 = 70 élèves. | Note de correction : 1 point par case.","fill","Diagramme en barres horizontales avec 1 graduation = 2 élèves et comparaison par multiple",{"kind":"bar_chart","orientation":"horizontal","title":"Programmes préférés des élèves de 3e année lors de la journée portes ouvertes","unitPerGrid":2,"items":[{"label":"Chant","value":12},{"label":"Théâtre","value":24},{"label":"Magie","value":18},{"label":"Danse","value":16}]}],[2,"D'après le diagramme en barres « Destinations de voyage préférées des élèves de la classe 3C » (1 vote par élève : Japon 10, Corée du Sud 5, Taïwan 6, Singapour 5) :\n(a) Quelles deux destinations ont le même nombre de votes ? (Tout doit être exact) ______ et ______ ;\n(b) Sachant que la classe 3C compte 30 élèves au total, ______ élèves n'ont pas voté ce jour-là.","(a) Corée du Sud, Singapour ; (b) 4",[],"(a) La Corée du Sud et Singapour ont toutes deux 5 votes ; (b) Total des votes = 10 + 5 + 6 + 5 = 26 élèves, donc 30 - 26 = 4 élèves n'ont pas voté. | Note de correction : (a) Tout doit être exact ; (b) additionner les 4 barres puis soustraire de 30.","fill","Trouver le nombre d'absents à partir du total de la classe moins les votes ; valeurs ex æquo (tout ou rien)",{"kind":"bar_chart","orientation":"vertical","title":"Destinations de voyage préférées des élèves de la classe 3C","unitPerGrid":1,"items":[{"label":"Japon","value":10},{"label":"Corée du Sud","value":5},{"label":"Taïwan","value":6},{"label":"Singapour","value":5}]}],[1,"Observe le diagramme en barres « Boissons vendues à la cantine hier » (chaque graduation représente 5 briques/bouteilles) : Lait frais 25, Lait de soja 35, Jus d'orange 15, Eau 40.\n(a) Le nombre total vendu de ______ et de ______ est égal aux ventes d'Eau (tout doit être exact) ;\n(b) La différence entre la boisson la plus vendue et la moins vendue est de ______ unités.","(a) Lait frais, Jus d'orange ; (b) 25",[],"(a) Lait frais (25) + Jus d'orange (15) = 40 unités, ce qui correspond à l'Eau (40 unités) ; (b) 40 - 15 = 25 unités. | Note de correction : (a) Tout doit être exact.","fill","Diagramme en barres avec 1 graduation = 5 unités et somme de deux barres égale à une autre",{"kind":"bar_chart","orientation":"vertical","title":"Boissons vendues à la cantine hier","unitPerGrid":5,"items":[{"label":"Lait frais","value":25},{"label":"Lait de soja","value":35},{"label":"Jus d'orange","value":15},{"label":"Eau","value":40}]}],[2,"Le règlement de l'école stipule qu'un club d'activité parascolaire n'ouvrira un cours supplémentaire que si les inscriptions sont « supérieures à 15 élèves ». D'après le diagramme en barres (chaque graduation représente 2 élèves) : Chorale 14, Olympiades de maths 18, Natation 15 (7 graduations et demie), Danse 22. Quels clubs ouvriront un cours supplémentaire ? (Tout doit être exact)","Olympiades de maths, Danse",[],"« Supérieures à 15 élèves » n'inclut pas la Natation, qui compte exactement 15 élèves. Par conséquent, seules les Olympiades de maths (18) et la Danse (22) remplissent la condition. | Note de correction : Tout doit être exact ; inclure Natation (15 élèves) entraîne 0 point.","fill","« Supérieur à 15 » exclut 15 ; lecture des demi-graduations (1 graduation = 2)",{"kind":"bar_chart","orientation":"vertical","title":"Inscriptions aux activités parascolaires","unitPerGrid":2,"items":[{"label":"Chorale","value":14},{"label":"Olympiades de maths","value":18},{"label":"Natation","value":15},{"label":"Danse","value":22}]}],[1,"Enquête sur la façon dont les élèves de la classe 3B se rendent à l'école : Bus scolaire 9, MTR 7, Bus 6, À pied 5.\n(a) Si 1 icône représente 1 élève, il faut dessiner ______ icônes pour le Bus scolaire ;\n(b) ______ élèves prennent les transports en commun (MTR et Bus) au total ;\n(c) Un titre adapté pour ce pictogramme est : « ______ ».","(a) 9 ; (b) 13 ; (c) Moyens de transport des élèves de la classe 3B pour aller à l'école (tout titre équivalent)",[],"(a) 9 élèves pour le Bus scolaire signifient 9 icônes ; (b) 7 + 6 = 13 élèves ; (c) Le titre doit préciser le groupe ciblé (les élèves de la classe 3B) et le sujet de l'enquête (moyens de transport pour aller à l'école). | Note de correction : Notation stricte pour (a) et (b) ; retirer des points en (c) si le groupe ciblé ou le sujet manque.","fill","Construire un pictogramme 1 pour 1 et rédiger un titre de graphique approprié",{"kind":"pictogram_1to1","title":"Moyens de transport des élèves de la classe 3B pour aller à l'école","unitPerIcon":1,"items":[{"label":"Bus scolaire","count":9},{"label":"MTR","count":7},{"label":"Bus","count":6},{"label":"À pied","count":5}]}],[1,"Observe le diagramme en barres « Livres empruntés à la bibliothèque en une semaine » (chaque graduation représente 10 livres) : Livres d'histoires 60, Livres de sciences 40, Bandes dessinées 80, Ouvrages de référence 20.\n(a) La catégorie la plus empruntée est ______, avec ______ livres ;\n(b) Le nombre de Bandes dessinées empruntées est ______ fois celui des Ouvrages de référence.","(a) Bandes dessinées, 80 ; (b) 4",[],"(a) Les Bandes dessinées ont la barre la plus haute avec 80 livres ; (b) 80 ÷ 20 = 4 fois. | Note de correction : 1 point par case.","fill","Diagramme en barres avec 1 graduation = 10 livres et comparaison par multiple",{"kind":"bar_chart","orientation":"vertical","title":"Livres empruntés à la bibliothèque en une semaine","unitPerGrid":10,"items":[{"label":"Livres d'histoires","value":60},{"label":"Livres de sciences","value":40},{"label":"Bandes dessinées","value":80},{"label":"Ouvrages de référence","value":20}]}]]};
+  Object.keys(ADDON).forEach(function (tid) {
+    B["P3"][tid] = B["P3"][tid] || [];
+    ADDON[tid].forEach(function (row) {
+      B["P3"][tid].push(function () {
+        var svgHtml = (row[7] && H.SVG_EXAM) ? H.SVG_EXAM.render(row[7], "fr") : '';
+        return H.mkQ(row[0], row[1], row[2], row[3], row[4], { mode: row[5], trap: row[6], svg: svgHtml });
+      });
+    });
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+/* __LM_HK_EXAM_ADDON_END__ */

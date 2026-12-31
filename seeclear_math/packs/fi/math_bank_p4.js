@@ -3378,3 +3378,580 @@
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* __LM_HK_EXAM_ADDON_START__ */
+/* ============================================================================
+   LearnMore HK Primary Math — Universal Real-Exam Vector SVG Renderer (P2–P6)
+   Zero-spoiler crisp exam-grade <svg> diagrams for all 105 P2–P6 real-exam SVG specs.
+   Supports all 16 LearnMore languages via H.SVG_EXAM.render(spec, lang).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS = root.LM_MATH_HELPERS || {};
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var SVG_I18N = {
+    'zh-HK': { cols:['百','十','個'], addBeads:'（另加 {n} 粒算珠）', hr:'時', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 個後', pcs:'個', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'陰影', depth:'深', reflex:'反角', inner:'內角', angle:'角', card:'卡紙 1 m × 60 cm（橫 4 格 × 直 3 格）', eachR:'每圓半徑', smallR:'小圓半徑', diag:'📐 試題示意圖' },
+    'zh-CN': { cols:['百','十','个'], addBeads:'（另加 {n} 颗算珠）', hr:'时', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 个后', pcs:'个', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'阴影', depth:'深', reflex:'优角', inner:'内角', angle:'角', card:'卡纸 1 m × 60 cm（横 4 格 × 竖 3 格）', eachR:'每圆半径', smallR:'小圆半径', diag:'📐 试题示意图' },
+    'en':    { cols:['H','T','U'], addBeads:'(+ {n} beads)', hr:':00', ym:'{m}/{y}', wds:['Su','Mo','Tu','We','Th','Fr','Sa'], north:'N', cup:'Cup', before:'Before', after:'After ({n})', pcs:'×', base:'Base', height:'h', top:'Top', bottom:'Base', shaded:'Shaded', depth:'Depth', reflex:'Reflex', inner:'Inner', angle:'∠', card:'Card 1 m × 60 cm (4 × 3)', eachR:'Radius', smallR:'Small r', diag:'📐 Diagram' },
+    'ja':    { cols:['百','十','一'], addBeads:'（＋{n} 玉）', hr:'時', ym:'{y}年{m}月', wds:['日','月','火','水','木','金','土'], north:'北', cup:'カップ', before:'入れる前', after:'{n}個入れた後', pcs:'個', base:'底辺', height:'高さ', top:'上底', bottom:'下底', shaded:'斜線', depth:'深さ', reflex:'優角', inner:'内角', angle:'角', card:'厚紙 1 m × 60 cm（4×3）', eachR:'各半径', smallR:'小円半径', diag:'📐 図' },
+    'ko':    { cols:['백','십','일'], addBeads:'(+{n}알)', hr:'시', ym:'{y}년 {m}월', wds:['일','월','화','수','목','금','토'], north:'북', cup:'비커', before:'넣기 전', after:'{n}개 넣은 후', pcs:'개', base:'밑변', height:'높이', top:'윗변', bottom:'아랫변', shaded:'색칠', depth:'깊이', reflex:'우각', inner:'내각', angle:'각', card:'종이 1 m × 60 cm (4×3)', eachR:'반지름', smallR:'작은 반지름', diag:'📐 그림' },
+    'es':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','X','J','V','S'], north:'N', cup:'Vaso', before:'Antes', after:'Después ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Cóncavo', inner:'Int.', angle:'∠', card:'Cartón 1 m × 60 cm (4×3)', eachR:'Radio', smallR:'Radio p.', diag:'📐 Diagrama' },
+    'it':    { cols:['h','da','u'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['D','L','M','M','G','V','S'], north:'N', cup:'Bicch.', before:'Prima', after:'Dopo ({n})', pcs:'×', base:'Base', height:'h', top:'Base min.', bottom:'Base mag.', shaded:'Area', depth:'Prof.', reflex:'Concavo', inner:'Int.', angle:'∠', card:'Foglio 1 m × 60 cm (4×3)', eachR:'Raggio', smallR:'Raggio p.', diag:'📐 Figura' },
+    'fr':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','M','J','V','S'], north:'N', cup:'Verre', before:'Avant', after:'Après ({n})', pcs:'×', base:'Base', height:'h', top:'Petite b.', bottom:'Grande b.', shaded:'Grisé', depth:'Prof.', reflex:'Rent.', inner:'Int.', angle:'∠', card:'Carton 1 m × 60 cm (4×3)', eachR:'Rayon', smallR:'Petit r', diag:'📐 Schéma' },
+    'de':    { cols:['H','Z','E'], addBeads:'(+{n})', hr:'Uhr', ym:'{m}/{y}', wds:['So','Mo','Di','Mi','Do','Fr','Sa'], north:'N', cup:'Becher', before:'Vorher', after:'Nachher ({n})', pcs:'×', base:'Basis', height:'h', top:'Oben', bottom:'Unten', shaded:'Fläche', depth:'Tiefe', reflex:'Überst.', inner:'Innen', angle:'∠', card:'Pappe 1 m × 60 cm (4×3)', eachR:'Radius', smallR:'Klein r', diag:'📐 Skizze' },
+    'ru':    { cols:['С','Д','Е'], addBeads:'(+{n})', hr:'ч', ym:'{m}.{y}', wds:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], north:'С', cup:'Сосуд', before:'До', after:'После ({n})', pcs:'×', base:'Осн.', height:'h', top:'Верх', bottom:'Низ', shaded:'Закр.', depth:'Глуб.', reflex:'Вып.', inner:'Внутр.', angle:'∠', card:'Картон 1 м × 60 см (4×3)', eachR:'Радиус', smallR:'Мал. r', diag:'📐 Схема' },
+    'pt':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','S','T','Q','Q','S','S'], north:'N', cup:'Copo', before:'Antes', after:'Depois ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Côncavo', inner:'Int.', angle:'∠', card:'Cartão 1 m × 60 cm (4×3)', eachR:'Raio', smallR:'Raio p.', diag:'📐 Diagrama' },
+    'nl':    { cols:['H','T','E'], addBeads:'(+{n})', hr:'u', ym:'{m}/{y}', wds:['Zo','Ma','Di','Wo','Do','Vr','Za'], north:'N', cup:'Maat', before:'Voor', after:'Na ({n})', pcs:'×', base:'Basis', height:'h', top:'Boven', bottom:'Onder', shaded:'Vlak', depth:'Diepte', reflex:'Inspr.', inner:'Binnen', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Straal', smallR:'Kleine r', diag:'📐 Figuur' },
+    'pl':    { cols:['S','D','J'], addBeads:'(+{n})', hr:':00', ym:'{m}.{y}', wds:['Nd','Pn','Wt','Śr','Cz','Pt','So'], north:'N', cup:'Nacz.', before:'Przed', after:'Po ({n})', pcs:'×', base:'Podst.', height:'h', top:'Góra', bottom:'Dół', shaded:'Pole', depth:'Głęb.', reflex:'Wklęsły', inner:'Wewn.', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Promień', smallR:'Mały r', diag:'📐 Rysunek' },
+    'el':    { cols:['Ε','Δ','Μ'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Κ','Δ','Τ','Τ','Π','Π','Σ'], north:'Β', cup:'Δοχ.', before:'Πριν', after:'Μετά ({n})', pcs:'×', base:'Βάση', height:'υ', top:'Άνω β.', bottom:'Κάτω β.', shaded:'Σκιασ.', depth:'Βάθος', reflex:'Μη κυρτή', inner:'Εσωτ.', angle:'∠', card:'Χαρτόνι 1 m × 60 cm (4×3)', eachR:'Ακτίνα', smallR:'Μικρή r', diag:'📐 Σχήμα' },
+    'fi':    { cols:['S','K','Y'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Su','Ma','Ti','Ke','To','Pe','La'], north:'P', cup:'Mitta', before:'Ennen', after:'Jälkeen ({n})', pcs:'×', base:'Kanta', height:'h', top:'Ylä', bottom:'Ala', shaded:'Ala', depth:'Syvyys', reflex:'Kupera', inner:'Sisä', angle:'∠', card:'Pahvi 1 m × 60 cm (4×3)', eachR:'Säde', smallR:'Pieni r', diag:'📐 Kaavio' },
+    'tr':    { cols:['Y','O','B'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], north:'K', cup:'Kap', before:'Önce', after:'Sonra ({n})', pcs:'×', base:'Taban', height:'h', top:'Üst', bottom:'Alt', shaded:'Taralı', depth:'Derin.', reflex:'Geniş+', inner:'İç', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Yarıçap', smallR:'Küçük r', diag:'📐 Şekil' }
+  };
+
+  function getL(lang) {
+    return SVG_I18N[lang] || SVG_I18N['zh-HK'];
+  }
+
+  function renderExamSvg(spec, lang) {
+    if (!spec || !spec.kind) return '';
+    var k = spec.kind;
+    var L = getL(lang || 'zh-HK');
+
+    // 1. Abacus (3/5/6 columns)
+    if (k === 'abacus_3col' || k === 'abacus_5col' || k === 'abacus_6col') {
+      var cols = spec.columns || L.cols;
+      var beads = spec.beads || [];
+      var n = cols.length;
+      var gap = n >= 6 ? 40 : (n === 5 ? 44 : 52);
+      var w = 36 + n * gap;
+      var body = '<rect x="14" y="92" width="' + (w - 28) + '" height="8" rx="3" fill="#92400E" stroke="#1E293B" stroke-width="1.4"/>';
+      for (var i = 0; i < n; i++) {
+        var x = 18 + gap / 2 + i * gap;
+        body += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="92" stroke="#475569" stroke-width="2.2"/>' +
+          '<text x="' + x + '" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(cols[i]) + '</text>';
+        var cnt = Math.min(9, beads[i] || 0);
+        for (var b = 0; b < cnt; b++) {
+          var by = 86 - b * 7.6;
+          body += '<ellipse cx="' + x + '" cy="' + by.toFixed(1) + '" rx="9.5" ry="3.2" fill="#0284C7" stroke="#0F172A" stroke-width="0.9"/>';
+        }
+      }
+      if (spec.addBeads) {
+        body += '<text x="' + (w / 2) + '" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">' + esc(L.addBeads.replace('{n}', spec.addBeads)) + '</text>';
+      }
+      return '<svg viewBox="0 0 ' + w + ' 122" width="' + Math.min(310, w) + '" height="118" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
+
+    // 2. Ruler measurement (cm or mm)
+    if (k === 'ruler_measure' || k === 'ruler_measure_mm') {
+      var maxCm = spec.rulerMaxCm || 15;
+      var items = spec.items || [];
+      var scale = 280 / maxCm;
+      var h = 72 + items.length * 24;
+      var s = '<rect x="18" y="' + (h - 38) + '" width="284" height="28" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>';
+      for (var c = 0; c <= maxCm; c++) {
+        var cx = 20 + c * scale;
+        s += '<line x1="' + cx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + cx.toFixed(1) + '" y2="' + (h - 24) + '" stroke="#1E293B" stroke-width="1.3"/>';
+        if (maxCm <= 10 || c % 2 === 0 || c === maxCm) {
+          s += '<text x="' + cx.toFixed(1) + '" y="' + (h - 13) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">' + c + '</text>';
+        }
+        if (c < maxCm) {
+          var mx = cx + scale / 2;
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + mx.toFixed(1) + '" y2="' + (h - 30) + '" stroke="#64748B" stroke-width="0.9"/>';
+        }
+      }
+      var colors = ['#3B82F6', '#10B981', '#F59E0B'];
+      items.forEach(function (it, idx) {
+        var st = it.startCm != null ? it.startCm : (it.startMm / 10);
+        var en = it.endCm != null ? it.endCm : (it.endMm / 10);
+        var x1 = 20 + st * scale, x2 = 20 + en * scale, y = 14 + idx * 24;
+        s += '<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(8, x2 - x1).toFixed(1) + '" height="14" rx="4" fill="' + colors[idx % 3] + '" opacity="0.85" stroke="#1E293B" stroke-width="1.2"/>' +
+          '<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y + 10.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">' + esc(it.name) + '</text>' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x1.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>' +
+          '<line x1="' + x2.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x2.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      });
+      return '<svg viewBox="0 0 320 ' + h + '" width="310" height="' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 3. Analog clock & clock angle MC
+    if (k === 'analog_clock' || k === 'clock_angle_mc') {
+      function drawClock(cx, cy, r, hr, mn, lbl) {
+        var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var tx = cx + (r - 11) * Math.cos(ang), ty = cy + (r - 11) * Math.sin(ang) + 3.5;
+          out += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (r < 36 ? 7.5 : 10) + '" font-weight="800" fill="#1E293B">' + n + '</text>';
+        }
+        var hAng = (((hr % 12) + mn / 60) * 30 - 90) * Math.PI / 180;
+        var mAng = (mn * 6 - 90) * Math.PI / 180;
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.52 * Math.cos(hAng)).toFixed(1) + '" y2="' + (cy + r * 0.52 * Math.sin(hAng)).toFixed(1) + '" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>';
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.76 * Math.cos(mAng)).toFixed(1) + '" y2="' + (cy + r * 0.76 * Math.sin(mAng)).toFixed(1) + '" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#0F172A"/>';
+        if (lbl) out += '<text x="' + cx + '" y="' + (cy + r + 14) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + esc(lbl) + '</text>';
+        return out;
+      }
+      if (k === 'analog_clock') {
+        return '<svg viewBox="0 0 150 130" width="142" height="124" xmlns="http://www.w3.org/2000/svg">' + drawClock(75, 64, 52, spec.hour || 4, spec.minute || 0, '') + '</svg>';
+      }
+      var clks = spec.clocks || ['2:00', '3:00', '5:00', '6:00'];
+      var letters = ['A', 'B', 'C', 'D'];
+      var allC = clks.map(function (t, i) {
+        var ps = String(t).split(':');
+        return drawClock(42 + i * 78, 44, 32, parseInt(ps[0], 10) || 12, parseInt(ps[1], 10) || 0, letters[i] + '. ' + ps[0] + L.hr);
+      }).join('');
+      return '<svg viewBox="0 0 320 96" width="312" height="94" xmlns="http://www.w3.org/2000/svg">' + allC + '</svg>';
+    }
+
+    // 4. Monthly calendar
+    if (k === 'calendar_month') {
+      var days = spec.days || 31, fw = spec.firstWeekday || 0;
+      var wds = L.wds;
+      var ymTxt = L.ym.replace('{y}', spec.year || 2026).replace('{m}', spec.month || 5);
+      var s = '<rect x="10" y="6" width="238" height="22" rx="4" fill="#7C583B"/>' +
+        '<text x="129" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">' + esc(ymTxt) + '</text>';
+      for (var i = 0; i < 7; i++) {
+        s += '<text x="' + (27 + i * 34) + '" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="' + (i === 0 ? '#DC2626' : '#334155') + '">' + esc(wds[i]) + '</text>';
+      }
+      var row = 0, col = fw;
+      for (var d = 1; d <= days; d++) {
+        s += '<text x="' + (27 + col * 34) + '" y="' + (60 + row * 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (col === 0 ? '#DC2626' : '#0F172A') + '">' + d + '</text>';
+        col++;
+        if (col === 7) { col = 0; row++; }
+      }
+      var ch = 66 + (row + 1) * 19;
+      return '<svg viewBox="0 0 258 ' + ch + '" width="248" height="' + ch + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 5. Compass 4-dir / 8-dir grid map & bus route
+    if (k === 'grid_map_4dir' || k === 'grid_map_8dir' || k === 'bus_route_8dir') {
+      var grid = spec.grid || [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      var arrow = spec.northArrow || 'up';
+      var rot = arrow === 'left' ? -90 : (arrow === 'up_left' ? -45 : (arrow === 'right' ? 90 : (arrow === 'down' ? 180 : 0)));
+      var s = '<g transform="translate(278,34) rotate(' + rot + ')"><circle cx="0" cy="0" r="18" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/><path d="M0 -13 L5 2 L0 -1 L-5 2 Z" fill="#DC2626"/><text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400E">' + esc(L.north) + '</text></g>';
+      if (k === 'bus_route_8dir' && Array.isArray(spec.stops)) {
+        var pts = spec.stops.map(function (st) { return [40 + st.pos[0] * 85, 28 + st.pos[1] * 42, st.name]; });
+        for (var i = 0; i < pts.length - 1; i++) {
+          s += '<line x1="' + pts[i][0] + '" y1="' + pts[i][1] + '" x2="' + pts[i + 1][0] + '" y2="' + pts[i + 1][1] + '" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="4,2"/>';
+        }
+        pts.forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#0284C7"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">' + esc(p[2]) + '</text>';
+        });
+        return '<svg viewBox="0 0 310 135" width="300" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 0; c < grid[r].length; c++) {
+          var gx = 12 + c * 80, gy = 10 + r * 38;
+          var txt = String(grid[r][c] || '');
+          var fsz = txt.length > 9 ? 8 : (txt.length > 6 ? 9 : 10.5);
+          s += '<rect x="' + gx + '" y="' + gy + '" width="74" height="32" rx="6" fill="#FFFDF9" stroke="#94A3B8" stroke-width="1.3"/>' +
+            '<text x="' + (gx + 37) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="800" fill="#0F172A">' + esc(txt) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 310 132" width="304" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 6. Bar chart / Compound bar chart / Pictogram
+    if (k === 'bar_chart' || k === 'compound_bar_chart' || k === 'pictogram_1to1') {
+      var items = spec.items || [];
+      var title = spec.title || '';
+      var s = '<text x="160" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(title) + '</text>';
+      if (k === 'pictogram_1to1') {
+        var ph = 32 + items.length * 22;
+        items.forEach(function (it, idx) {
+          var y = 34 + idx * 22;
+          var lb = String(it.label || '');
+          s += '<text x="74" y="' + y + '" text-anchor="end" font-size="' + (lb.length > 8 ? 8.5 : 10) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+          for (var j = 0; j < Math.min(12, it.count || 0); j++) {
+            s += '<circle cx="' + (88 + j * 17) + '" cy="' + (y - 3.5) + '" r="5.8" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>';
+          }
+        });
+        return '<svg viewBox="0 0 310 ' + ph + '" width="302" height="' + ph + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'compound_bar_chart') {
+        var maxV = 10;
+        items.forEach(function (it) { maxV = Math.max(maxV, it.v1 || 0, it.v2 || 0, spec.style === 'stacked' ? (it.v1 + it.v2) : 0); });
+        var ser = spec.series || ['A', 'B'];
+        s += '<rect x="175" y="20" width="9" height="9" fill="#2563EB"/><text x="187" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[0]) + '</text>' +
+          '<rect x="245" y="20" width="9" height="9" fill="#F59E0B"/><text x="257" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[1]) + '</text>' +
+          '<line x1="36" y1="32" x2="36" y2="112" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="112" x2="302" y2="112" stroke="#334155" stroke-width="1.4"/>';
+        var bw = 250 / Math.max(1, items.length);
+        items.forEach(function (it, i) {
+          var bx = 46 + i * bw;
+          var h1 = Math.round(((it.v1 || 0) / maxV) * 72);
+          var h2 = Math.round(((it.v2 || 0) / maxV) * 72);
+          if (spec.style === 'stacked') {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="24" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + bx + '" y="' + (112 - h1 - h2) + '" width="24" height="' + h2 + '" fill="#F59E0B"/>';
+          } else {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="14" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + (bx + 16) + '" y="' + (112 - h2) + '" width="14" height="' + h2 + '" fill="#F59E0B"/>';
+          }
+          s += '<text x="' + (bx + 14) + '" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">' + esc(it.label) + '</text>';
+        });
+        return '<svg viewBox="0 0 320 134" width="310" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var mx = 1;
+      items.forEach(function (it) { mx = Math.max(mx, it.value || 0); });
+      s += '<line x1="38" y1="24" x2="38" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="38" y1="108" x2="304" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var stepX = 256 / Math.max(1, items.length);
+      items.forEach(function (it, i) {
+        var x = 48 + i * stepX, bh = Math.round(((it.value || 0) / mx) * 74);
+        var lb = String(it.label || '');
+        s += '<rect x="' + x + '" y="' + (108 - bh) + '" width="' + Math.min(28, stepX - 14) + '" height="' + bh + '" rx="2" fill="#0284C7"/>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="' + (104 - bh) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">' + it.value + '</text>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="122" text-anchor="middle" font-size="' + (lb.length > 7 ? 8 : 9) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 7. Line chart & Travel graph
+    if (k === 'line_chart' || k === 'travel_graph') {
+      var pts = k === 'travel_graph'
+        ? (spec.points || []).map(function (p) { return { label: p[0], value: p[1] }; })
+        : (spec.items || []);
+      var mx = 1;
+      pts.forEach(function (p) { mx = Math.max(mx, p.value || 0); });
+      var s = '<text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>' +
+        '<line x1="36" y1="24" x2="36" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="108" x2="302" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var coords = pts.map(function (p, i) {
+        var x = 44 + (pts.length > 1 ? i * (248 / (pts.length - 1)) : 0);
+        var y = 108 - ((p.value || 0) / mx) * 76;
+        return [x, y, p.label, p.value];
+      });
+      s += '<polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="' + coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + '"/>';
+      coords.forEach(function (c) {
+        s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.4" fill="#DC2626"/>' +
+          '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F172A">' + c[3] + '</text>' +
+          '<text x="' + c[0].toFixed(1) + '" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">' + esc(c[2]) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 8. Pie chart (pct or angles)
+    if (k === 'pie_chart' || k === 'pie_chart_angles') {
+      var slices = spec.slices || [];
+      var cols = ['#3B82F6', '#F59E0B', '#10B981', '#EC4899', '#8B5CF6'];
+      var cx = 74, cy = 66, r = 46, cur = -90;
+      var s = '<text x="155" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>';
+      slices.forEach(function (sl, idx) {
+        var sweep = sl.deg != null ? sl.deg : (sl.pct * 3.6);
+        var a1 = cur * Math.PI / 180, a2 = (cur + sweep) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="' + cols[idx % cols.length] + '" stroke="#FFF" stroke-width="1.4"/>';
+        var ly = 32 + idx * 18;
+        s += '<rect x="142" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + cols[idx % cols.length] + '"/>' +
+          '<text x="157" y="' + ly + '" font-size="10" font-weight="800" fill="#1E293B">' + esc(sl.label) + ' ' + (sl.deg != null ? (sl.deg + '°') : (sl.pct + '%')) + '</text>';
+        cur += sweep;
+      });
+      return '<svg viewBox="0 0 310 124" width="300" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 9. Measuring cups & Displacement
+    if (k === 'measuring_cup' || k === 'measuring_cup_compare' || k === 'measuring_cup_multi' || k === 'displacement_cup') {
+      function cup(x, maxMl, wMl, lbl) {
+        var h = Math.round(Math.min(1, wMl / maxMl) * 66);
+        return '<rect x="' + x + '" y="24" width="58" height="72" rx="3" fill="#FFF" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="' + (x + 1.5) + '" y="' + (95 - h) + '" width="55" height="' + h + '" fill="#7DD3FC" opacity="0.85"/>' +
+          '<text x="' + (x + 29) + '" y="18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">' + esc(lbl || (maxMl + ' mL')) + '</text>' +
+          '<text x="' + (x + 29) + '" y="' + (92 - h) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">' + wMl + ' mL</text>';
+      }
+      if (k === 'measuring_cup') {
+        return '<svg viewBox="0 0 140 108" width="136" height="104" xmlns="http://www.w3.org/2000/svg">' + cup(41, spec.maxMl || 500, spec.waterMl || 350, (spec.maxMl || 500) + ' mL ' + L.cup) + '</svg>';
+      }
+      if (k === 'displacement_cup') {
+        return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          cup(22, spec.maxMl || 1000, spec.beforeMl || 450, L.before) +
+          '<text x="115" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#64748B">→</text>' +
+          cup(142, spec.maxMl || 1000, spec.afterMl || 790, L.after.replace('{n}', spec.itemCount || 1)) + '</svg>';
+      }
+      if (k === 'measuring_cup_compare') {
+        return '<svg viewBox="0 0 230 110" width="224" height="106" xmlns="http://www.w3.org/2000/svg">' +
+          cup(26, spec.cupA.maxMl, spec.cupA.waterMl, spec.cupA.name) +
+          cup(136, spec.cupB.maxMl, spec.cupB.waterMl, spec.cupB.name) + '</svg>';
+      }
+      var cs = (spec.cups || []).map(function (c, i) { return cup(28 + i * 86, c.maxMl, c.waterMl, L.cup + ' ' + (i + 1)); }).join('');
+      return '<svg viewBox="0 0 210 108" width="204" height="104" xmlns="http://www.w3.org/2000/svg">' + cs + '</svg>';
+    }
+
+    // 10. Circles, Semicircles, Quarter-circles, Annulus, Square-minus-circle
+    if (k === 'semicircle_perimeter' && H.SVG) return H.SVG.semiOrTrack('semi_d', spec.diameterM || 28, 0, 'm');
+    if (k === 'quarter_circle_perimeter' && H.SVG) return H.SVG.semiOrTrack('quarter', spec.radiusCm || 10, 0, 'cm');
+    if (k === 'concentric_ring_area' && H.SVG) return H.SVG.ringOrSquare('ring', spec.outerRCm || 10, spec.innerRCm || 6, 'm');
+    if (k === 'square_minus_circle_corners' && H.SVG) return H.SVG.ringOrSquare('sq_minus_c', spec.squareSideCm || 20, 0, 'cm');
+    if (k === 'circle_parts' && H.SVG) return H.SVG.circle(spec.radiusCm || 8, false, 'cm');
+
+    // 11. Balance scale / symbols
+    if (k === 'balance_scale' || k === 'balance_symbols') {
+      var lTxt = k === 'balance_scale'
+        ? (spec.left[0].count + ' × ' + spec.left[0].item)
+        : (spec.left.count + ' ' + L.pcs + ' ' + spec.left.symbol);
+      var rTxt = k === 'balance_scale'
+        ? (spec.rightWeightsG || []).map(function (w) { return w + 'g'; }).join(' + ')
+        : (spec.right.count + ' ' + L.pcs + ' ' + spec.right.symbol);
+      return '<svg viewBox="0 0 280 94" width="272" height="92" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="140,48 124,84 156,84" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>' +
+        '<line x1="36" y1="48" x2="244" y2="48" stroke="#1E293B" stroke-width="3"/>' +
+        '<rect x="20" y="20" width="96" height="26" rx="6" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/>' +
+        '<text x="68" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">' + esc(lTxt) + '</text>' +
+        '<rect x="156" y="20" width="112" height="26" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>' +
+        '<text x="212" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A">' + esc(rTxt) + '</text>' +
+      '</svg>';
+    }
+
+    // 12. Fraction grids & Decimal hundred grid
+    if (k === 'fraction_grid' || k === 'equivalent_fraction_bars' || k === 'decimal_hundred_grid' || k === 'fraction_grid_diagonal') {
+      if (k === 'fraction_grid') {
+        var r = spec.rows || 2, c = spec.cols || 5, sh = spec.shaded || 3, cells = '';
+        for (var i = 0; i < r * c; i++) {
+          var rx = 20 + (i % c) * 34, ry = 14 + Math.floor(i / c) * 34;
+          cells += '<rect x="' + rx + '" y="' + ry + '" width="34" height="34" fill="' + (i < sh ? '#60A5FA' : '#FFFFFF') + '" stroke="#1E293B" stroke-width="1.5"/>';
+        }
+        return '<svg viewBox="0 0 ' + (40 + c * 34) + ' ' + (28 + r * 34) + '" width="205" height="94" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+      }
+      if (k === 'equivalent_fraction_bars') {
+        var s = '';
+        [spec.bar1, spec.bar2].forEach(function (b, row) {
+          var bw = 200 / b.parts;
+          for (var i = 0; i < b.parts; i++) {
+            s += '<rect x="' + (24 + i * bw).toFixed(1) + '" y="' + (14 + row * 36) + '" width="' + bw.toFixed(1) + '" height="24" fill="' + (i < b.shaded ? '#38BDF8' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+          }
+        });
+        return '<svg viewBox="0 0 248 84" width="242" height="82" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'decimal_hundred_grid') {
+        var wg = spec.wholeGrids || 2, shH = spec.shadedHundredths || 6, s = '';
+        for (var g = 0; g < wg; g++) {
+          s += '<rect x="' + (14 + g * 72) + '" y="14" width="60" height="60" fill="#2563EB" stroke="#1E293B" stroke-width="1.6"/>' +
+            '<text x="' + (44 + g * 72) + '" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">1</text>';
+        }
+        var gx = 14 + wg * 72;
+        s += '<rect x="' + gx + '" y="14" width="60" height="60" fill="#FFF" stroke="#1E293B" stroke-width="1.6"/>';
+        for (var i = 0; i < shH; i++) {
+          s += '<rect x="' + (gx + (i % 10) * 6) + '" y="' + (14 + Math.floor(i / 10) * 6) + '" width="6" height="6" fill="#2563EB"/>';
+        }
+        for (var l = 1; l < 10; l++) {
+          s += '<line x1="' + (gx + l * 6) + '" y1="14" x2="' + (gx + l * 6) + '" y2="74" stroke="#CBD5E1" stroke-width="0.6"/>' +
+               '<line x1="' + gx + '" y1="' + (14 + l * 6) + '" x2="' + (gx + 60) + '" y2="' + (14 + l * 6) + '" stroke="#CBD5E1" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 ' + (gx + 76) + ' 88" width="230" height="86" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var s3 = '';
+      for (var i = 0; i < 9; i++) {
+        var cx = 24 + (i % 3) * 32, cy = 10 + Math.floor(i / 3) * 32;
+        s3 += '<rect x="' + cx + '" y="' + cy + '" width="32" height="32" fill="' + (i < (spec.fullCells || 3) ? '#60A5FA' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+      }
+      s3 += '<polygon points="24,42 56,42 24,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>' +
+        '<polygon points="56,42 88,42 56,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>';
+      return '<svg viewBox="0 0 144 114" width="138" height="110" xmlns="http://www.w3.org/2000/svg">' + s3 + '</svg>';
+    }
+
+    // 13. Polygons & Area
+    if (k === 'parallelogram_area' || k === 'parallelogram_find_base' || k === 'parallelogram_find_h' || k === 'parallelogram_alg_area' || k === 'parallelogram_sides') {
+      var bLbl = spec.baseCm ? (spec.baseCm + ' cm') : (spec.baseM ? (spec.baseM + ' m') : (spec.ab ? ('AB=' + spec.ab + ' cm') : (L.base + ' = ?')));
+      var hLbl = spec.heightCm ? (spec.heightCm + ' cm') : (spec.heightM ? (spec.heightM + ' m') : (spec.heightExpr ? (spec.heightExpr + ' m') : ''));
+      var sLbl = spec.slantCm ? (spec.slantCm + ' cm') : (spec.slantM ? (spec.slantM + ' m') : (spec.bc ? ('BC=' + spec.bc + ' cm') : ''));
+      return '<svg viewBox="0 0 240 112" width="232" height="108" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="54,22 204,22 174,88 24,88" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+        (hLbl ? '<line x1="54" y1="22" x2="54" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/><rect x="54" y="78" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.4"/><text x="72" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hLbl) + '</text>' : '') +
+        '<text x="100" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + esc(bLbl) + '</text>' +
+        (sLbl ? '<text x="200" y="62" font-size="10.5" font-weight="800" fill="#475569">' + esc(sLbl) + '</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'obtuse_triangle_ext_height' || k === 'triangle_area_basic') {
+      var bT = (spec.baseCm || 25) + ' cm', hT = (spec.heightCm || 24) + ' cm';
+      if (k === 'obtuse_triangle_ext_height') {
+        return '<svg viewBox="0 0 260 114" width="250" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="44,20 130,86 236,86" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="44" y1="86" x2="130" y2="86" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>' +
+          '<line x1="44" y1="20" x2="44" y2="86" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+          '<rect x="44" y="76" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.3"/>' +
+          '<text x="22" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(hT) + '</text>' +
+          '<text x="87" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">' + (spec.extCm || 20) + ' cm</text>' +
+          '<text x="183" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 220 110" width="212" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="104,18 28,88 192,88" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+        '<line x1="104" y1="18" x2="104" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+        '<text x="128" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hT) + '</text>' +
+        '<text x="110" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+      '</svg>';
+    }
+    if (k === 'trapezium_area' || k === 'trapezium_shaded_tri_height' || k === 'isosceles_trapezium' || k === 'isosceles_trapezium_alg') {
+      var u = spec.topM ? 'm' : 'cm';
+      var topV = (spec.topM || spec.topCm || 12) + ' ' + u;
+      var botV = (spec.bottomM || spec.bottomCm || (spec.topCm && spec.bottomRatio ? '?' : 18)) + (spec.bottomRatio ? '' : (' ' + u));
+      var hV = spec.heightM ? (spec.heightM + ' m') : (spec.heightCm ? (spec.heightCm + ' cm') : '');
+      return '<svg viewBox="0 0 240 114" width="232" height="110" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="62,24 178,24 212,88 28,88" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>' +
+        (k === 'trapezium_shaded_tri_height' ? '<polygon points="62,24 212,88 28,88" fill="#93C5FD" opacity="0.65" stroke="#1D4ED8" stroke-width="1.4"/><text x="112" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#1E3A8A">' + esc(L.shaded) + ' ' + spec.triAreaCm2 + ' cm²</text>' : '') +
+        (hV ? '<line x1="62" y1="24" x2="62" y2="88" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="82" y="60" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hV) + '</text>' : '') +
+        '<text x="120" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.top) + ' ' + esc(topV) + '</text>' +
+        '<text x="120" y="105" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.bottom) + ' ' + esc(botV) + '</text>' +
+        (spec.legExpr ? '<text x="34" y="58" font-size="11" font-weight="800" fill="#DC2626">' + esc(spec.legExpr) + ' cm</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'staircase_perimeter' || k === 'concaved_u_perimeter' || k === 'composite_l_area' || k === 'hollow_frame_area' || k === 'overlapping_rects_cross') {
+      if (k === 'staircase_perimeter') {
+        return '<svg viewBox="0 0 210 116" width="202" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 48 16 L 106 16 L 106 44 L 146 44 L 146 68 L 178 68 L 178 96 L 48 96 Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="24" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalH || 24) + ' cm</text>' +
+          '<text x="113" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalW || 18) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'concaved_u_perimeter') {
+        return '<svg viewBox="0 0 220 116" width="212" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 38 18 L 86 18 L 86 48 L 134 48 L 134 18 L 182 18 L 182 96 L 38 96 Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="18" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerW || 14) + ' cm</text>' +
+          '<text x="110" y="111" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerL || 20) + ' cm</text>' +
+          '<text x="110" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">' + esc(L.depth) + ' ' + (spec.cutDepth || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'overlapping_rects_cross') {
+        return '<svg viewBox="0 0 180 116" width="174" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="44" width="128" height="28" fill="#93C5FD" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="10" width="28" height="96" fill="#FDE68A" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="44" width="28" height="28" fill="#86EFAC" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="164" y="62" font-size="10" font-weight="800" fill="#0F172A">' + (spec.rectWid || 2) + '</text>' +
+        '</svg>';
+      }
+      if (k === 'hollow_frame_area') {
+        return '<svg viewBox="0 0 210 114" width="202" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="35" y="16" width="140" height="80" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>' +
+          '<rect x="65" y="34" width="80" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="105" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.outerL + ' × ' + spec.outerW + ' cm</text>' +
+          '<text x="105" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">' + spec.innerL + ' × ' + spec.innerW + ' cm</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 210 110" width="202" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="36" y="18" width="84" height="60" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>' +
+        '<rect x="120" y="30" width="48" height="48" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>' +
+        '<text x="78" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectA[0] + '×' + spec.rectA[1] + '</text>' +
+        '<text x="144" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectB[0] + '×' + spec.rectB[1] + '</text>' +
+      '</svg>';
+    }
+
+    // 14. Reflex angle / Angle compare
+    if (k === 'reflex_angle_measure' || k === 'angle_compare') {
+      if (k === 'reflex_angle_measure') {
+        return '<svg viewBox="0 0 200 112" width="194" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="100" y1="60" x2="166" y2="60" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<line x1="100" y1="60" x2="64" y2="18" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<path d="M 128 60 A 28 28 0 1 1 82 38" fill="none" stroke="#DC2626" stroke-width="2.2"/>' +
+          '<text x="100" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.reflex) + ' ' + esc(spec.label || 'PQR') + ' (' + esc(L.inner) + ' ' + (spec.innerDeg || 115) + '°)</text>' +
+        '</svg>';
+      }
+      var angs = spec.angles || [{ label: 'A', deg: 55 }, { label: 'B', deg: 125 }, { label: 'C', deg: 90 }];
+      var s = angs.map(function (a, i) {
+        var x = 44 + i * 96, y = 74, rad = a.deg * Math.PI / 180, len = i === 0 ? 44 : 34;
+        return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(rad)).toFixed(1) + '" y2="' + (y - len * Math.sin(rad)).toFixed(1) + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="' + (x + 12) + '" y="94" font-size="11" font-weight="800" fill="#0F172A">' + esc(L.angle) + ' ' + esc(a.label) + '</text>';
+      }).join('');
+      return '<svg viewBox="0 0 300 104" width="292" height="100" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 15. Cube net / Circles
+    if (k === 'cube_net_opposite_face' || k === 'paper_cut_cube_net') {
+      var sz = 28, ox = 60, oy = 14;
+      var lb = spec.labels || { top: 'A', row: ['B', 'C', 'D', 'E'], bottom: 'F' };
+      var cells = [[1, 0, lb.top], [0, 1, lb.row[0]], [1, 1, lb.row[1]], [2, 1, lb.row[2]], [3, 1, lb.row[3]], [1, 2, lb.bottom]];
+      var s = cells.map(function (c) {
+        var x = ox + c[0] * sz, y = oy + c[1] * sz;
+        return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#E0F2FE" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="' + (x + sz / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0F172A">' + esc(k === 'paper_cut_cube_net' ? '' : c[2]) + '</text>';
+      }).join('');
+      if (k === 'paper_cut_cube_net') {
+        s = '<rect x="44" y="8" width="150" height="96" fill="#FFFDF9" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,2"/>' + s +
+          '<text x="119" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#78350F">' + esc(L.card) + '</text>';
+        return '<svg viewBox="0 0 240 124" width="234" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+    if (k === 'four_overlapping_circles_line' || k === 'square_four_circles' || k === 'rect_two_circles' || k === 'three_tangent_circles_triangle' || k === 'nested_3_circles_in_square') {
+      if (k === 'four_overlapping_circles_line') {
+        var s = '';
+        for (var i = 0; i < 4; i++) {
+          var cx = 56 + i * 38;
+          s += '<circle cx="' + cx + '" cy="52" r="38" fill="none" stroke="#0284C7" stroke-width="2"/><circle cx="' + cx + '" cy="52" r="2.5" fill="#DC2626"/>';
+        }
+        s += '<line x1="18" y1="98" x2="208" y2="98" stroke="#1E293B" stroke-width="1.6"/><text x="113" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">AB = ' + (spec.totalLenCm || 80) + ' cm</text>';
+        return '<svg viewBox="0 0 226 118" width="220" height="114" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'square_four_circles') {
+        return '<svg viewBox="0 0 140 124" width="136" height="120" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="10" width="88" height="88" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="48" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="48" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.eachR) + ' ' + (spec.radiusCm || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'rect_two_circles') {
+        return '<svg viewBox="0 0 200 108" width="194" height="104" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="24" y="14" width="144" height="72" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="60" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="132" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="184" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + (spec.rectWidthBC || 12) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'three_tangent_circles_triangle') {
+        return '<svg viewBox="0 0 220 120" width="212" height="116" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="64" cy="64" r="42" fill="#E0F2FE" opacity="0.65" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="134" cy="64" r="28" fill="#FEF3C7" opacity="0.7" stroke="#D97706" stroke-width="1.6"/>' +
+          '<circle cx="116" cy="24" r="16" fill="#DCFCE7" opacity="0.75" stroke="#16A34A" stroke-width="1.6"/>' +
+          '<polygon points="64,64 134,64 116,24" fill="none" stroke="#DC2626" stroke-width="2"/>' +
+          '<text x="64" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">X</text>' +
+          '<text x="134" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Y</text>' +
+          '<text x="116" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Z</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 140 120" width="136" height="116" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="24" y="10" width="92" height="92" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+        '<circle cx="70" cy="56" r="46" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+        '<circle cx="93" cy="56" r="23" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+        '<circle cx="104.5" cy="56" r="11.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>' +
+        '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.smallR) + ' ' + (spec.smallRadiusCm || 3) + ' cm</text>' +
+      '</svg>';
+    }
+
+    // 16. Clean schematic fallback
+    var labelParts = [];
+    Object.keys(spec).forEach(function (key) {
+      if (key === 'kind') return;
+      var v = spec[key];
+      if (typeof v === 'string' || typeof v === 'number') labelParts.push(key + ': ' + v);
+    });
+    return '<svg viewBox="0 0 280 54" width="272" height="52" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="4" y="4" width="272" height="46" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,3"/>' +
+      '<text x="140" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">' + esc(L.diag) + ' (' + esc(k) + ')</text>' +
+      '<text x="140" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">' + esc(labelParts.slice(0, 4).join(' | ')) + '</text>' +
+    '</svg>';
+  }
+
+  H.SVG_EXAM = { render: renderExamSvg };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS;
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  var B = root.LM_MATH_BANKS_BY_LANG["fi"] = root.LM_MATH_BANKS_BY_LANG["fi"] || {};
+  B["P4"] = B["P4"] || {};
+  var ADDON = {"MATH-P4-01-MUL2D":[[1,"64 × 48 = ?","3072",[],"64 × 8 = 512; 64 × 40 = 2560; 512 + 2560 = 3072. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","2-numeroisen luvun kertominen 2-numeroisella luvulla muistinumeroineen",null],[1,"70 × 136 = ?","9520",[],"Laske ensin 7 × 136 = 952 ja lisää sitten yksi 0 loppuun, jolloin saadaan 9520. | Arvosteluohje: Loppuun kuuluvan 0:n pois jättäminen antaa 0 pistettä.","fill","3-numeroisen luvun kertominen 10:n monikerralla (loppunolla)",null],[2,"Käytä näppärää kertolaskumenetelmää ja täydennä puuttuvat luvut: 32 × 125 = ( ___ ) × ( 8 × 125 ) = ______","4, 4000",[],"Jaa 32 tekijöihin 4 × 8, laske ensin 8 × 125 = 1000 ja kerro sitten 4:llä, jolloin saadaan 4000. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Kertolaskun liitännäislaki (luvun 1000 muodostaminen)",null],[1,"Chi Chung säästää $45 joka kuukausi. Hän käyttää kaikki yhden vuoden säästönsä kauko-ohjattavan auton ostamiseen. Kuinka paljon kauko-ohjattava auto maksaa?","$540",[],"Vuodessa on 12 kuukautta.\nKauko-ohjattavan auton hinta: 45 × 12 = 540 (dollaria)\nVastaus: Kauko-ohjattava auto maksaa $540. | Arvosteluohje: Laskulauseke, vastaus ja lopetuslause vaaditaan.","word","Piilotettu suure: 1 vuosi = 12 kuukautta",null],[1,"24 tuntia auki olevan lähikaupan keskimääräinen myynti on $265 tunnissa. Mikä on tämän lähikaupan kokonaismyynti 'puolessa vuorokaudessa'?","$3180",[],"Vuorokaudessa on 24 tuntia, joten puoli vuorokautta on 12 tuntia.\nPuolen vuorokauden myynti: 265 × 12 = 3180 (dollaria)\nVastaus: Puolen vuorokauden kokonaismyynti on $3180. | Arvosteluohje: Kertominen 24:llä ('puoli vuorokautta' väärin luettuna) antaa 0 pistettä koko tehtävästä.","word","Piilotettu suure: puoli vuorokautta = 12 tuntia",null],[1,"Kahvilan apulainen ansaitsee $55 tunnissa ja työskentelee 8 tuntia päivässä. Apulainen työskenteli viime kuussa 22 päivää. Kuinka paljon apulainen ansaitsi yhteensä?","$9680",[],"Kokonaispalkka: 55 × 8 × 22 = 440 × 22 = 9680 (dollaria)\nVastaus: Apulainen ansaitsi yhteensä $9680. | Arvosteluohje: Anna pisteet oikeasta laskulausekkeesta.","word","3 luvun peräkkäinen kertolasku palkan laskemisessa",null],[1,"Jokaisessa tuoremaidon korissa on 25 tölkkiä, ja jokaisessa tölkissä on 236 mL maitoa. Kuinka monta mL tuoremaitoa on yhteensä 4 korissa?","23600 mL",[],"Maidon kokonaismäärä: 236 × 25 × 4 = 236 × 100 = 23600 (mL)\nVastaus: 4 korissa on yhteensä 23600 mL tuoremaitoa. | Arvosteluohje: Anna pisteet oikeasta laskulausekkeesta; tulon 25 × 4 = 100 laskeminen ensin minimoi virheet.","word","3 luvun kertolasku (ryhmittely 25 × 4 = 100)",null]],"MATH-P4-02-DIV2D":[[1,"756 ÷ 28 = ?","27",[],"28 × 20 = 560; 756 - 560 = 196; 196 ÷ 28 = 7; joten osamäärä on 27. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Tasan menevä jakolasku 2-numeroisella jakajalla",null],[1,"943 ÷ 26 = ? (Kirjoita osamäärä ja jakojäännös)","36 … 7",[],"26 × 36 = 936; 943 - 936 = 7, joten vastaus on 36 … 7. | Arvosteluohje: Sekä osamäärän että jakojäännöksen on oltava oikein.","fill","Jakolasku 2-numeroisella jakajalla, jossa jää jakojäännös",null],[1,"689 ÷ 34 = ? (Kirjoita osamäärä ja jakojäännös)","20 … 9",[],"34 × 20 = 680 ja jakojäännös on 9. Kun kymmenien paikalle on saatu 2, lukua 9 ei voi jakaa 34:llä, joten ykkösten paikalle on laitettava 0, jolloin saadaan 20 … 9. | Arvosteluohje: Ykkösten paikan 0:n pois jättäminen (vastaus 2 … 9) antaa 0 pistettä.","fill","3-numeroisen luvun jakaminen 2-numeroisella luvulla, osamäärän ykkösten paikalla 0",null],[2,"Äiti ostaa 4 kappaleella $50 seteleitä pyyhkeitä, jotka maksavat $18 kappale. Enintään kuinka monta pyyhettä hän voi ostaa? (Näytä laskulauseke, välivaiheet, vastaus ja lopetuslause)","11 pyyhettä",[],"Pyyhkeiden enimmäismäärä: 50 × 4 ÷ 18 = 200 ÷ 18 = 11 (pyyhettä) … 2 (dollaria)\nJäljelle jäävä $2 ei riitä uuden pyyhkeen ostamiseen.\nVastaus: Hän voi ostaa enintään 11 pyyhettä. | Arvosteluohje: Alaspäin pyöristäminen antaa 11 pyyhettä; virheellinen ylöspäin pyöristäminen lukuun 12 vähentää vastauspisteen.","word","Jakojäännöslogiikka: pyöristys alaspäin ('enintään'), piilotettu kokonaissumma (4 × $50)",null],[3,"Jaa luku 490 'suurimmalla 2-numeroisella parillisella luvulla'. Osamäärä on ______.","5",[],"Suurin 2-numeroinen luku on 99 (pariton), joten suurin 2-numeroinen parillinen luku on 98; 490 ÷ 98 = 5. | Arvosteluohje: Jakaminen luvulla 99 tai 90 antaa 0 pistettä.","fill","Piilotettu tieto: suurin 2-numeroinen parillinen luku = 98",null]],"MATH-P4-05-DISTRIB":[[1,"520 - 864 ÷ 18 = ?","472",[],"Jaa ensin: 864 ÷ 18 = 48; vähennä sitten: 520 - 48 = 472. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Laskujärjestys: jakolasku ennen vähennyslaskua",null],[1,"315 - 216 ÷ (12 × 3) = ?","309",[],"Laske ensin sulkeiden sisältö: 12 × 3 = 36; jaa sitten: 216 ÷ 36 = 6; lopuksi 315 - 6 = 309. | Arvosteluohje: Sulkeiden huomiotta jättäminen ja lasku 216 ÷ 12 × 3 = 54 antaa 0 pistettä.","fill","Monivaiheinen yhdistetty laskutoimitus sulkeilla",null],[1,"175 + (14 × 9 ÷ 21) - 46 = ?","135",[],"Sulkeiden sisällä: 14 × 9 = 126, 126 ÷ 21 = 6; sitten 175 + 6 - 46 = 135. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Kerto- ja jakolasku sulkeissa sekä sen jälkeen yhteen- ja vähennyslasku",null],[2,"Jokaisessa mangolaatikossa on 16 mangoa ja jokaisessa kiivilaatikossa on 28 kiiviä. Täti jakaa 1 laatikon mangoja ja 2 laatikkoa kiivejä tasan 4 perheen kesken. Kuinka monta hedelmää kukin perhe saa? (Kirjoitettava yksi sulkeet sisältävä laskulauseke)","18 hedelmää",[],"Hedelmiä perhettä kohden: (16 + 28 × 2) ÷ 4 = (16 + 56) ÷ 4 = 72 ÷ 4 = 18 (hedelmää)\nVastaus: Kukin perhe saa 18 hedelmää. | Arvosteluohje: Sulkeiden pois jättäminen (lauseke 16 + 28 × 2 ÷ 4) tekee laskulausekkeesta väärän ja antaa 0 pistettä koko tehtävästä!","word","Pakolliset sulkeet yhdistetyssä laskulausekkeessa (yhdistä ensin, jaa sitten tasan)",null],[2,"Eväsrasian alkuperäinen hinta on $38, ja Yan Yeellä on juuri tarpeeksi rahaa 3 eväsrasian ostamiseen. Tänään eväsrasiat ovat alennuksessa hintaan $29 kappale. Ostettuaan 2 eväsrasiaa alennushintaan Yan Yeellä on jäljellä $______.","56",[],"Yan Yeen rahat alussa: 38 × 3 = $114; käytetty 2 alennusrasiaan: 29 × 2 = $58; jäljellä: 114 - 58 = $56. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Alkuperäisen rahamäärän selvittäminen alkuperäisestä hinnasta ja sitten vaihtorahan laskeminen alennushinnalla",null],[2,"Pikkuveljellä on purkki, jossa on 320 hedelmämakeista. Syötyään 264 makeista hän syö loput täsmälleen kahdessa viikossa. Näiden kahden viikon aikana hän syö keskimäärin ______ makeista päivässä.","4",[],"Kaksi viikkoa = 14 päivää; jäljellä olevat makeiset = 320 - 264 = 56; syöty keskimäärin päivässä = 56 ÷ 14 = 4 makeista. | Arvosteluohje: Jakaminen 2:lla tai 7:llä antaa 0 pistettä.","fill","Vähennä ensin ja jaa sitten kahdella viikolla (14 päivällä)",null],[3,"Tiedetään, että vuosi 2008 oli karkausvuosi. Kuinka monta päivää on yhteensä viidessä vuodessa '2008, 2012, 2016, 2020, 2024'? ______","1830",[],"Kaikki viisi vuotta ovat 4:n monikertoja (kaikki ovat karkausvuosia), joissa jokaisessa on 366 päivää; päiviä yhteensä = 366 × 5 = 1830 päivää. | Arvosteluohje: Laskeminen 365 × 5 = 1825 antaa 0 pistettä.","fill","Viiden peräkkäisen karkausvuoden päivien kokonaismäärän ansa",null],[1,"Tietosanakirjasarjan alkuperäinen hinta on $420, ja kirjamessujen tarjoushinta on $355. Isoveli ja pikkuveli jakavat kustannukset tasan ostaakseen yhden sarjan tarjoushintaan. Keskimäärin kumpikin maksaa ______ dollaria ______ senttiä.","177, 50",[],"Alkuperäinen hinta $420 on ylimääräistä tietoa. 355 ÷ 2 = $177.5, mikä on 177 dollaria 50 senttiä. | Arvosteluohje: Täydet pisteet vain, jos molemmat kohdat ovat oikein; arvon $0.5 kirjoittaminen 5 sentiksi antaa 0 pistettä.","fill","Tarjouspaketin hinnan jakaminen tasan dollareina ja sentteinä (harhauttava alkuperäinen hinta)",null],[2,"Choy sum -kaali maksaa $16/kg, ja paksoi maksaa puolet choy sum -kaalin kilohinnasta. Äiti ostaa '2 kg kumpaakin', sekä choy sum -kaalia että paksoita. Kuinka paljon hänen täytyy maksaa yhteensä?","$48",[],"Paksoin kilohinta: 16 ÷ 2 = $8; Kokonaismaksu: (16 + 16 ÷ 2) × 2 = 24 × 2 = 48 (dollaria)\nVastaus: Hänen täytyy maksaa yhteensä $48. | Arvosteluohje: Ilmauksen '2 kg kumpaakin' huomiotta jättäminen ja vastaaminen $24 antaa 0 pistettä koko tehtävästä.","word","2 kg kummankin ostaminen + puoli yksikköhintaa (kaksivaiheinen lasku)",null]],"MATH-P4-03-FACTORS":[[1,"Mitkä seuraavista luvuista ovat jaollisia 3:lla? (Kirjoita kaikki oikeat kirjaimet; kaikkien on oltava oikein pisteiden saamiseksi)\nA. 1245   B. 2468   C. 5070   D. 6214","A, C",[],"A: 1+2+4+5=12 (kyllä); B: 2+4+6+8=20 (ei); C: 5+0+7+0=12 (kyllä); D: 6+2+1+4=13 (ei). | Arvosteluohje: Kaikkien on oltava oikein pisteiden saamiseksi.","fill","Jaollisuus 3:lla (numeroiden summa on 3:n monikerta); kaikki tai ei mitään",null],[1,"(a) Mikä on pienin luku, joka täytyy lisätä lukuun 782, jotta se on jaollinen 5:llä? ______; (b) Mikä on pienin luku, joka täytyy vähentää luvusta 3067, jotta se on jaollinen 10:llä? ______.","(a) 3; (b) 7",[],"(a) Lisäämällä 3 ykkösten paikalla olevaan numeroon 2 saadaan 5 (785), joka on jaollinen 5:llä; (b) Vähentämällä 7 ykkösten paikasta saadaan 0 (3060), joka on jaollinen 10:llä. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Pienin lisättävä/vähennettävä luku 5:llä ja 10:llä jaollisuuden saavuttamiseksi",null],[2,"Kirjoita pienin 4-numeroinen pariton luku, joka on 'jaollinen 5:llä': ______","1005",[],"5:llä jaollinen luku päättyy numeroon 0 tai 5. Koska sen täytyy olla pariton, ykkösten numeron on oltava 5. Pienimmän 4-numeroisen luvun saamiseksi laita 1 tuhansien paikalle sekä 0 satojen ja kymmenien paikalle, jolloin saadaan 1005. | Arvosteluohje: Vastaukset 1000 (parillinen) tai 1025 antavat 0 pistettä.","fill","Pienin 4-numeroinen pariton luku, joka on jaollinen 5:llä",null],[2,"3-numeroinen luku '★52' on jaollinen 3:lla. Suurin mahdollinen arvo merkille ★ on ______.","8",[],"Numeroiden summan ★ + 5 + 2 = ★ + 7 on oltava 3:n monikerta. ★ voi olla 2, 5 tai 8, joten suurin on 8 (852 ÷ 3 = 284). | Arvosteluohje: Vastaaminen 2 tai 5 (ei suurin) antaa 0 pistettä.","fill","Puuttuva numero 3:lla jaollisessa 3-numeroisessa luvussa (etsi suurin)",null],[3,"4-numeroinen luku '2 □ 4 △' on jaollinen sekä 2:lla että 3:lla. Täydennä sopivat numerot niin, että tästä 4-numeroisesta luvusta tulee mahdollisimman suuri: 2 ______ 4 ______","2946",[],"Luvun maksimoimiseksi aseta ensin satojen paikalla oleva □ suurimpaan numeroon 9. Numeroiden summa on 2 + 9 + 4 + △ = 15 + △. Jotta luku on jaollinen sekä 2:lla (parillinen) että 3:lla, △:n on oltava parillinen ja tehtävä summasta 15 + △ 3:n monikerta, joten △ voi olla 0 tai 6. Suurimman ottaminen antaa 6, eli 2946. | Arvosteluohje: Vastaukset 2848 (ei jaollinen 3:lla) tai 2940 (ei suurin) antavat 0 pistettä.","fill","Suurin 4-numeroinen luku, joka on jaollinen sekä 2:lla että 3:lla",null],[2,"Mikä on suurimman ja pienimmän 3:lla jaollisen 2-numeroisen luvun erotus? ______","87",[],"Suurin 3:lla jaollinen 2-numeroinen luku on 99 ja pienin 3:lla jaollinen 2-numeroinen luku on 12; erotus on 99 - 12 = 87. | Arvosteluohje: Luvun 3 luuleminen pienimmäksi 2-numeroiseksi luvuksi (99 - 3 = 96) antaa 0 pistettä.","fill","Suurimman ja pienimmän 2-numeroisen 3:n monikerran erotus",null],[1,"Luettele kaikki luvun 24 tekijät (kaikkien on oltava oikein pisteiden saamiseksi): ______","1, 2, 3, 4, 6, 8, 12, 24",[],"Tekijäparit: 1×24, 2×12, 3×8, 4×6 — yhteensä 8 tekijää. | Arvosteluohje: Minkä tahansa tekijän pois jättäminen (erityisesti 1 tai 24) antaa 0 pistettä koko tehtävästä.","fill","Kaikkien tekijöiden luetteleminen unohtamatta lukua 1 tai lukua itseään; kaikki tai ei mitään",null],[1,"Erään luvun 7. monikerta on 63. Kaikista tämän luvun tekijöistä pienin on ______ ja suurin on ______.","1, 9",[],"Tämä luku on 63 ÷ 7 = 9. Mille tahansa positiiviselle kokonaisluvulle pienin tekijä on aina 1 ja suurin tekijä on aina luku itse (9). | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Luvun selvittäminen sen k:nnen monikerran avulla ja sen pienin sekä suurin tekijä",null],[1,"Luettele kaikki alkuluvut välillä 10 ja 25 (kaikkien on oltava oikein pisteiden saamiseksi): ______","11, 13, 17, 19, 23",[],"Tarkista yksi kerrallaan: luvuilla 11, 13, 17, 19 ja 23 on kullakin vain kaksi tekijää (1 ja luku itse); 15 = 3×5 ja 21 = 3×7 ovat yhdistettyjä lukuja. | Arvosteluohje: Kaikkien on oltava oikein pisteiden saamiseksi; oppilaat luulevat usein lukua 21 alkuluvuksi.","fill","Alkulukujen luetteleminen annetulta väliltä (15/21/27-ansan välttäminen); kaikki tai ei mitään",null],[2,"Jos P on alkuluku, mikä seuraavista väittämistä on 'VIRHEELLINEN'?","P:n täytyy olla pariton luku",["P:llä on vain kaksi tekijää","1 on luvun P tekijä","2 kertaa P on yhdistetty luku"],"2 on alkuluku, mutta 2 on parillinen luku, joten väite 'P:n täytyy olla pariton luku' on virheellinen! Kaikki muut väittämät ovat oikein. | Arvosteluohje: Anna piste vaihtoehdon 'P:n täytyy olla pariton luku' valitsemisesta.","mc","2 on ainoa parillinen alkuluku ('kaikki alkuluvut ovat parittomia' -myytin murtaminen)",null],[1,"Kun mitkä tahansa kaksi alkulukua kerrotaan keskenään, millainen luku tulon täytyy olla?","Yhdistetty luku",["Alkuluku","Parillinen luku","Pariton luku"],"Olkoot kaksi alkulukua p ja q. Niiden tulolla p×q on vähintään tekijät 1, p, q ja p×q (tai jos p = q, sillä on silti 3 tekijää: 1, p, p²), joten sen on oltava yhdistetty luku. | Arvosteluohje: Anna piste vaihtoehdon 'Yhdistetty luku' valitsemisesta.","mc","Kahden alkuluvun tulo on aina yhdistetty luku",null]],"MATH-P4-04-HCFLCM":[[1,"Etsi lukujen 18 ja 24 suurin yhteinen tekijä (syt) luettelemalla:\n(a) Kaikki luvun 18 tekijät: ______; (b) Kaikki luvun 24 tekijät: ______; (c) Lukujen 18 ja 24 syt on ______.","(a) 1, 2, 3, 6, 9, 18; (b) 1, 2, 3, 4, 6, 8, 12, 24; (c) 6",[],"Niiden yhteiset tekijät ovat 1, 2, 3 ja 6, joten suurin yhteinen tekijä (syt) on 6. | Arvosteluohje: Kaikkien tekijöiden kohdissa (a) ja (b) on oltava oikein kyseisten kohtien pisteiden saamiseksi.","fill","Suurimman yhteisen tekijän (syt) etsiminen luettelemalla",null],[1,"Etsi lukujen 24 ja 36 syt lyhyellä jakolaskulla (tekijöihin jakamalla): ______","12",[],"Jaa 24 ja 36 luvulla 2, jolloin saadaan 12 ja 18; jaa jälleen 2:lla, jolloin saadaan 6 ja 9; jaa 3:lla, jolloin saadaan 2 ja 3 (keskenään jaottomat). syt = 2 × 2 × 3 = 12. | Arvosteluohje: Anna piste oikeasta vastauksesta; oppilaat unohtavat usein jakaa viimeisellä yhteisellä tekijällä 3 ja vastaavat 4.","fill","Suurimman yhteisen tekijän (syt) etsiminen lyhyellä jakolaskulla",null],[1,"Etsi lukujen 12 ja 18 pienin yhteinen jaettava (pyj): ______","36",[],"Lukujen 12 ja 18 syt on 6 ja jäljelle jäävät osamäärät ovat 2 ja 3, joten pyj = 6 × 2 × 3 = 36. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Pienimmän yhteisen jaettavan (pyj) etsiminen lyhyellä jakolaskulla",null],[1,"Tiedetään, että 45 on luvun 9 monikerta: (a) Lukujen 9 ja 45 syt on ______; (b) Lukujen 9 ja 45 pyj on ______.","(a) 9; (b) 45",[],"Kun suurempi luku on pienemmän luvun monikerta, syt = pienempi luku (9) ja pyj = suurempi luku (45). | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Oikotie syt:ään ja pyj:hin, kun toinen luku on toisen monikerta",null],[1,"(a) Lukujen 8 ja 9 syt on ______; (b) Lukujen 8 ja 9 pyj on ______.","(a) 1; (b) 72",[],"Kaksi peräkkäistä positiivista kokonaislukua (8 ja 9) ovat keskenään jaottomia: niiden syt on 1 ja pyj on niiden tulo 8 × 9 = 72. | Arvosteluohje: 1 piste kummastakin kohdasta; oppilaat kirjoittavat usein 0 keskenään jaottomien lukujen syt:ksi.","fill","Keskenään jaottomat luvut: syt = 1 ja pyj = tulo",null],[1,"Lukujen 14 ja 9 ensimmäinen yhteinen monikerta (pyj) on 126. Niiden kolmas yhteinen monikerta on ______.","378",[],"Kaikki yhteiset monikerrat ovat pyj:n monikertoja, joten kolmas yhteinen monikerta = 126 × 3 = 378. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","k:nnen yhteisen monikerran löytäminen pyj:n avulla",null],[2,"Bussilinja A lähtee 12 minuutin välein ja bussilinja B lähtee 15 minuutin välein. Molemmat bussilinjat lähtevät yhdessä klo 8:00 aamulla. Ne lähtevät seuraavan kerran yhdessä klo ______ : ______ aamulla.","9:00 aamulla (9 h 0 min)",[],"Lukujen 12 ja 15 pyj on 60 minuuttia (eli 1 tunti); klo 8:00 + 1 tunti = klo 9:00 aamulla. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Arjen pyj-sovellus: bussien lähteminen samaan aikaan",null],[2,"Opettajalla on 30 lyijykynää ja 45 pyyhekumia. Hän haluaa pakata kaikki kirjoitustarvikkeet tasan useisiin samanlaisiin lahjapakkauksiin niin, ettei mitään jää yli. Enintään kuinka monta lahjapakkausta voidaan tehdä? ______","15",[],"Lahjapakkausten enimmäismäärä on lukujen 30 ja 45 syt = 15 pakkausta (jokaisessa on 2 lyijykynää ja 3 pyyhekumia). | Arvosteluohje: syt:n ja pyj:n sekoittaminen ja vastaaminen 90 antaa 0 pistettä.","fill","Arjen syt-sovellus: samanlaisten lahjapakkausten enimmäismäärä",null],[3,"Kahden luvun syt on 6 ja niiden pyj on 36. Tiedetään, että toinen luvuista on 12. Toinen luku on ______.","18",[],"Käytetään ominaisuutta 'Ensimmäinen luku × Toinen luku = syt × pyj': 6 × 36 = 216, joten toinen luku = 216 ÷ 12 = 18. Tarkistus: syt(12, 18) = 6, pyj(12, 18) = 36. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Tuntemattoman luvun etsiminen syt:n ja pyj:n avulla",null]],"MATH-P4-06-IMPROPER":[[1,"Mikä seuraavista murtoluvuista 'EI' ole epämurtoluku?","7/8",["8/8","19/7","15/6"],"Epämurtoluvussa osoittaja on suurempi tai yhtä suuri kuin nimittäjä (joten myös 8/8 on epämurtoluku). Vain luvussa 7/8 osoittaja on pienempi kuin nimittäjä, joten se on aito murtoluku. | Arvosteluohje: Anna piste luvun 7/8 valitsemisesta; oppilaat luulevat usein lukua 8/8 aidoksi murtoluvuksi.","mc","Murtoluku, jonka osoittaja on yhtä suuri kuin nimittäjä (8/8), on epämurtoluku",null],[1,"Muunna sekaluku 12 5/8 epämurtoluvuksi: ______","101/8",[],"Osoittaja = 12 × 8 + 5 = 96 + 5 = 101; nimittäjä pysyy 8:na, joten saadaan 101/8. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Sekaluvun muuntaminen epämurtoluvuksi",null],[1,"Muunna epämurtoluku 42/8 sekaluvuksi supistetussa muodossa: ______","5 1/4",[],"42 ÷ 8 = 5 … 2, mikä on 5 2/8. Jaa osoittaja ja nimittäjä 2:lla supistaaksesi muotoon 5 1/4. | Arvosteluohje: Supistamatta jättäminen (vastaus 5 2/8) vähentää pisteitä tai antaa 0 pistettä (tiukka P4+-sääntö!).","fill","Epämurtoluvun muuntaminen sekaluvuksi supistetussa muodossa",null],[1,"Vertaile ja täydennä '>', '<' tai '=': (a) 6 ___ 48/8; (b) 13/13 ___ 5/6.","(a) =; (b) >",[],"(a) 48 ÷ 8 = 6, joten ne ovat yhtä suuret; (b) 13/13 = 1, joka on suurempi kuin aito murtoluku 5/6. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Kokonaislukujen ja epämurtolukujen yhtäsuuruuden tunnistaminen",null],[3,"Järjestä luvut 7/8, 9/10 ja 5/6 suuruusjärjestykseen suurimmasta pienimpään (kaikkien on oltava oikein pisteiden saamiseksi): ______ > ______ > ______","9/10 > 7/8 > 5/6",[],"Jokaisesta murtoluvusta puuttuu 1 osa luvusta 1: 9/10 on 1/10 päässä luvusta 1 (pienin ero), 7/8 on 1/8 päässä luvusta 1 ja 5/6 on 1/6 päässä luvusta 1 (suurin ero). Mitä lähempänä lukua 1, sitä suurempi murtoluku, joten 9/10 > 7/8 > 5/6. | Arvosteluohje: Kaikkien on oltava oikein pisteiden saamiseksi; klassinen korkean tason lukutajutehtävä.","fill","Erinimisten murtolukujen vertailu etäisyydellä luvusta 1",null]],"MATH-P4-07-EQUIV":[[1,"Täydennä puuttuvat luvut: (a) 5/9 = ( ___ )/18 = ( ___ )/54; (b) 7 = ( ___ )/4.","(a) 10, 30; (b) 28",[],"(a) Kerro osoittaja ja nimittäjä 2:lla, jolloin saadaan 10/18, ja 6:lla, jolloin saadaan 30/54; (b) 7 × 4 = 28, eli 28/4. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Samansuuruiset murtoluvut laventamalla; kokonaisluku epämurtolukuna",null],[1,"Supista murtoluku 36/48 supistettuun muotoon: ______","3/4",[],"Lukujen 36 ja 48 syt on 12; jakamalla osoittaja ja nimittäjä 12:lla saadaan 3/4. | Arvosteluohje: Supistamatta jättäminen (esim. 6/8 tai 9/12) antaa 0 pistettä.","fill","Murtoluvun supistaminen supistettuun muotoon",null],[2,"Järjestä luvut 0.28, 1.105 ja 1 2/10 suuruusjärjestykseen suurimmasta pienimpään (kaikkien on oltava oikein pisteiden saamiseksi): ______ > ______ > ______","1 2/10 > 1.105 > 0.28",[],"Muunna 1 2/10 desimaaliluvuksi 1.2 (eli 1.200). Kymmenesosien vertailu: 1.200 > 1.105 > 0.28. | Arvosteluohje: Kaikkien on oltava oikein pisteiden saamiseksi; yleinen virhe on luulla, että 1.105 on suurempi, koska siinä on enemmän desimaaleja.","fill","Sekalukujen ja desimaalilukujen järjestäminen; kaikki tai ei mitään",null],[2,"Tämän vuoden helmikuussa on 28 päivää, joista 1/4 on yleisiä vapaapäiviä ja koulun lomia, ja loput päivät ovat koulupäiviä. Kuinka monta koulupäivää tämän vuoden helmikuussa on? ______","21",[],"Lomapäivien määrä: 28 ÷ 4 = 7 päivää; koulupäiviä: 28 - 7 = 21 päivää (tai koulupäiviä on 3/4: 28 ÷ 4 × 3 = 21 päivää). | Arvosteluohje: Vastaaminen 7 päivää (ei luettu 'koulupäivää') antaa 0 pistettä.","fill","Täydentävän osuuden löytäminen (koulupäivät, kun lomia on 1/4)",null],[3,"Oikealla oleva kuvio on 3×3-ruudukko (yhteensä 9 samanlaista pientä neliötä), jossa on väritetty 3 kokonaista pientä neliötä ja 2 lävistäjää pitkin puolitettua neliötä. Kuinka suuri murto-osa koko kuviosta on väritetty?","4/9",[],"2 puolikasta neliötä muodostaa yhdessä 1 kokonaisen pienen neliön; väritetty ala yhteensä = 3 + 1 = 4 neliötä, mikä on 4/9 koko kuviosta. | Arvosteluohje: Puolikkaiden neliöiden laskeminen kokonaisiksi (vastaus 5/9) antaa 0 pistettä.","fill","Lävistäjällä puolitettujen neliöiden yhdistäminen ruudukossa supistetun murtoluvun löytämiseksi",{"kind":"fraction_grid_diagonal","size":3,"fullCells":3,"halfCells":2}],[1,"Jos 4/7 = 8/14 = y/21, niin y = ______.","12",[],"Nimittäjä kasvaa 7:stä 21:een (× 3), joten kerro osoittaja 4 luvulla 3, jolloin saadaan y = 12. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Tuntemattoman osoittajan löytäminen samansuuruisilla murtoluvuilla",null]],"MATH-P4-08-FRACMIX":[[1,"7/16 + 13/16 = ? (Ilmoita vastaus supistetussa muodossa)","1 1/4",[],"7/16 + 13/16 = 20/16 = 1 4/16 = 1 1/4. | Arvosteluohje: Vastaukset 20/16 tai 1 4/16 (ei supistettu) vähentävät pisteitä.","fill","Samannimisten murtolukujen yhteenlasku, muuntaminen sekaluvuksi ja supistaminen",null],[1,"5 5/9 + 4 7/9 = ? (Ilmoita vastaus supistetussa muodossa)","10 1/3",[],"Kokonaisluvut: 5 + 4 = 9; murtoluvut: 5/9 + 7/9 = 12/9 = 1 3/9 = 1 1/3; yhteensä = 9 + 1 1/3 = 10 1/3. | Arvosteluohje: Vastaukset 9 12/9 tai 10 3/9 (supistamatta) vähentävät pisteitä.","fill","Sekalukujen yhteenlasku muistinumeroineen ja supistaminen",null],[1,"8 - 2 3/10 = ?","5 7/10",[],"Kirjoita 8 muodossa 7 10/10; 7 - 2 = 5 ja 10/10 - 3/10 = 7/10, joten saadaan 5 7/10. | Arvosteluohje: Yleinen virhe: lasketaan 8 - 2 = 6 lainaamatta 1:tä ja kirjoitetaan 6 3/10 (antaa 0 pistettä).","fill","Sekaluvun vähentäminen kokonaisluvusta lainaamalla",null],[1,"3 5/14 + 9/14 - 6/14 = ? (Ilmoita vastaus supistetussa muodossa)","3 4/7",[],"Murto-osa: 5/14 + 9/14 - 6/14 = 8/14 = 4/7; lisäämällä kokonaisluku 3 saadaan 3 4/7. | Arvosteluohje: Jättäminen muotoon 3 8/14 supistamatta vähentää pisteitä.","fill","Samannimisten murtolukujen yhdistetty yhteen- ja vähennyslasku supistamalla",null],[2,"6 1/12 - 2 7/12 = ? (Ilmoita vastaus supistetussa muodossa)","3 1/2",[],"1/12 on pienempi kuin 7/12, joten lainaa 1 luvusta 6 ja kirjoita muotoon 5 13/12; 5 - 2 = 3 ja 13/12 - 7/12 = 6/12 = 1/2, joten saadaan 3 1/2. | Arvosteluohje: Vastaus 3 6/12 (ei supistettu) vähentää pisteitä.","fill","Sekalukujen vähennyslasku lainaamalla ja supistamalla",null],[1,"Pikkusisko painaa 34 3/8 kg ja isosisko painaa 41 3/8 kg. Mikä on heidän yhteispainonsa kilogrammoina? (Ilmoita vastaus supistetussa muodossa)","75 3/4 kg",[],"Yhteispaino: 34 3/8 + 41 3/8 = 75 6/8 = 75 3/4 (kg)\nVastaus: Heidän yhteispainonsa on 75 3/4 kg. | Arvosteluohje: Supistamatta jättäminen (75 6/8) vähentää vastauspisteen.","word","Sanallinen tehtävä samannimisten sekalukujen yhteenlaskusta",null],[2,"Vihreä nauha on 5 3/10 m pitkä. Oranssi nauha on 3 7/10 m lyhyempi kuin vihreä nauha. Mikä on kahden nauhan yhteispituus metreinä? (Näytä välivaiheet; ilmoita vastaus supistetussa muodossa)","6 9/10 m",[],"Oranssin nauhan pituus: 5 3/10 - 3 7/10 = 1 6/10 (m)\nYhteispituus: 5 3/10 + 1 6/10 = 6 9/10 (m)\nVastaus: Kahden nauhan yhteispituus on 6 9/10 m. | Arvosteluohje: Yleinen virhe: pysähtyminen oranssin nauhan pituuden jälkeen ja vihreän nauhan lisäämisen unohtaminen!","word","Kaksivaiheinen sekalukujen sanallinen tehtävä (vähennä ja sitten lisää); supistettu muoto",null],[2,"Rakennustiimi korjaa 40 m pitkää tietä. He korjasivat 18 5/8 m aamupäivällä ja 19 7/8 m iltapäivällä. Kuinka monta metriä tiestä on vielä korjaamatta? (Ilmoita vastaus supistetussa muodossa)","1 1/2 m",[],"Korjaamaton pituus: 40 - (18 5/8 + 19 7/8) = 40 - 38 4/8 = 1 4/8 = 1 1/2 (m)\nVastaus: 1 1/2 m tiestä on vielä korjaamatta. | Arvosteluohje: Supistamatta jättäminen (1 4/8) vähentää pisteitä.","word","Kokonaisluku miinus kahden sekaluvun summa; täytyy supistaa",null]],"MATH-P4-09-DEC1":[[1,"Jokainen suuri neliöruudukko esittää lukua 1.\n(a) Ilmaise väritetty osa desimaalilukuna: ______; (b) Kirjoita tämä desimaaliluku sanoin: ______.","(a) 2.06; (b) kaksi pilkku nolla kuusi",[],"2 kokonaista ruudukkoa esittää lukua 2 ja 6 pientä ruutua 100:sta esittää lukua 0.06, jolloin saadaan 2.06, joka luetaan 'kaksi pilkku nolla kuusi'. | Arvosteluohje: Vastaus 2.6 antaa 0 pistettä; desimaalierottimen jälkeiset numerot on luettava yksitellen.","fill","Sataruudukkoesitys 2-desimaalisesta luvusta, jossa on nolla paikanpitäjänä",{"kind":"decimal_hundred_grid","wholeGrids":2,"shadedHundredths":6}],[1,"Luvussa '364.287': (a) numero '8' on ______ paikalla; (b) numero '2' tarkoittaa lukua ______.","(a) sadasosien; (b) 0.2 (tai 2/10)",[],"Desimaalierottimen jälkeiset paikat ovat kymmenesosat, sadasosat ja tuhannesosat. '8' on sadasosien paikalla; '2' on kymmenesosien paikalla ja tarkoittaa lukua 0.2. | Arvosteluohje: 1 piste kummastakin kohdasta; vastaaminen 'satojen' kohtaan (a) antaa 0 pistettä.","fill","Desimaaliluvun paikka-arvo ja numeron arvo",null],[1,"Ilmaise seuraavat murtoluvut desimaalilukuina: (a) 9/10 = ______; (b) 7 5/100 = ______; (c) 3 24/1000 = ______.","(a) 0.9; (b) 7.05; (c) 3.024",[],"Nimittäjä 100 vaatii 2 desimaalia (5/100 = 0.05); nimittäjä 1000 vaatii 3 desimaalia (24/1000 = 0.024). | Arvosteluohje: 1 piste jokaisesta kohdasta; 7.5 kohdassa (b) tai 3.24 kohdassa (c) antaa 0 pistettä.","fill","Kymmenmurto- ja sadannesmurtolukujen muuntaminen desimaaliluvuiksi paikanpitäjänollilla",null],[2,"Muunna yksiköt käyttäen desimaali- tai kokonaislukuja: (a) 3 m 8 cm = ______ m; (b) 6.07 L = ______ mL; (c) 7 km 5 m = ______ km.","(a) 3.08; (b) 6070; (c) 7.005",[],"(a) 8 cm = 0.08 m, joten 3.08 m; (b) 6.07 × 1000 = 6070 mL; (c) 5 m = 0.005 km, joten 7.005 km. | Arvosteluohje: 1 piste jokaisesta kohdasta; yleiset ansat: 6007 tai 670 kohdassa (b), tai 7.05 kohdassa (c).","fill","Yhdistettyjen yksiköiden muuntaminen yhdeksi desimaaliyksiköksi nollilla",null],[1,"Käytä numerokortteja '5, 0, 3' ja desimaalikorttia '.' kutakin kerran ja muodosta pienin mahdollinen 2-desimaalinen luku: ______","0.35",[],"Laita 0 ykkösten paikalle kokonaisosan minimoimiseksi, pienempi numero 3 kymmenesosien paikalle ja 5 sadasosien paikalle, jolloin saadaan 0.35. | Arvosteluohje: Vastaus 3.05 antaa 0 pistettä (0 voi olla desimaaliluvun ykkösten paikalla!).","fill","Pienimmän 2-desimaalisen luvun muodostaminen numerokorteista",null],[1,"Pyöristä seuraavat luvut: (a) Pyöristä 96 lähimpään kymmeneen: ______; (b) Pyöristä 581 lähimpään sataan: ______.","(a) 100; (b) 600",[],"(a) Ykkösten numero 6 ≥ 5 pyöristyy ylöspäin, joten 90 + 10 = 100; (b) Kymmenien numero 8 ≥ 5 pyöristyy ylöspäin lukuun 600. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Pyöristäminen lähimpään kymmeneen ja lähimpään sataan",null],[2,"Mikä seuraavista luvuista antaa tulokseksi 35000 pyöristettynä 'lähimpään sataan'?","34991",["35711","34063","35528"],"Katso kymmenien numeroa pyöristettäessä lähimpään sataan: 35711 → 35700; 34063 → 34100; 35528 → 35500; luvussa 34991 kymmenien numero 9 pyöristyy ylöspäin siirtäen muistin satojen paikalta (9 + 1 = 10) tuhansien paikalle, jolloin saadaan 35000! | Arvosteluohje: Anna piste luvun 34991 valitsemisesta.","mc","Pyöristämisen ketjutetun muistinumeron ansa (34991 → 35000)",null],[3,"Kaupan kirjanpito osoittaa, että tuotetta myytiin noin 60 kappaletta (pyöristetty lähimpään kymmeneen). Mikä on 'suurimman' ja 'pienimmän' mahdollisen todellisen myynnin erotus?","9 kappaletta",["5 kappaletta","10 kappaletta","11 kappaletta"],"Kokonaisluvut, jotka pyöristyvät lähimpään kymmeneen luvuksi 60, ovat välillä 55–64. Suurimman (64) ja pienimmän (55) erotus on 64 - 55 = 9 kappaletta. | Arvosteluohje: Anna piste vaihtoehdon '9 kappaletta' valitsemisesta; monet oppilaat ottavat virheellisesti mukaan luvun 65 ja vastaavat 10 kappaletta.","mc","Ylä- ja alarajan löytäminen lähimpään kymmeneen pyöristetystä luvusta",null]],"MATH-P4-10-DEC2":[[1,"8 + 7.65 = ?","15.65",[],"Käsittele lukua 8 muodossa 8.00 ja kohdista desimaalipisteet: 8.00 + 7.65 = 15.65. | Arvosteluohje: Luvun 8 kohdistaminen väärin sadasosien paikalle (vastaus 7.73) antaa 0 pistettä.","fill","Kokonaisluvun ja desimaaliluvun yhteenlasku (desimaalien kohdistaminen)",null],[1,"6.04 + 8.16 = ?","14.2",[],"6.04 + 8.16 = 14.20; poista tarpeeton loppunolla 0 ja kirjoita 14.2. | Arvosteluohje: Kokeen arvostelu vaatii merkityksettömien loppunollien poistamista desimaaliluvuista (ellei tiettyä desimaalimäärää pyydetä).","fill","2-desimaalisten lukujen yhteenlasku ja loppunollan poistaminen",null],[1,"12 - 4.78 = ?","7.22",[],"12.00 - 4.78 = 7.22. | Arvosteluohje: Yleinen virhe: osan .78 tuominen sellaisenaan alas ja vastaaminen 8.78 (antaa 0 pistettä).","fill","2-desimaalisen luvun vähentäminen kokonaisluvusta lainaamalla",null],[2,"Luvussa '15.56', mikä on kahden '5'-numeron edustamien arvojen erotus? ______","4.5",[],"Ykkösten paikalla oleva '5' edustaa lukua 5, ja kymmenesosien paikalla oleva '5' edustaa lukua 0.5; niiden erotus on 5 - 0.5 = 4.5. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Saman numeron eri desimaalipaikkojen arvojen erotus",null],[2,"18.45 - 21.6 + 3.21 = ?","0.06",[],"Laske ensin yhteen ennen vähentämistä negatiivisten lukujen välttämiseksi: (18.45 + 3.21) - 21.6 = 21.66 - 21.6 = 0.06. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Desimaalien yhteen- ja vähennyslaskutermien järjesteleminen negatiivisten lukujen välttämiseksi",null],[3,"Jos 20.54 - 15.7 + ▲ = 24.1, niin ▲ = ______.","19.26",[],"Laske ensin vasemman puolen tunnettu osa: 20.54 - 15.7 = 4.84; siis 4.84 + ▲ = 24.1, joten ▲ = 24.1 - 4.84 = 19.26. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Käänteinen lasku tuntemattoman löytämiseksi desimaalien yhdistetyssä laskutoimituksessa",null],[2,"Herra Chan pyöräili 2400 m kaupungista A kaupunkiin B ja pyöräili sitten 2 km 850 m kaupunkiin C. Hän pyöräili yhteensä ______ km (anna vastaus desimaalilukuna).","5.25",[],"2400 m = 2.4 km; 2 km 850 m = 2.85 km; 2.4 + 2.85 = 5.25 km. | Arvosteluohje: Anna vastaus desimaalilukuna kilometreissä (poista mahdollinen loppunolla).","fill","Desimaalien yksikkömuunnos ja yhteenlasku (m ja km)",null]],"MATH-P4-12-AREA1":[[1,"$20 Hongkongin setelin pinta-ala on noin 98 ______.","neliösenttimetriä",["senttimetriä","metriä","neliömetriä"],"Pinta-ala on mitattava 'neliö'-yksiköissä; setelin mitat ovat noin 14 cm × 7 cm ≈ 98 neliösenttimetriä. | Arvosteluohje: Anna piste vaihtoehdon 'neliösenttimetriä' valitsemisesta.","mc","Pituuden ja pinta-alan yksiköiden erottaminen toisistaan",null],[1,"Neliön muotoisen puulevyn sivun pituus on 8 m. Mikä on sen pinta-ala neliömetreinä (m²)?","64 m²",["16 m²","32 m²","80 m²"],"Neliön pinta-ala = sivu × sivu = 8 × 8 = 64 m² (32 m on piiri, ei pinta-ala). | Arvosteluohje: Anna piste vaihtoehdon 64 m² valitsemisesta.","mc","Neliön pinta-alan ja piirin sekoittaminen (8×8 vs 8×4)",null],[1,"Suorakulmion muotoisen pahvin pinta-ala on 96 cm² ja leveys 8 cm. Sen pituus on ______ cm.","12",[],"Pituus = Pinta-ala ÷ Leveys = 96 ÷ 8 = 12 cm. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Suorakulmion pituuden löytäminen pinta-alan ja leveyden avulla",null],[1,"Suorakulmainen nurmikko on 36 m pitkä, ja sen leveys on puolet sen pituudesta. Mikä on tämän nurmikon pinta-ala neliömetreinä (m²)?","648 m²",[],"Leveys = 36 ÷ 2 = 18 (m)\nNurmikon pinta-ala: 36 × (36 ÷ 2) = 36 × 18 = 648 (m²)\nVastaus: Tämän nurmikon pinta-ala on 648 m². | Arvosteluohje: Laskulauseke, yksiköt ja lopetuslause vaaditaan.","word","Leveys on puolet pituudesta, sitten pinta-alan laskeminen",null],[1,"Katso ruutupaperilla olevaa väritettyä kuviota (jokaisen pienen ruudun sivun pituus on 1 cm ja pinta-ala 1 cm²): siinä on 11 kokonaista ruutua ja 4 puolen ruudun kolmiota. Väritetyn osan pinta-ala on ______ cm².","13",[],"4 puolikasta ruutua muodostaa 2 kokonaista ruutua; kokonaispinta-ala = 11 + 2 = 13 cm². | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Ruutujen laskeminen ruutupaperilla (2 puolikasta ruutua = 1 kokonainen ruutu)",{"kind":"grid_count_area","cellCm":1,"fullCells":11,"halfCells":4}],[1,"Opettaja leikkaa suuren piirustuspaperin tasan 4 osaan, ja jokainen osa on neliö, jonka sivun pituus on 9 cm. Mikä oli suuren piirustuspaperin alkuperäinen pinta-ala neliösenttimetreinä (cm²)?","324 cm²",[],"Piirustuspaperin alkuperäinen pinta-ala: 9 × 9 × 4 = 81 × 4 = 324 (cm²)\nVastaus: Suuren piirustuspaperin alkuperäinen pinta-ala oli 324 cm². | Arvosteluohje: Yleinen virhe: lasketaan 9 × 4 = 36 (lasketaan virheellisesti piiri).","word","4 yhtä suureen neliöön leikatun paperin alkuperäisen pinta-alan laskeminen",null],[2,"Suorakulmion muotoinen lattiamatto on 4 m pitkä ja 200 cm leveä. Tämän lattiamaton pinta-ala on ______ m².","8",[],"Muunna yksiköt ensin metreiksi: 200 cm = 2 m; Pinta-ala = 4 × 2 = 8 m². | Arvosteluohje: Laskeminen suoraan 4 × 200 = 800 antaa 0 pistettä!","fill","Eri pituusyksiköt pinta-alan laskemisessa (muunna cm ensin metreiksi)",null],[2,"1 m pituinen rautalanka taivutetaan täsmälleen neliön muotoon. Tämän neliön pinta-ala on ______ cm².","625",[],"1 m = 100 cm; neliön sivun pituus = 100 ÷ 4 = 25 cm; Pinta-ala = 25 × 25 = 625 cm². | Arvosteluohje: Anna piste oikeasta vastauksesta; kaksoisansa (muunna 100 cm:ksi, jaa 4:llä sivun pituuden saamiseksi ja korota sitten neliöön).","fill","1 m lanka taivutettuna neliöksi: yksikkömuunnos + piiristä pinta-alaan",null],[2,"Suorakulmaisen nurmikon piiri on 256 m ja leveys 58 m. Mikä on tämän nurmikon pinta-ala neliömetreinä (m²)? (Näytä laskulauseke, välivaiheet, vastaus ja lopetuslause)","4060 m²",[],"Suorakulmion pituus = 256 ÷ 2 - 58 = 128 - 58 = 70 (m)\nNurmikon pinta-ala: 70 × 58 = 4060 (m²)\nVastaus: Tämän nurmikon pinta-ala on 4060 m². | Arvosteluohje: Pituuden löytäminen (2 pistettä), pinta-alan löytäminen (2 pistettä), yksiköt ja lopetuslause (2 pistettä).","word","Pinta-alan löytäminen piirin avulla (klassinen kokeen vakiotehtävä)",null],[2,"Suorakulmion muotoisesta askartelupaperista, jonka pituus on 18 cm ja leveys 11 cm, leikataan pois 'suurin' mahdollinen neliö. Jäljelle jäävän osan pinta-ala on ______ cm².","77",[],"Suurimman neliön sivun pituus on yhtä suuri kuin suorakulmion leveys (11 cm). Jäljelle jäävä osa on 11 cm pitkä ja 18 - 11 = 7 cm leveä, joten sen pinta-ala = 11 × 7 = 77 cm² (tai 18×11 - 11×11 = 77). | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Suurimman neliön leikkaaminen suorakulmiosta ja jäljelle jäävän pinta-alan laskeminen",null],[1,"(a) 9 L 34 mL = ______ mL; (b) 50 cm 1 mm = ______ mm.","(a) 9034; (b) 501",[],"(a) 9000 + 34 = 9034 mL; (b) 50 × 10 + 1 = 501 mm. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Tilavuus- ja pituusyksikkömuunnosten kertaus",null],[1,"Lento HX101 lähtee Hongkongista klo `10:20`, ja lento HX102 lähtee klo `16:55`. Kahden lennon lähtöaikojen ero on ______ tuntia ______ minuuttia.","6, 35",[],"16:55 miinus 10:20 = 6 tuntia 35 minuuttia. | Arvosteluohje: Molempien kohtien on oltava oikein pisteiden saamiseksi.","fill","Aikavälin laskeminen lentojen lähtöjen välillä",null],[2,"Koulun joulu- ja uudenvuodenloma alkaa 23. joulukuuta ja päättyy seuraavan vuoden 3. tammikuuta (molemmat päivät mukaan lukien). Kuinka monta päivää koko loma kestää? ______","12",[],"Joulukuussa on 31 päivää: päivät joulukuussa = 31 - 23 + 1 = 9 päivää; päivät tammikuussa = 3 päivää; yhteensä = 9 + 3 = 12 päivää. | Arvosteluohje: Luvun 1 lisäämisen unohtaminen (lasku 31 - 23 = 8) tai sen unohtaminen, että joulukuussa on 31 päivää, antaa 0 pistettä.","fill","Vuodenvaihteen yli ulottuva päivien laskeminen molemmat päivät mukaan lukien (joulukuussa 31 päivää)",null]],"MATH-P4-11-PERIM":[[1,"Laske seuraavien kuvioiden piiri:\n(a) Neliön, jonka sivun pituus on 7 cm, piiri on ______ cm;\n(b) Suorakulmion, jonka pituus on 23 m ja leveys 11 m, piiri on ______ m.","(a) 28; (b) 68",[],"(a) 7 × 4 = 28 cm; (b) (23 + 11) × 2 = 34 × 2 = 68 m. | Arvosteluohje: 1 piste kummastakin kohdasta; yleinen virhe kohdassa (b) on 2:lla kertomisen unohtaminen ja vastaaminen 34 m.","fill","Neliön ja suorakulmion piiri",{"kind":"rect_square_perim","squareSideCm":7,"rectLenM":23,"rectWidM":11}],[1,"Suorakulmion muotoisen kukkapenkin piiri on 72 m ja pituus 22 m. Mikä on sen leveys metreinä (m)?","14 m",["28 m","36 m","50 m"],"Pituus + Leveys = 72 ÷ 2 = 36 m; Leveys = 36 - 22 = 14 m. | Arvosteluohje: Anna piste vaihtoehdon 14 m valitsemisesta; harhauttaja 50 m = 72 - 22 (2:lla jakamisen unohtaminen).","mc","Suorakulmion leveyden löytäminen piirin ja pituuden avulla",null],[2,"Laske oikealla olevan porraskuvion piiri (kaikki kulmat ovat suoria kulmia). Tämän kuvion piiri on ______ cm.","84",[],"Siirtomenetelmällä siirrä oikean yläreunan vaakasuorat askelmat ylös ja pystysuorat askelmat oikealle, jolloin muodostuu täydellinen 24 cm × 18 cm suorakulmio! Piiri = (24 + 18) × 2 = 84 cm. | Arvosteluohje: Anna piste oikeasta vastauksesta; oppilaat luovuttavat usein, koska kaikkien yksittäisten askelmien pituuksia ei ole annettu.","fill","Siirtomenetelmä porraskuvion piirille",{"kind":"staircase_perimeter","totalH":24,"totalW":18,"stepTopW":6,"stepRightH":8}],[3,"20 cm pitkän ja 14 cm leveän suorakulmaisen paperin yläreunan keskeltä leikataan pois 6 cm leveä ja 5 cm syvä suorakulmainen lovi (muodostaen U-muodon). Jäljelle jäävän kuvion piiri on ______ cm.","78",[],"Loven alareunan (6 cm) siirtäminen ylös palauttaa alkuperäisen yläreunan, mutta kahta 5 cm pituista pystysuoraa sisäreunaa ei voi kumota, vaan ne täytyy lisätä! Piiri = (20 + 14) × 2 + 5 × 2 = 68 + 10 = 78 cm. | Arvosteluohje: Porraskuvion oikotien sokea soveltaminen ja vastaaminen 68 cm (kahden 5 cm sisäreunan unohtaminen) antaa 0 pistettä!","fill","Kovera U-kuvion piiri (sisältää kaksi sisempää pystysuoraa reunaa)",{"kind":"concaved_u_perimeter","outerL":20,"outerW":14,"cutW":6,"cutDepth":5}],[3,"3 samanlaista neliötä, joiden jokaisen sivun pituus on 6 cm, asetetaan vierekkäin riviin suuren suorakulmion muodostamiseksi. Tämän suuren suorakulmion piiri on ______ cm.","48",[],"Suuren suorakulmion pituus = 6 × 3 = 18 cm, leveys = 6 cm; Piiri = (18 + 6) × 2 = 48 cm (ei voida laskea 24 × 3 = 72 cm, koska 4 koskettavaa sivua jää piiloon sisälle). | Arvosteluohje: 3 neliön piirien laskeminen yhteen (72 cm) antaa 0 pistettä.","fill","Piirin muutos yhdistettäessä neliöitä vierekkäin (piiloon jäävät sisäsivut)",null]],"MATH-P4-13-AREA2":[[1,"Oikealla oleva kuvio muodostuu asettamalla 7 cm × 5 cm suorakulmio ja neliö, jonka sivu on 4 cm, vierekkäin (ilman päällekkäisyyttä). Kuvion kokonaispinta-ala on ______ cm².","51",[],"Suorakulmion pinta-ala = 7 × 5 = 35 cm²; Neliön pinta-ala = 4 × 4 = 16 cm²; Kokonaispinta-ala = 35 + 16 = 51 cm². | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Jakomenetelmä L-muotoisen yhdistetyn kuvion pinta-alalle",{"kind":"composite_l_area","rectA":[7,5],"rectB":[4,4]}],[2,"Kaksi samanlaista suorakulmaista korttia (kumpikin 8 cm pitkä ja 2 cm leveä) menee osittain päällekkäin suorassa kulmassa muodostaen ristin. Mikä on koko kuvion peittämä kokonaispinta-ala neliösenttimetreinä (cm²)?","28 cm²",["16 cm²","24 cm²","32 cm²"],"Kahden kortin pinta-alojen summa = 8 × 2 × 2 = 32 cm²; keskellä oleva päällekkäinen alue on neliö, jonka sivu on 2 cm (pinta-ala = 2 × 2 = 4 cm²); peitetty nettopinta-ala = 32 - 4 = 28 cm². | Arvosteluohje: Anna piste vaihtoehdon 28 cm² valitsemisesta; harhauttaja 32 cm² testaa päällekkäisen pinta-alan vähentämisen unohtamista!","mc","Päällekkäisten kuvioiden pinta-ala (täytyy vähentää päällekkäinen neliö)",{"kind":"overlapping_rects_cross","rectLen":8,"rectWid":2}],[1,"Suorakulmaisen valokuvakehyksen mitat ovat 14 cm × 10 cm, ja sisällä olevan valokuvalle tarkoitetun suorakulmaisen aukon mitat ovat 8 cm × 6 cm. Puureunuksen (väritetyn osan) pinta-ala on ______ cm².","92",[],"Suuren suorakulmion pinta-ala = 14 × 10 = 140 cm²; Sisemmän tyhjän aukon pinta-ala = 8 × 6 = 48 cm²; Väritetty pinta-ala = 140 - 48 = 92 cm². | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Vähennysmenetelmä (ulompi miinus sisempi) ontolle valokuvakehyksen pinta-alalle",{"kind":"hollow_frame_area","outerL":14,"outerW":10,"innerL":8,"innerW":6}]],"MATH-P4-15-RHOMBUS":[[1,"Nelikulmioiden sisällyttävän luokittelun mukaan mikä seuraavista nelikulmioista on 'eräs suorakulmion tyyppi'?","Neliö",["Neljäkäs","Puolisuunnikas","Yleinen suunnikas"],"Neliössä on neljä suoraa kulmaa ja vastakkaiset sivut ovat yhtä pitkät ja yhdensuuntaiset, mikä täyttää täysin suorakulmion määritelmän. Siksi neliö on yksi suorakulmion laji (kuten myös neljäkkään ja suunnikkaan). | Arvosteluohje: Anna piste vaihtoehdon 'Neliö' valitsemisesta.","mc","Nelikulmioiden sisällyttävä hierarkia: neliö on eräs suorakulmion tyyppi",null],[1,"Mitkä seuraavista ovat yleisen suunnikkaan ja neljäkkään 'yhteisiä' ominaisuuksia?\nI. Kaksi paria vastakkaisia sivuja on yhtä pitkiä  II. Kaksi paria vastakkaisia sivuja on yhdensuuntaisia  III. Kaikki neljä sivua ovat yhtä pitkiä","Vain I ja II",["Vain I ja III","Vain II ja III","I, II ja III"],"Molemmissa on kaksi paria yhdensuuntaisia ja yhtä pitkiä vastakkaisia sivuja (I ja II); kuitenkin vain neljäkkäässä kaikki neljä sivua ovat välttämättä yhtä pitkiä (III ei päde yleiseen suunnikkaaseen). | Arvosteluohje: Anna piste vaihtoehdon 'Vain I ja II' valitsemisesta.","mc","Suunnikkaan ja neljäkkään yhteiset ominaisuudet (I/II/III monivalinta)",null],[1,"Tsz Lokilla on 3 bambutikkua, joiden pituudet ovat 5 cm, 5 cm ja 8 cm. Muodostaakseen suunnikkaan hän tarvitsee vielä yhden bambutikun, jonka pituus on ______ cm.","8",[],"Suunnikkaan vastakkaiset sivut ovat yhtä pitkiä. Hänellä on jo kaksi 5 cm tikkua ja yksi 8 cm tikku, joten hän tarvitsee vielä yhden 8 cm tikun. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Puuttuvan sivutikun löytäminen suunnikkaan muodostamiseksi",null],[1,"5×5-ruutupaperilla kärkipisteiden (2, 4), (4, 2), (2, 0) ja (0, 2) yhdistäminen järjestyksessä muodostaa neliön. Jos vasen ja oikea kärkipiste siirretäänkin sisäänpäin pisteisiin (3, 2) ja (1, 2), muodostuvassa kuviossa on neljä yhtä pitkää sivua eikä suoria kulmia. Se on ______.","neljäkäs",[],"Lävistäjät puolittavat toisensa kohtisuorassa, mutta ne ovat eripituiset (4 yksikköä pystysuunnassa, 2 yksikköä vaakasuunnassa). Kaikki neljä vinoa sivua ovat yhtä pitkiä ilman suoria kulmia, joten sen on oltava neljäkäs. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Neljäkkään piirtäminen naula- tai ruutupaperille (4 yhtä pitkää sivua, ei suoria kulmia)",{"kind":"pinboard_rhombus","grid":5,"points":[[2,4],[4,2],[2,0],[0,2]]}],[1,"Ho Hinillä on kaksi puutikkua, joiden pituudet ovat 5 cm ja 8 cm. Mikä seuraavista tikuista hänen täytyy lisätä, jotta hän voi muodostaa kolmion?","8 cm",["3 cm","13 cm","15 cm"],"Kolmannen sivun täytyy olla suurempi kuin kahden sivun erotus (8 - 5 = 3 cm) ja pienempi kuin niiden summa (8 + 5 = 13 cm), eli välillä 4 cm–12 cm, joten 8 cm on oikein. | Arvosteluohje: Anna piste vaihtoehdon 8 cm valitsemisesta; 3 cm (3+5=8) ja 13 cm (5+8=13) ovat raja-arvoilla eivätkä voi muodostaa kolmiota.","mc","Kolmioepäyhtälö: kolmannen sivun kelvollinen pituusalue",null]],"MATH-P4-16-DISSECT":[[2,"Yhdistämällä kaksi samanlaista 'tasakylkistä suorakulmaista kolmiota' yhtä pitkien sivujen kohdalta, mitä seuraavista kuvioista 'EI VOI' muodostaa?","Puolisuunnikas",["Neliö","Suunnikas","Suurempi tasakylkinen suorakulmainen kolmio"],"Yhdistäminen hypotenuusien kohdalta antaa neliön; yhdistäminen suorakulmaisten sivujen kohdalta antaa suuremman tasakylkisen suorakulmaisen kolmion tai suunnikkaan; millään järjestelyllä ei voida muodostaa puolisuunnikasta, jossa on vain yksi pari yhdensuuntaisia sivuja. | Arvosteluohje: Anna piste vaihtoehdon 'Puolisuunnikas' valitsemisesta.","mc","Kahden samanlaisen tasakylkisen suorakulmaisen kolmion yhdistäminen (ei voida muodostaa puolisuunnikasta)",null],[1,"Kun kaksi samanlaista neljäkästä (jotka eivät ole neliöitä) yhdistetään yhden sivun kohdalta, ne muodostavat varmasti kuvion nimeltä ______.","Suunnikas",["Neliö","Suorakulmio","Puolisuunnikas"],"Neljäkkäässä on yhdensuuntaiset vastakkaiset sivut ja neljä yhtä pitkää sivua; kahden samanlaisen neljäkkään asettaminen vierekkäin pitää ylä- ja alareunat yhdensuuntaisina sekä vasemman ja oikean reunan yhdensuuntaisina, jolloin muodostuu suunnikas. | Arvosteluohje: Anna piste vaihtoehdon 'Suunnikas' valitsemisesta.","mc","Kahden samanlaisen neljäkkään yhdistäminen",null],[1,"(a) 4 samanlaisesta tasasivuisesta kolmiosta voidaan koota ______; (b) 2 kolmiosta ja 3 suorakulmiosta voidaan koota ______.","(a) kolmikulmainen pyramidi; (b) kolmikulmainen prisma",[],"(a) 1 kolmiopohja + 3 kolmion muotoista sivutahkoa = kolmikulmainen pyramidi; (b) 2 kolmiopohjaa + 3 suorakulmion muotoista sivutahkoa = kolmikulmainen prisma. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","3D-kappaleiden tunnistaminen niiden 2D-tahkoista",null],[3,"Oikealla oleva kuvio muodostuu 4 samanlaisesta pienestä tasasivuisesta kolmiosta, jotka muodostavat yhden suuren tasasivuisen kolmion (1 ylhäällä, 3 alarivillä: pystyssä vasemmalla, ylösalaisin keskellä, pystyssä oikealla). Kuinka monta 'neljäkästä' tästä kuviosta voidaan laskea yhteensä?","3",[],"Keskellä oleva ylösalaisin oleva tasasivuinen kolmio voi muodostaa parin 'yläkolmion', 'vasemman alakolmion' ja 'oikean alakolmion' kanssa erikseen, muodostaen 3 neljäkästä eri asennoissa! | Arvosteluohje: Vinojen neljäkkäiden huomiotta jättäminen ja vastaaminen 1 tai 2 antaa 0 pistettä.","fill","Kaikkien neljäkkäiden laskeminen yhdistetystä kolmiokuviosta ilman poisjättöjä",{"kind":"equilateral_4_count_rhombus","totalSmallTriangles":4}]],"MATH-P4-17-SYMMETRY":[[2,"Mikä seuraavista 2D-kuvioista 'EI' ole akselisymmetrinen kuvio (eli sillä on 0 symmetria-akselia)?","Yleinen suunnikas (ei suorakulmio eikä neljäkäs)",["Suorakulmio","Neljäkäs","Tasakylkinen puolisuunnikas"],"Suorakulmiolla on 2 symmetria-akselia, neljäkkäällä on 2 ja tasakylkisellä puolisuunnikkaalla on 1. Yleistä suunnikasta ei voida taittaa minkään suoran viivan kohdalta niin, että kaksi puoliskoa peittäisivät toisensa täysin, joten sillä on 0 symmetria-akselia! | Arvosteluohje: Anna piste vaihtoehdon 'Yleinen suunnikas' valitsemisesta; alakoulun kokeiden tärkein symmetria-ansa!","mc","Yleisellä suunnikkaalla on 0 symmetria-akselia",null],[1,"Kirjoita symmetria-akseleiden lukumäärä kullekin 2D-kuviolle: (a) Neliöllä on ______; (b) Tasasivuisella kolmiolla on ______; (c) Suorakulmiolla (ei neliöllä) on ______.","(a) 4; (b) 3; (c) 2",[],"Neliöllä on 4 (2 keskiviivaa ja 2 lävistäjää); tasasivuisella kolmiolla on 3; suorakulmiolla on vain 2 (taittaminen lävistäjää pitkin ei mene päällekkäin!). | Arvosteluohje: 1 piste jokaisesta kohdasta; kohtaan (c) vastataan usein virheellisesti 4.","fill","Yleisten monikulmioiden symmetria-akseleiden lukumäärä",null],[1,"Mitkä seuraavista kirjaimista ovat akselisymmetrisiä kuvioita? (Kaikkien on oltava oikein pisteiden saamiseksi) `A  F  H  M  N  S  T`","A, H, M, T",[],"Kirjaimilla A, M ja T on kullakin 1 pystysuora symmetria-akseli; kirjaimella H on 2 symmetria-akselia; kirjaimilla F, N ja S ei ole symmetria-akseleita (huom: kirjaimilla N ja S on vain kiertosymmetria, ei akselisymmetriaa). | Arvosteluohje: Kaikkien on oltava oikein pisteiden saamiseksi; oppilaat sekoittavat usein kiertosymmetrian (N, S) akselisymmetriaan.","fill","Akselisymmetristen kirjainten tunnistaminen; kaikki tai ei mitään",null]],"MATH-P4-14-COMPASS8":[[1,"Jos Sze Ki katsoo tällä hetkellä suuntaan 'kaakko (SE)', mikä suunta on hänen takanaan?","Luode (NW)",["Lounas (SW)","Koillinen (NE)","Länsi (W)"],"Idän vastakkainen suunta on länsi ja etelän vastakkainen suunta on pohjoinen, joten kaakon (SE) vastakkainen suunta on luode (NW). | Arvosteluohje: Anna piste vaihtoehdon 'Luode (NW)' valitsemisesta.","mc","Vastakkaiset ilmansuunnat 8 pää- ja väli-ilmansuunnan joukossa",null],[1,"Tsz Lok katsoo koilliseen (NE). (a) Käännyttyään oikealle yhden suoran kulman verran hän katsoo suuntaan ______; (b) Jos hän sen sijaan kääntyy vasemmalle kahden suoran kulman verran, hän katsoo suuntaan ______.","(a) Kaakko (SE); (b) Lounas (SW)",[],"8 ilmansuuntaa myötäpäivään: N → NE → E → SE → S → SW → W → NW. Jokainen suora kulma (90°) siirtää 2 askelta: kääntyminen oikealle 90° suunnasta NE vie suuntaan SE; kääntyminen 180° vie vastakkaiseen suuntaan SW. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Kääntyminen suorien kulmien (90°/180° myötäpäivään/vastapäivään) verran 8-suuntaisella kompassilla",null],[1,"Katso Eläinpuiston karttaa (pohjoinen on ylhäällä; 3×3-ruudukko: ylärivi 'Koulu, Haihalli, Teatteri' | keskirivi 'Pandahalli, Linja-autoasema, WC' | alarivi 'Kioski, Pingviinihalli, Posti'):\n(a) Posti on suunnassa ______ Linja-autoasemasta;\n(b) Koulu on suunnassa ______ Linja-autoasemasta;\n(c) ______ on lounaaseen (SW) Linja-autoasemasta.","(a) Kaakko (SE); (b) Luode (NW); (c) Kioski",[],"Linja-autoasema vertailukeskuksena: Posti (oikealla alhaalla) on suunnassa SE; Koulu (vasemmalla ylhäällä) on suunnassa NW; Kioski (vasemmalla alhaalla) on suunnassa SW. | Arvosteluohje: 1 piste jokaisesta kohdasta.","fill","Suhteellinen sijainti 8 ilmansuunnan ruudukkokartalla",{"kind":"grid_map_8dir","northArrow":"up","grid":[["Koulu","Haihalli","Teatteri"],["Pandahalli","Linja-autoasema","WC"],["Kioski","Pingviinihalli","Posti"]]}],[2,"3×3-leikkikenttäkartalla (pohjoinen on ylhäällä: ylärivi 'Kioski, Kukkapenkki, Kasvihuone' | keskirivi 'Piste A, Piste B, Piste C' | alarivi 'Sisäänkäynti, Piste D, Sali') Summer seisoo 'kaakkoon (SE) Kioskista' ja myös 'lounaaseen (SW) Kasvihuoneesta'. Missä pisteessä Summer seisoo? ______","Piste B",[],"SE-lävistäjä Kioskista (vasemmalla ylhäällä) kulkee pisteiden 'Piste B, Sali' kautta; SW-lävistäjä Kasvihuoneesta (oikealla ylhäällä) kulkee pisteiden 'Piste B, Sisäänkäynti' kautta; niiden leikkauspiste on 'Piste B'. | Arvosteluohje: Anna piste oikeasta vastauksesta.","fill","Leikkauspisteen löytäminen kahden kompassisuuntavihjeen avulla",{"kind":"grid_map_8dir","northArrow":"up","grid":[["Kioski","Kukkapenkki","Kasvihuone"],["Piste A","Piste B","Piste C"],["Sisäänkäynti","Piste D","Sali"]]}],[2,"Katso ostoskeskuksen pohjapiirrosta (Huom: pohjoisnuoli N osoittaa '45° vasemmalle ylös'! 3×3-ruudukko: ylärivi 'Koruliike, Ravintola, Putiikki' | keskirivi 'Neuvonta, Atrium, Vaatekauppa' | alarivi 'Kirjakauppa, WC, Kahvila'):\n(a) Koruliike on suunnassa ______ Atriumista;\n(b) Ravintola on suunnassa ______ Atriumista;\n(c) Vaatekauppa on suunnassa ______ Atriumista.","(a) Pohjoinen (N); (b) Koillinen (NE); (c) Kaakko (SE)",[],"Koska N osoittaa vasemmalle ylös: vasen yläkulma = N, ylhäällä = NE, oikea yläkulma = E, oikealla = SE, oikea alakulma = S, alhaalla = SW, vasen alakulma = W, vasemmalla = NW. Siksi Koruliike (vasen yläkulma) on N, Ravintola (ylhäällä) on NE ja Vaatekauppa (oikealla) on SE. | Arvosteluohje: 1 piste jokaisesta kohdasta; klassinen vino pohjoisnuoli -ansa!","fill","8 ilmansuunnan uudelleen suuntaaminen vinolla pohjoisnuolella (45° vasemmalle ylös)",{"kind":"grid_map_8dir","northArrow":"up_left","grid":[["Koruliike","Ravintola","Putiikki"],["Neuvonta","Atrium","Vaatekauppa"],["Kirjakauppa","WC","Kahvila"]]}],[2,"3×3-naapurustokartalla (pohjoinen on ylhäällä: ylärivi 'Posti, Puisto, Koulu' | keskirivi 'Kirjakauppa, Aukio, Tori' | alarivi 'Klinikka, Asema, Pankki'):\n(a) Kirjakauppa on lounaaseen (SW) paikasta ______;\n(b) Klinikka on etelään (S) paikasta ______.","(a) Puisto; (b) Kirjakauppa (tai Posti)",[],"(a) 'Kirjakauppa on SW paikasta X' tarkoittaa, että X on NE Kirjakaupasta — NE Kirjakaupasta (keskellä vasemmalla) on Puisto (ylhäällä keskellä)!\n(b) Klinikka (vasemmalla alhaalla) on etelään Kirjakaupasta (keskellä vasemmalla) ja Postista (vasemmalla ylhäällä). | Arvosteluohje: 1 piste kummastakin kohdasta; yleinen virhe kohdassa (a) on katsoa suuntaan SW Kirjakaupasta (käänteinen suunta)!","fill","Käänteinen ilmansuunta-asettelu: 'A on SW paikasta ___'",null],[1,"Bussi 45A lähtee pysäkiltä Linja-autoasema (0, 2), kulkee ensin koilliseen (NE) pysäkille Puisto (1, 1), sitten itään (E) pysäkille Ostoskeskus (2, 1) ja lopuksi pohjoiseen (N) pysäkille Uimahalli (2, 0). 'Paluumatkallaan' samaa reittiä pitkin Uimahallilta takaisin Linja-autoasemalle se kulkee ensin suuntaan ______, sitten ______ ja lopuksi ______.","Etelä (S), Länsi (W), Lounas (SW)",[],"Jokainen paluumatkan osuus on täsmälleen vastakkainen suunta: N → S, E → W, NE → SW. | Arvosteluohje: Kaikkien kolmen suunnan on oltava oikein pisteiden saamiseksi.","fill","Moniosaisen bussireitin paluusuunnat",{"kind":"bus_route_8dir","northArrow":"up","stops":[{"name":"Linja-autoasema","pos":[0,2]},{"name":"Puisto","pos":[1,1]},{"name":"Ostoskeskus","pos":[2,1]},{"name":"Uimahalli","pos":[2,0]}]}],[3,"Kartassa ei ole pohjoisnuolta, mutta Piste A on suoraan Pisteen B yläpuolella, ja meille kerrotaan, että 'Piste A on kaakkoon (SE) Pisteestä B'. Jos Piste C on suoraan Pisteestä B oikealle, niin Piste C on suunnassa ______ Pisteestä B.","Lounas (SW)",[],"Jos suoraan ylöspäin on SE, niin 90° kääntyminen myötäpäivään (suoraan oikealle) vastaa 90° myötäpäivään suunnasta SE: SE → S → SW! Siksi Piste C on lounaaseen (SW) Pisteestä B. | Arvosteluohje: Anna piste oikeasta vastauksesta; korkean tason avaruudellinen kääntöpäättely.","fill","Kolmannen pisteen suunnan päättely ilman pohjoisnuolta",null]],"MATH-P4-18-BAR2":[[1,"Katso vaakapylväsdiagrammia 'Tänään kioskissa myydyt välipalat' (jokainen väli esittää 10 annosta): Voileipä 30, Makkara 20, Kanansiivet 60, Siu Mai 70, Kalapullat 100.\n(a) Myytyjen Kanansiipien määrä on ______ kertaa Voileipien määrä;\n(b) Siu Mai muodostaa ______ kaikista myydyistä välipaloista (ilmoita supistetussa muodossa).","(a) 2; (b) 1/4",[],"(a) 60 ÷ 30 = 2 kertaa; (b) Yhteensä = 30 + 20 + 60 + 70 + 100 = 280 annosta; Siu Mai = 70/280 = 1/4. | Arvosteluohje: Kohdan (b) supistamatta jättäminen (vastaus 70/280) vähentää pisteitä.","fill","Vaakapylväsdiagrammin lukeminen + murtoluvun supistaminen",{"kind":"bar_chart","orientation":"horizontal","title":"Tänään kioskissa myydyt välipalat","unitPerGrid":10,"items":[{"label":"Voileipä","value":30},{"label":"Makkara","value":20},{"label":"Kanansiivet","value":60},{"label":"Siu Mai","value":70},{"label":"Kalapullat","value":100}]}],[1,"Katso pylväsdiagrammia 'Oppilaiden lempiaineet' (1 väli esittää 50 oppilasta): Kiina 100, Englanti 50, Matematiikka 150, Ympäristöoppi 150, Tietotekniikka 250.\n(a) Kuinka monta oppilasta äänesti yhteensä? ______;\n(b) Tietotekniikasta pitävien oppilaiden määrä on ______ kertaa Englannista pitävien määrä.","(a) 700; (b) 5",[],"(a) 100 + 50 + 150 + 150 + 250 = 700 oppilasta; (b) 250 ÷ 50 = 5 kertaa. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Suuren mittakaavan pylväsdiagrammi (1 väli = 50)",{"kind":"bar_chart","orientation":"vertical","title":"Oppilaiden lempiaineet","unitPerGrid":50,"items":[{"label":"Kiina","value":100},{"label":"Englanti","value":50},{"label":"Matematiikka","value":150},{"label":"Ympäristöoppi","value":150},{"label":"Tietotekniikka","value":250}]}],[2,"Koulu kirjaa kerhoihin ilmoittautuneiden oppilaiden määrän: Latinalaistanssi 118, Puhallinorkesteri 104, Pöytätennis 135, Jalkapallo 109. Jos kaikki luvut 'pyöristetään lähimpään kymmeneen' ennen pylväsdiagrammin piirtämistä, jossa 1 väli esittää 10 oppilasta:\n(a) Pöytätennis tulee piirtää ______ välillä; (b) Puhallinorkesteri tulee piirtää ______ välillä.","(a) 14; (b) 10",[],"135 pyöristyy lukuun 140 (140 ÷ 10 = 14 väliä); 104 pyöristyy lukuun 100 (100 ÷ 10 = 10 väliä). | Arvosteluohje: 1 piste kummastakin kohdasta; luvussa 135 ykkösten numero on 5 ja se täytyy pyöristää ylöspäin lukuun 140!","fill","Tietojen pyöristäminen lähimpään kymmeneen ennen pylväsdiagrammin piirtämistä",null],[2,"Vaatekauppa pyöristää eri paitojen myynnin 'lähimpään kymmeneen' tehdäkseen pylväsdiagrammin, jonka mukaan naisten paitoja myytiin noin 60. Mikä seuraavista voisi olla naisten paitojen 'todellinen' myynti?","64 kappaletta",["54 kappaletta","65 kappaletta","49 kappaletta"],"Luvut, jotka pyöristyvät lähimpään kymmeneen luvuksi 60, ovat välillä 55–64: 54 → 50, 65 → 70, 49 → 50; vain 64 kappaletta pyöristyy lukuun 60. | Arvosteluohje: Anna piste vaihtoehdon '64 kappaletta' valitsemisesta.","mc","Mahdollisten todellisten arvojen päättely pyöristetystä pylväsdiagrammin lukemasta (60)",null],[1,"Juoma-automaatista viimeisen tunnin aikana myydyt juomat: Omenamehu 5 tölkkiä, Appelsiinimehu 6 tölkkiä, Krysanteemitee 3 tölkkiä, Viinirypälemehu 4 tölkkiä, Vihreä tee 2 tölkkiä.\n(a) Kuinka monta tölkkiä 'mehua' myytiin viimeisen tunnin aikana? ______;\n(b) Mehujen osuus oli ______ kaikista myydyistä juomista (ilmoita supistetussa muodossa).","(a) 15; (b) 3/4",[],"(a) Mehuihin kuuluvat Omenamehu, Appelsiinimehu ja Viinirypälemehu: 5 + 6 + 4 = 15 tölkkiä (jätä teet pois); (b) Juomia yhteensä = 20 tölkkiä, joten 15/20 = 3/4. | Arvosteluohje: Krysanteemiteen tai Vihreän teen laskeminen mehuksi on väärin; kohdan (b) supistamatta jättäminen vähentää pisteitä.","fill","Luokkien suodattaminen ennen yhteenlaskua (laske vain mehut, jätä teet pois)",{"kind":"bar_chart","orientation":"vertical","title":"Juoma-automaatista myydyt juomat (viimeinen tunti)","unitPerGrid":1,"items":[{"label":"Omenamehu","value":5},{"label":"Appelsiinimehu","value":6},{"label":"Krysanteemitee","value":3},{"label":"Viinirypälemehu","value":4},{"label":"Vihreä tee","value":2}]}],[1,"Katso pylväsdiagrammia 'Neljän oppilaan kuukausittaiset säästöt' (1 väli esittää $20): Alex $120, Chloe $160, Ryan $90 (4.5 väliä), Sonia $140.\n(a) Alex ja Chloe säästivät yhteensä $______;\n(b) Ryan säästi $______ vähemmän kuin Sonia.","(a) 280; (b) 50",[],"(a) 120 + 160 = $280; (b) 140 - 90 = $50. | Arvosteluohje: 1 piste kummastakin kohdasta.","fill","Pylväsdiagrammi, jossa 1 väli = $20 ja puolivälin lukeminen ($90)",{"kind":"bar_chart","orientation":"vertical","title":"Neljän oppilaan kuukausittaiset säästöt","unitPerGrid":20,"items":[{"label":"Alex","value":120},{"label":"Chloe","value":160},{"label":"Ryan","value":90},{"label":"Sonia","value":140}]}],[3,"Jatketaan vaatekaupan pylväsdiagrammin tiedoista: todellinen myynti oli 68 miesten paitaa ja 54 naisten paitaa. Jokaiseen pahvilaatikkoon mahtuu enintään 8 vaatetta. Kaikkien miesten paitojen pakkaamiseen toimitusta varten tarvitaan vähintään ______ pahvilaatikkoa.","9",[],"Pakkaa vain miesten paidat (54 naisten paitaa on ylimääräistä tietoa): 68 ÷ 8 = 8 (laatikkoa) … 4 (vaatetta). Jäljelle jäävät 4 vaatetta tarvitsevat vielä 1 laatikon, joten tarvitaan vähintään 8 + 1 = 9 laatikkoa. | Arvosteluohje: Naisten paitojen lisääminen tai ylöspäin pyöristämisen unohtaminen (vastaus 8) antaa 0 pistettä.","fill","Pylväsdiagrammin tiedot ylimääräisellä tiedolla + ylöspäin pyöristämisen jakojäännöslogiikka",null]]};
+  Object.keys(ADDON).forEach(function (tid) {
+    B["P4"][tid] = B["P4"][tid] || [];
+    ADDON[tid].forEach(function (row) {
+      B["P4"][tid].push(function () {
+        var svgHtml = (row[7] && H.SVG_EXAM) ? H.SVG_EXAM.render(row[7], "fi") : '';
+        return H.mkQ(row[0], row[1], row[2], row[3], row[4], { mode: row[5], trap: row[6], svg: svgHtml });
+      });
+    });
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+/* __LM_HK_EXAM_ADDON_END__ */

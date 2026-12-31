@@ -3111,3 +3111,580 @@
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* __LM_HK_EXAM_ADDON_START__ */
+/* ============================================================================
+   LearnMore HK Primary Math — Universal Real-Exam Vector SVG Renderer (P2–P6)
+   Zero-spoiler crisp exam-grade <svg> diagrams for all 105 P2–P6 real-exam SVG specs.
+   Supports all 16 LearnMore languages via H.SVG_EXAM.render(spec, lang).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS = root.LM_MATH_HELPERS || {};
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var SVG_I18N = {
+    'zh-HK': { cols:['百','十','個'], addBeads:'（另加 {n} 粒算珠）', hr:'時', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 個後', pcs:'個', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'陰影', depth:'深', reflex:'反角', inner:'內角', angle:'角', card:'卡紙 1 m × 60 cm（橫 4 格 × 直 3 格）', eachR:'每圓半徑', smallR:'小圓半徑', diag:'📐 試題示意圖' },
+    'zh-CN': { cols:['百','十','个'], addBeads:'（另加 {n} 颗算珠）', hr:'时', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 个后', pcs:'个', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'阴影', depth:'深', reflex:'优角', inner:'内角', angle:'角', card:'卡纸 1 m × 60 cm（横 4 格 × 竖 3 格）', eachR:'每圆半径', smallR:'小圆半径', diag:'📐 试题示意图' },
+    'en':    { cols:['H','T','U'], addBeads:'(+ {n} beads)', hr:':00', ym:'{m}/{y}', wds:['Su','Mo','Tu','We','Th','Fr','Sa'], north:'N', cup:'Cup', before:'Before', after:'After ({n})', pcs:'×', base:'Base', height:'h', top:'Top', bottom:'Base', shaded:'Shaded', depth:'Depth', reflex:'Reflex', inner:'Inner', angle:'∠', card:'Card 1 m × 60 cm (4 × 3)', eachR:'Radius', smallR:'Small r', diag:'📐 Diagram' },
+    'ja':    { cols:['百','十','一'], addBeads:'（＋{n} 玉）', hr:'時', ym:'{y}年{m}月', wds:['日','月','火','水','木','金','土'], north:'北', cup:'カップ', before:'入れる前', after:'{n}個入れた後', pcs:'個', base:'底辺', height:'高さ', top:'上底', bottom:'下底', shaded:'斜線', depth:'深さ', reflex:'優角', inner:'内角', angle:'角', card:'厚紙 1 m × 60 cm（4×3）', eachR:'各半径', smallR:'小円半径', diag:'📐 図' },
+    'ko':    { cols:['백','십','일'], addBeads:'(+{n}알)', hr:'시', ym:'{y}년 {m}월', wds:['일','월','화','수','목','금','토'], north:'북', cup:'비커', before:'넣기 전', after:'{n}개 넣은 후', pcs:'개', base:'밑변', height:'높이', top:'윗변', bottom:'아랫변', shaded:'색칠', depth:'깊이', reflex:'우각', inner:'내각', angle:'각', card:'종이 1 m × 60 cm (4×3)', eachR:'반지름', smallR:'작은 반지름', diag:'📐 그림' },
+    'es':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','X','J','V','S'], north:'N', cup:'Vaso', before:'Antes', after:'Después ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Cóncavo', inner:'Int.', angle:'∠', card:'Cartón 1 m × 60 cm (4×3)', eachR:'Radio', smallR:'Radio p.', diag:'📐 Diagrama' },
+    'it':    { cols:['h','da','u'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['D','L','M','M','G','V','S'], north:'N', cup:'Bicch.', before:'Prima', after:'Dopo ({n})', pcs:'×', base:'Base', height:'h', top:'Base min.', bottom:'Base mag.', shaded:'Area', depth:'Prof.', reflex:'Concavo', inner:'Int.', angle:'∠', card:'Foglio 1 m × 60 cm (4×3)', eachR:'Raggio', smallR:'Raggio p.', diag:'📐 Figura' },
+    'fr':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','M','J','V','S'], north:'N', cup:'Verre', before:'Avant', after:'Après ({n})', pcs:'×', base:'Base', height:'h', top:'Petite b.', bottom:'Grande b.', shaded:'Grisé', depth:'Prof.', reflex:'Rent.', inner:'Int.', angle:'∠', card:'Carton 1 m × 60 cm (4×3)', eachR:'Rayon', smallR:'Petit r', diag:'📐 Schéma' },
+    'de':    { cols:['H','Z','E'], addBeads:'(+{n})', hr:'Uhr', ym:'{m}/{y}', wds:['So','Mo','Di','Mi','Do','Fr','Sa'], north:'N', cup:'Becher', before:'Vorher', after:'Nachher ({n})', pcs:'×', base:'Basis', height:'h', top:'Oben', bottom:'Unten', shaded:'Fläche', depth:'Tiefe', reflex:'Überst.', inner:'Innen', angle:'∠', card:'Pappe 1 m × 60 cm (4×3)', eachR:'Radius', smallR:'Klein r', diag:'📐 Skizze' },
+    'ru':    { cols:['С','Д','Е'], addBeads:'(+{n})', hr:'ч', ym:'{m}.{y}', wds:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], north:'С', cup:'Сосуд', before:'До', after:'После ({n})', pcs:'×', base:'Осн.', height:'h', top:'Верх', bottom:'Низ', shaded:'Закр.', depth:'Глуб.', reflex:'Вып.', inner:'Внутр.', angle:'∠', card:'Картон 1 м × 60 см (4×3)', eachR:'Радиус', smallR:'Мал. r', diag:'📐 Схема' },
+    'pt':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','S','T','Q','Q','S','S'], north:'N', cup:'Copo', before:'Antes', after:'Depois ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Côncavo', inner:'Int.', angle:'∠', card:'Cartão 1 m × 60 cm (4×3)', eachR:'Raio', smallR:'Raio p.', diag:'📐 Diagrama' },
+    'nl':    { cols:['H','T','E'], addBeads:'(+{n})', hr:'u', ym:'{m}/{y}', wds:['Zo','Ma','Di','Wo','Do','Vr','Za'], north:'N', cup:'Maat', before:'Voor', after:'Na ({n})', pcs:'×', base:'Basis', height:'h', top:'Boven', bottom:'Onder', shaded:'Vlak', depth:'Diepte', reflex:'Inspr.', inner:'Binnen', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Straal', smallR:'Kleine r', diag:'📐 Figuur' },
+    'pl':    { cols:['S','D','J'], addBeads:'(+{n})', hr:':00', ym:'{m}.{y}', wds:['Nd','Pn','Wt','Śr','Cz','Pt','So'], north:'N', cup:'Nacz.', before:'Przed', after:'Po ({n})', pcs:'×', base:'Podst.', height:'h', top:'Góra', bottom:'Dół', shaded:'Pole', depth:'Głęb.', reflex:'Wklęsły', inner:'Wewn.', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Promień', smallR:'Mały r', diag:'📐 Rysunek' },
+    'el':    { cols:['Ε','Δ','Μ'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Κ','Δ','Τ','Τ','Π','Π','Σ'], north:'Β', cup:'Δοχ.', before:'Πριν', after:'Μετά ({n})', pcs:'×', base:'Βάση', height:'υ', top:'Άνω β.', bottom:'Κάτω β.', shaded:'Σκιασ.', depth:'Βάθος', reflex:'Μη κυρτή', inner:'Εσωτ.', angle:'∠', card:'Χαρτόνι 1 m × 60 cm (4×3)', eachR:'Ακτίνα', smallR:'Μικρή r', diag:'📐 Σχήμα' },
+    'fi':    { cols:['S','K','Y'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Su','Ma','Ti','Ke','To','Pe','La'], north:'P', cup:'Mitta', before:'Ennen', after:'Jälkeen ({n})', pcs:'×', base:'Kanta', height:'h', top:'Ylä', bottom:'Ala', shaded:'Ala', depth:'Syvyys', reflex:'Kupera', inner:'Sisä', angle:'∠', card:'Pahvi 1 m × 60 cm (4×3)', eachR:'Säde', smallR:'Pieni r', diag:'📐 Kaavio' },
+    'tr':    { cols:['Y','O','B'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], north:'K', cup:'Kap', before:'Önce', after:'Sonra ({n})', pcs:'×', base:'Taban', height:'h', top:'Üst', bottom:'Alt', shaded:'Taralı', depth:'Derin.', reflex:'Geniş+', inner:'İç', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Yarıçap', smallR:'Küçük r', diag:'📐 Şekil' }
+  };
+
+  function getL(lang) {
+    return SVG_I18N[lang] || SVG_I18N['zh-HK'];
+  }
+
+  function renderExamSvg(spec, lang) {
+    if (!spec || !spec.kind) return '';
+    var k = spec.kind;
+    var L = getL(lang || 'zh-HK');
+
+    // 1. Abacus (3/5/6 columns)
+    if (k === 'abacus_3col' || k === 'abacus_5col' || k === 'abacus_6col') {
+      var cols = spec.columns || L.cols;
+      var beads = spec.beads || [];
+      var n = cols.length;
+      var gap = n >= 6 ? 40 : (n === 5 ? 44 : 52);
+      var w = 36 + n * gap;
+      var body = '<rect x="14" y="92" width="' + (w - 28) + '" height="8" rx="3" fill="#92400E" stroke="#1E293B" stroke-width="1.4"/>';
+      for (var i = 0; i < n; i++) {
+        var x = 18 + gap / 2 + i * gap;
+        body += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="92" stroke="#475569" stroke-width="2.2"/>' +
+          '<text x="' + x + '" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(cols[i]) + '</text>';
+        var cnt = Math.min(9, beads[i] || 0);
+        for (var b = 0; b < cnt; b++) {
+          var by = 86 - b * 7.6;
+          body += '<ellipse cx="' + x + '" cy="' + by.toFixed(1) + '" rx="9.5" ry="3.2" fill="#0284C7" stroke="#0F172A" stroke-width="0.9"/>';
+        }
+      }
+      if (spec.addBeads) {
+        body += '<text x="' + (w / 2) + '" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">' + esc(L.addBeads.replace('{n}', spec.addBeads)) + '</text>';
+      }
+      return '<svg viewBox="0 0 ' + w + ' 122" width="' + Math.min(310, w) + '" height="118" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
+
+    // 2. Ruler measurement (cm or mm)
+    if (k === 'ruler_measure' || k === 'ruler_measure_mm') {
+      var maxCm = spec.rulerMaxCm || 15;
+      var items = spec.items || [];
+      var scale = 280 / maxCm;
+      var h = 72 + items.length * 24;
+      var s = '<rect x="18" y="' + (h - 38) + '" width="284" height="28" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>';
+      for (var c = 0; c <= maxCm; c++) {
+        var cx = 20 + c * scale;
+        s += '<line x1="' + cx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + cx.toFixed(1) + '" y2="' + (h - 24) + '" stroke="#1E293B" stroke-width="1.3"/>';
+        if (maxCm <= 10 || c % 2 === 0 || c === maxCm) {
+          s += '<text x="' + cx.toFixed(1) + '" y="' + (h - 13) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">' + c + '</text>';
+        }
+        if (c < maxCm) {
+          var mx = cx + scale / 2;
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + mx.toFixed(1) + '" y2="' + (h - 30) + '" stroke="#64748B" stroke-width="0.9"/>';
+        }
+      }
+      var colors = ['#3B82F6', '#10B981', '#F59E0B'];
+      items.forEach(function (it, idx) {
+        var st = it.startCm != null ? it.startCm : (it.startMm / 10);
+        var en = it.endCm != null ? it.endCm : (it.endMm / 10);
+        var x1 = 20 + st * scale, x2 = 20 + en * scale, y = 14 + idx * 24;
+        s += '<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(8, x2 - x1).toFixed(1) + '" height="14" rx="4" fill="' + colors[idx % 3] + '" opacity="0.85" stroke="#1E293B" stroke-width="1.2"/>' +
+          '<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y + 10.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">' + esc(it.name) + '</text>' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x1.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>' +
+          '<line x1="' + x2.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x2.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      });
+      return '<svg viewBox="0 0 320 ' + h + '" width="310" height="' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 3. Analog clock & clock angle MC
+    if (k === 'analog_clock' || k === 'clock_angle_mc') {
+      function drawClock(cx, cy, r, hr, mn, lbl) {
+        var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var tx = cx + (r - 11) * Math.cos(ang), ty = cy + (r - 11) * Math.sin(ang) + 3.5;
+          out += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (r < 36 ? 7.5 : 10) + '" font-weight="800" fill="#1E293B">' + n + '</text>';
+        }
+        var hAng = (((hr % 12) + mn / 60) * 30 - 90) * Math.PI / 180;
+        var mAng = (mn * 6 - 90) * Math.PI / 180;
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.52 * Math.cos(hAng)).toFixed(1) + '" y2="' + (cy + r * 0.52 * Math.sin(hAng)).toFixed(1) + '" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>';
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.76 * Math.cos(mAng)).toFixed(1) + '" y2="' + (cy + r * 0.76 * Math.sin(mAng)).toFixed(1) + '" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#0F172A"/>';
+        if (lbl) out += '<text x="' + cx + '" y="' + (cy + r + 14) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + esc(lbl) + '</text>';
+        return out;
+      }
+      if (k === 'analog_clock') {
+        return '<svg viewBox="0 0 150 130" width="142" height="124" xmlns="http://www.w3.org/2000/svg">' + drawClock(75, 64, 52, spec.hour || 4, spec.minute || 0, '') + '</svg>';
+      }
+      var clks = spec.clocks || ['2:00', '3:00', '5:00', '6:00'];
+      var letters = ['A', 'B', 'C', 'D'];
+      var allC = clks.map(function (t, i) {
+        var ps = String(t).split(':');
+        return drawClock(42 + i * 78, 44, 32, parseInt(ps[0], 10) || 12, parseInt(ps[1], 10) || 0, letters[i] + '. ' + ps[0] + L.hr);
+      }).join('');
+      return '<svg viewBox="0 0 320 96" width="312" height="94" xmlns="http://www.w3.org/2000/svg">' + allC + '</svg>';
+    }
+
+    // 4. Monthly calendar
+    if (k === 'calendar_month') {
+      var days = spec.days || 31, fw = spec.firstWeekday || 0;
+      var wds = L.wds;
+      var ymTxt = L.ym.replace('{y}', spec.year || 2026).replace('{m}', spec.month || 5);
+      var s = '<rect x="10" y="6" width="238" height="22" rx="4" fill="#7C583B"/>' +
+        '<text x="129" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">' + esc(ymTxt) + '</text>';
+      for (var i = 0; i < 7; i++) {
+        s += '<text x="' + (27 + i * 34) + '" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="' + (i === 0 ? '#DC2626' : '#334155') + '">' + esc(wds[i]) + '</text>';
+      }
+      var row = 0, col = fw;
+      for (var d = 1; d <= days; d++) {
+        s += '<text x="' + (27 + col * 34) + '" y="' + (60 + row * 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (col === 0 ? '#DC2626' : '#0F172A') + '">' + d + '</text>';
+        col++;
+        if (col === 7) { col = 0; row++; }
+      }
+      var ch = 66 + (row + 1) * 19;
+      return '<svg viewBox="0 0 258 ' + ch + '" width="248" height="' + ch + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 5. Compass 4-dir / 8-dir grid map & bus route
+    if (k === 'grid_map_4dir' || k === 'grid_map_8dir' || k === 'bus_route_8dir') {
+      var grid = spec.grid || [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      var arrow = spec.northArrow || 'up';
+      var rot = arrow === 'left' ? -90 : (arrow === 'up_left' ? -45 : (arrow === 'right' ? 90 : (arrow === 'down' ? 180 : 0)));
+      var s = '<g transform="translate(278,34) rotate(' + rot + ')"><circle cx="0" cy="0" r="18" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/><path d="M0 -13 L5 2 L0 -1 L-5 2 Z" fill="#DC2626"/><text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400E">' + esc(L.north) + '</text></g>';
+      if (k === 'bus_route_8dir' && Array.isArray(spec.stops)) {
+        var pts = spec.stops.map(function (st) { return [40 + st.pos[0] * 85, 28 + st.pos[1] * 42, st.name]; });
+        for (var i = 0; i < pts.length - 1; i++) {
+          s += '<line x1="' + pts[i][0] + '" y1="' + pts[i][1] + '" x2="' + pts[i + 1][0] + '" y2="' + pts[i + 1][1] + '" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="4,2"/>';
+        }
+        pts.forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#0284C7"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">' + esc(p[2]) + '</text>';
+        });
+        return '<svg viewBox="0 0 310 135" width="300" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 0; c < grid[r].length; c++) {
+          var gx = 12 + c * 80, gy = 10 + r * 38;
+          var txt = String(grid[r][c] || '');
+          var fsz = txt.length > 9 ? 8 : (txt.length > 6 ? 9 : 10.5);
+          s += '<rect x="' + gx + '" y="' + gy + '" width="74" height="32" rx="6" fill="#FFFDF9" stroke="#94A3B8" stroke-width="1.3"/>' +
+            '<text x="' + (gx + 37) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="800" fill="#0F172A">' + esc(txt) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 310 132" width="304" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 6. Bar chart / Compound bar chart / Pictogram
+    if (k === 'bar_chart' || k === 'compound_bar_chart' || k === 'pictogram_1to1') {
+      var items = spec.items || [];
+      var title = spec.title || '';
+      var s = '<text x="160" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(title) + '</text>';
+      if (k === 'pictogram_1to1') {
+        var ph = 32 + items.length * 22;
+        items.forEach(function (it, idx) {
+          var y = 34 + idx * 22;
+          var lb = String(it.label || '');
+          s += '<text x="74" y="' + y + '" text-anchor="end" font-size="' + (lb.length > 8 ? 8.5 : 10) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+          for (var j = 0; j < Math.min(12, it.count || 0); j++) {
+            s += '<circle cx="' + (88 + j * 17) + '" cy="' + (y - 3.5) + '" r="5.8" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>';
+          }
+        });
+        return '<svg viewBox="0 0 310 ' + ph + '" width="302" height="' + ph + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'compound_bar_chart') {
+        var maxV = 10;
+        items.forEach(function (it) { maxV = Math.max(maxV, it.v1 || 0, it.v2 || 0, spec.style === 'stacked' ? (it.v1 + it.v2) : 0); });
+        var ser = spec.series || ['A', 'B'];
+        s += '<rect x="175" y="20" width="9" height="9" fill="#2563EB"/><text x="187" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[0]) + '</text>' +
+          '<rect x="245" y="20" width="9" height="9" fill="#F59E0B"/><text x="257" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[1]) + '</text>' +
+          '<line x1="36" y1="32" x2="36" y2="112" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="112" x2="302" y2="112" stroke="#334155" stroke-width="1.4"/>';
+        var bw = 250 / Math.max(1, items.length);
+        items.forEach(function (it, i) {
+          var bx = 46 + i * bw;
+          var h1 = Math.round(((it.v1 || 0) / maxV) * 72);
+          var h2 = Math.round(((it.v2 || 0) / maxV) * 72);
+          if (spec.style === 'stacked') {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="24" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + bx + '" y="' + (112 - h1 - h2) + '" width="24" height="' + h2 + '" fill="#F59E0B"/>';
+          } else {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="14" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + (bx + 16) + '" y="' + (112 - h2) + '" width="14" height="' + h2 + '" fill="#F59E0B"/>';
+          }
+          s += '<text x="' + (bx + 14) + '" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">' + esc(it.label) + '</text>';
+        });
+        return '<svg viewBox="0 0 320 134" width="310" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var mx = 1;
+      items.forEach(function (it) { mx = Math.max(mx, it.value || 0); });
+      s += '<line x1="38" y1="24" x2="38" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="38" y1="108" x2="304" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var stepX = 256 / Math.max(1, items.length);
+      items.forEach(function (it, i) {
+        var x = 48 + i * stepX, bh = Math.round(((it.value || 0) / mx) * 74);
+        var lb = String(it.label || '');
+        s += '<rect x="' + x + '" y="' + (108 - bh) + '" width="' + Math.min(28, stepX - 14) + '" height="' + bh + '" rx="2" fill="#0284C7"/>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="' + (104 - bh) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">' + it.value + '</text>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="122" text-anchor="middle" font-size="' + (lb.length > 7 ? 8 : 9) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 7. Line chart & Travel graph
+    if (k === 'line_chart' || k === 'travel_graph') {
+      var pts = k === 'travel_graph'
+        ? (spec.points || []).map(function (p) { return { label: p[0], value: p[1] }; })
+        : (spec.items || []);
+      var mx = 1;
+      pts.forEach(function (p) { mx = Math.max(mx, p.value || 0); });
+      var s = '<text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>' +
+        '<line x1="36" y1="24" x2="36" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="108" x2="302" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var coords = pts.map(function (p, i) {
+        var x = 44 + (pts.length > 1 ? i * (248 / (pts.length - 1)) : 0);
+        var y = 108 - ((p.value || 0) / mx) * 76;
+        return [x, y, p.label, p.value];
+      });
+      s += '<polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="' + coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + '"/>';
+      coords.forEach(function (c) {
+        s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.4" fill="#DC2626"/>' +
+          '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F172A">' + c[3] + '</text>' +
+          '<text x="' + c[0].toFixed(1) + '" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">' + esc(c[2]) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 8. Pie chart (pct or angles)
+    if (k === 'pie_chart' || k === 'pie_chart_angles') {
+      var slices = spec.slices || [];
+      var cols = ['#3B82F6', '#F59E0B', '#10B981', '#EC4899', '#8B5CF6'];
+      var cx = 74, cy = 66, r = 46, cur = -90;
+      var s = '<text x="155" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>';
+      slices.forEach(function (sl, idx) {
+        var sweep = sl.deg != null ? sl.deg : (sl.pct * 3.6);
+        var a1 = cur * Math.PI / 180, a2 = (cur + sweep) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="' + cols[idx % cols.length] + '" stroke="#FFF" stroke-width="1.4"/>';
+        var ly = 32 + idx * 18;
+        s += '<rect x="142" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + cols[idx % cols.length] + '"/>' +
+          '<text x="157" y="' + ly + '" font-size="10" font-weight="800" fill="#1E293B">' + esc(sl.label) + ' ' + (sl.deg != null ? (sl.deg + '°') : (sl.pct + '%')) + '</text>';
+        cur += sweep;
+      });
+      return '<svg viewBox="0 0 310 124" width="300" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 9. Measuring cups & Displacement
+    if (k === 'measuring_cup' || k === 'measuring_cup_compare' || k === 'measuring_cup_multi' || k === 'displacement_cup') {
+      function cup(x, maxMl, wMl, lbl) {
+        var h = Math.round(Math.min(1, wMl / maxMl) * 66);
+        return '<rect x="' + x + '" y="24" width="58" height="72" rx="3" fill="#FFF" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="' + (x + 1.5) + '" y="' + (95 - h) + '" width="55" height="' + h + '" fill="#7DD3FC" opacity="0.85"/>' +
+          '<text x="' + (x + 29) + '" y="18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">' + esc(lbl || (maxMl + ' mL')) + '</text>' +
+          '<text x="' + (x + 29) + '" y="' + (92 - h) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">' + wMl + ' mL</text>';
+      }
+      if (k === 'measuring_cup') {
+        return '<svg viewBox="0 0 140 108" width="136" height="104" xmlns="http://www.w3.org/2000/svg">' + cup(41, spec.maxMl || 500, spec.waterMl || 350, (spec.maxMl || 500) + ' mL ' + L.cup) + '</svg>';
+      }
+      if (k === 'displacement_cup') {
+        return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          cup(22, spec.maxMl || 1000, spec.beforeMl || 450, L.before) +
+          '<text x="115" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#64748B">→</text>' +
+          cup(142, spec.maxMl || 1000, spec.afterMl || 790, L.after.replace('{n}', spec.itemCount || 1)) + '</svg>';
+      }
+      if (k === 'measuring_cup_compare') {
+        return '<svg viewBox="0 0 230 110" width="224" height="106" xmlns="http://www.w3.org/2000/svg">' +
+          cup(26, spec.cupA.maxMl, spec.cupA.waterMl, spec.cupA.name) +
+          cup(136, spec.cupB.maxMl, spec.cupB.waterMl, spec.cupB.name) + '</svg>';
+      }
+      var cs = (spec.cups || []).map(function (c, i) { return cup(28 + i * 86, c.maxMl, c.waterMl, L.cup + ' ' + (i + 1)); }).join('');
+      return '<svg viewBox="0 0 210 108" width="204" height="104" xmlns="http://www.w3.org/2000/svg">' + cs + '</svg>';
+    }
+
+    // 10. Circles, Semicircles, Quarter-circles, Annulus, Square-minus-circle
+    if (k === 'semicircle_perimeter' && H.SVG) return H.SVG.semiOrTrack('semi_d', spec.diameterM || 28, 0, 'm');
+    if (k === 'quarter_circle_perimeter' && H.SVG) return H.SVG.semiOrTrack('quarter', spec.radiusCm || 10, 0, 'cm');
+    if (k === 'concentric_ring_area' && H.SVG) return H.SVG.ringOrSquare('ring', spec.outerRCm || 10, spec.innerRCm || 6, 'm');
+    if (k === 'square_minus_circle_corners' && H.SVG) return H.SVG.ringOrSquare('sq_minus_c', spec.squareSideCm || 20, 0, 'cm');
+    if (k === 'circle_parts' && H.SVG) return H.SVG.circle(spec.radiusCm || 8, false, 'cm');
+
+    // 11. Balance scale / symbols
+    if (k === 'balance_scale' || k === 'balance_symbols') {
+      var lTxt = k === 'balance_scale'
+        ? (spec.left[0].count + ' × ' + spec.left[0].item)
+        : (spec.left.count + ' ' + L.pcs + ' ' + spec.left.symbol);
+      var rTxt = k === 'balance_scale'
+        ? (spec.rightWeightsG || []).map(function (w) { return w + 'g'; }).join(' + ')
+        : (spec.right.count + ' ' + L.pcs + ' ' + spec.right.symbol);
+      return '<svg viewBox="0 0 280 94" width="272" height="92" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="140,48 124,84 156,84" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>' +
+        '<line x1="36" y1="48" x2="244" y2="48" stroke="#1E293B" stroke-width="3"/>' +
+        '<rect x="20" y="20" width="96" height="26" rx="6" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/>' +
+        '<text x="68" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">' + esc(lTxt) + '</text>' +
+        '<rect x="156" y="20" width="112" height="26" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>' +
+        '<text x="212" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A">' + esc(rTxt) + '</text>' +
+      '</svg>';
+    }
+
+    // 12. Fraction grids & Decimal hundred grid
+    if (k === 'fraction_grid' || k === 'equivalent_fraction_bars' || k === 'decimal_hundred_grid' || k === 'fraction_grid_diagonal') {
+      if (k === 'fraction_grid') {
+        var r = spec.rows || 2, c = spec.cols || 5, sh = spec.shaded || 3, cells = '';
+        for (var i = 0; i < r * c; i++) {
+          var rx = 20 + (i % c) * 34, ry = 14 + Math.floor(i / c) * 34;
+          cells += '<rect x="' + rx + '" y="' + ry + '" width="34" height="34" fill="' + (i < sh ? '#60A5FA' : '#FFFFFF') + '" stroke="#1E293B" stroke-width="1.5"/>';
+        }
+        return '<svg viewBox="0 0 ' + (40 + c * 34) + ' ' + (28 + r * 34) + '" width="205" height="94" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+      }
+      if (k === 'equivalent_fraction_bars') {
+        var s = '';
+        [spec.bar1, spec.bar2].forEach(function (b, row) {
+          var bw = 200 / b.parts;
+          for (var i = 0; i < b.parts; i++) {
+            s += '<rect x="' + (24 + i * bw).toFixed(1) + '" y="' + (14 + row * 36) + '" width="' + bw.toFixed(1) + '" height="24" fill="' + (i < b.shaded ? '#38BDF8' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+          }
+        });
+        return '<svg viewBox="0 0 248 84" width="242" height="82" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'decimal_hundred_grid') {
+        var wg = spec.wholeGrids || 2, shH = spec.shadedHundredths || 6, s = '';
+        for (var g = 0; g < wg; g++) {
+          s += '<rect x="' + (14 + g * 72) + '" y="14" width="60" height="60" fill="#2563EB" stroke="#1E293B" stroke-width="1.6"/>' +
+            '<text x="' + (44 + g * 72) + '" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">1</text>';
+        }
+        var gx = 14 + wg * 72;
+        s += '<rect x="' + gx + '" y="14" width="60" height="60" fill="#FFF" stroke="#1E293B" stroke-width="1.6"/>';
+        for (var i = 0; i < shH; i++) {
+          s += '<rect x="' + (gx + (i % 10) * 6) + '" y="' + (14 + Math.floor(i / 10) * 6) + '" width="6" height="6" fill="#2563EB"/>';
+        }
+        for (var l = 1; l < 10; l++) {
+          s += '<line x1="' + (gx + l * 6) + '" y1="14" x2="' + (gx + l * 6) + '" y2="74" stroke="#CBD5E1" stroke-width="0.6"/>' +
+               '<line x1="' + gx + '" y1="' + (14 + l * 6) + '" x2="' + (gx + 60) + '" y2="' + (14 + l * 6) + '" stroke="#CBD5E1" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 ' + (gx + 76) + ' 88" width="230" height="86" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var s3 = '';
+      for (var i = 0; i < 9; i++) {
+        var cx = 24 + (i % 3) * 32, cy = 10 + Math.floor(i / 3) * 32;
+        s3 += '<rect x="' + cx + '" y="' + cy + '" width="32" height="32" fill="' + (i < (spec.fullCells || 3) ? '#60A5FA' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+      }
+      s3 += '<polygon points="24,42 56,42 24,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>' +
+        '<polygon points="56,42 88,42 56,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>';
+      return '<svg viewBox="0 0 144 114" width="138" height="110" xmlns="http://www.w3.org/2000/svg">' + s3 + '</svg>';
+    }
+
+    // 13. Polygons & Area
+    if (k === 'parallelogram_area' || k === 'parallelogram_find_base' || k === 'parallelogram_find_h' || k === 'parallelogram_alg_area' || k === 'parallelogram_sides') {
+      var bLbl = spec.baseCm ? (spec.baseCm + ' cm') : (spec.baseM ? (spec.baseM + ' m') : (spec.ab ? ('AB=' + spec.ab + ' cm') : (L.base + ' = ?')));
+      var hLbl = spec.heightCm ? (spec.heightCm + ' cm') : (spec.heightM ? (spec.heightM + ' m') : (spec.heightExpr ? (spec.heightExpr + ' m') : ''));
+      var sLbl = spec.slantCm ? (spec.slantCm + ' cm') : (spec.slantM ? (spec.slantM + ' m') : (spec.bc ? ('BC=' + spec.bc + ' cm') : ''));
+      return '<svg viewBox="0 0 240 112" width="232" height="108" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="54,22 204,22 174,88 24,88" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+        (hLbl ? '<line x1="54" y1="22" x2="54" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/><rect x="54" y="78" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.4"/><text x="72" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hLbl) + '</text>' : '') +
+        '<text x="100" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + esc(bLbl) + '</text>' +
+        (sLbl ? '<text x="200" y="62" font-size="10.5" font-weight="800" fill="#475569">' + esc(sLbl) + '</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'obtuse_triangle_ext_height' || k === 'triangle_area_basic') {
+      var bT = (spec.baseCm || 25) + ' cm', hT = (spec.heightCm || 24) + ' cm';
+      if (k === 'obtuse_triangle_ext_height') {
+        return '<svg viewBox="0 0 260 114" width="250" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="44,20 130,86 236,86" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="44" y1="86" x2="130" y2="86" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>' +
+          '<line x1="44" y1="20" x2="44" y2="86" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+          '<rect x="44" y="76" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.3"/>' +
+          '<text x="22" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(hT) + '</text>' +
+          '<text x="87" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">' + (spec.extCm || 20) + ' cm</text>' +
+          '<text x="183" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 220 110" width="212" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="104,18 28,88 192,88" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+        '<line x1="104" y1="18" x2="104" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+        '<text x="128" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hT) + '</text>' +
+        '<text x="110" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+      '</svg>';
+    }
+    if (k === 'trapezium_area' || k === 'trapezium_shaded_tri_height' || k === 'isosceles_trapezium' || k === 'isosceles_trapezium_alg') {
+      var u = spec.topM ? 'm' : 'cm';
+      var topV = (spec.topM || spec.topCm || 12) + ' ' + u;
+      var botV = (spec.bottomM || spec.bottomCm || (spec.topCm && spec.bottomRatio ? '?' : 18)) + (spec.bottomRatio ? '' : (' ' + u));
+      var hV = spec.heightM ? (spec.heightM + ' m') : (spec.heightCm ? (spec.heightCm + ' cm') : '');
+      return '<svg viewBox="0 0 240 114" width="232" height="110" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="62,24 178,24 212,88 28,88" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>' +
+        (k === 'trapezium_shaded_tri_height' ? '<polygon points="62,24 212,88 28,88" fill="#93C5FD" opacity="0.65" stroke="#1D4ED8" stroke-width="1.4"/><text x="112" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#1E3A8A">' + esc(L.shaded) + ' ' + spec.triAreaCm2 + ' cm²</text>' : '') +
+        (hV ? '<line x1="62" y1="24" x2="62" y2="88" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="82" y="60" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hV) + '</text>' : '') +
+        '<text x="120" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.top) + ' ' + esc(topV) + '</text>' +
+        '<text x="120" y="105" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.bottom) + ' ' + esc(botV) + '</text>' +
+        (spec.legExpr ? '<text x="34" y="58" font-size="11" font-weight="800" fill="#DC2626">' + esc(spec.legExpr) + ' cm</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'staircase_perimeter' || k === 'concaved_u_perimeter' || k === 'composite_l_area' || k === 'hollow_frame_area' || k === 'overlapping_rects_cross') {
+      if (k === 'staircase_perimeter') {
+        return '<svg viewBox="0 0 210 116" width="202" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 48 16 L 106 16 L 106 44 L 146 44 L 146 68 L 178 68 L 178 96 L 48 96 Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="24" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalH || 24) + ' cm</text>' +
+          '<text x="113" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalW || 18) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'concaved_u_perimeter') {
+        return '<svg viewBox="0 0 220 116" width="212" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 38 18 L 86 18 L 86 48 L 134 48 L 134 18 L 182 18 L 182 96 L 38 96 Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="18" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerW || 14) + ' cm</text>' +
+          '<text x="110" y="111" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerL || 20) + ' cm</text>' +
+          '<text x="110" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">' + esc(L.depth) + ' ' + (spec.cutDepth || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'overlapping_rects_cross') {
+        return '<svg viewBox="0 0 180 116" width="174" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="44" width="128" height="28" fill="#93C5FD" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="10" width="28" height="96" fill="#FDE68A" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="44" width="28" height="28" fill="#86EFAC" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="164" y="62" font-size="10" font-weight="800" fill="#0F172A">' + (spec.rectWid || 2) + '</text>' +
+        '</svg>';
+      }
+      if (k === 'hollow_frame_area') {
+        return '<svg viewBox="0 0 210 114" width="202" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="35" y="16" width="140" height="80" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>' +
+          '<rect x="65" y="34" width="80" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="105" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.outerL + ' × ' + spec.outerW + ' cm</text>' +
+          '<text x="105" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">' + spec.innerL + ' × ' + spec.innerW + ' cm</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 210 110" width="202" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="36" y="18" width="84" height="60" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>' +
+        '<rect x="120" y="30" width="48" height="48" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>' +
+        '<text x="78" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectA[0] + '×' + spec.rectA[1] + '</text>' +
+        '<text x="144" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectB[0] + '×' + spec.rectB[1] + '</text>' +
+      '</svg>';
+    }
+
+    // 14. Reflex angle / Angle compare
+    if (k === 'reflex_angle_measure' || k === 'angle_compare') {
+      if (k === 'reflex_angle_measure') {
+        return '<svg viewBox="0 0 200 112" width="194" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="100" y1="60" x2="166" y2="60" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<line x1="100" y1="60" x2="64" y2="18" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<path d="M 128 60 A 28 28 0 1 1 82 38" fill="none" stroke="#DC2626" stroke-width="2.2"/>' +
+          '<text x="100" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.reflex) + ' ' + esc(spec.label || 'PQR') + ' (' + esc(L.inner) + ' ' + (spec.innerDeg || 115) + '°)</text>' +
+        '</svg>';
+      }
+      var angs = spec.angles || [{ label: 'A', deg: 55 }, { label: 'B', deg: 125 }, { label: 'C', deg: 90 }];
+      var s = angs.map(function (a, i) {
+        var x = 44 + i * 96, y = 74, rad = a.deg * Math.PI / 180, len = i === 0 ? 44 : 34;
+        return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(rad)).toFixed(1) + '" y2="' + (y - len * Math.sin(rad)).toFixed(1) + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="' + (x + 12) + '" y="94" font-size="11" font-weight="800" fill="#0F172A">' + esc(L.angle) + ' ' + esc(a.label) + '</text>';
+      }).join('');
+      return '<svg viewBox="0 0 300 104" width="292" height="100" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 15. Cube net / Circles
+    if (k === 'cube_net_opposite_face' || k === 'paper_cut_cube_net') {
+      var sz = 28, ox = 60, oy = 14;
+      var lb = spec.labels || { top: 'A', row: ['B', 'C', 'D', 'E'], bottom: 'F' };
+      var cells = [[1, 0, lb.top], [0, 1, lb.row[0]], [1, 1, lb.row[1]], [2, 1, lb.row[2]], [3, 1, lb.row[3]], [1, 2, lb.bottom]];
+      var s = cells.map(function (c) {
+        var x = ox + c[0] * sz, y = oy + c[1] * sz;
+        return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#E0F2FE" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="' + (x + sz / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0F172A">' + esc(k === 'paper_cut_cube_net' ? '' : c[2]) + '</text>';
+      }).join('');
+      if (k === 'paper_cut_cube_net') {
+        s = '<rect x="44" y="8" width="150" height="96" fill="#FFFDF9" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,2"/>' + s +
+          '<text x="119" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#78350F">' + esc(L.card) + '</text>';
+        return '<svg viewBox="0 0 240 124" width="234" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+    if (k === 'four_overlapping_circles_line' || k === 'square_four_circles' || k === 'rect_two_circles' || k === 'three_tangent_circles_triangle' || k === 'nested_3_circles_in_square') {
+      if (k === 'four_overlapping_circles_line') {
+        var s = '';
+        for (var i = 0; i < 4; i++) {
+          var cx = 56 + i * 38;
+          s += '<circle cx="' + cx + '" cy="52" r="38" fill="none" stroke="#0284C7" stroke-width="2"/><circle cx="' + cx + '" cy="52" r="2.5" fill="#DC2626"/>';
+        }
+        s += '<line x1="18" y1="98" x2="208" y2="98" stroke="#1E293B" stroke-width="1.6"/><text x="113" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">AB = ' + (spec.totalLenCm || 80) + ' cm</text>';
+        return '<svg viewBox="0 0 226 118" width="220" height="114" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'square_four_circles') {
+        return '<svg viewBox="0 0 140 124" width="136" height="120" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="10" width="88" height="88" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="48" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="48" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.eachR) + ' ' + (spec.radiusCm || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'rect_two_circles') {
+        return '<svg viewBox="0 0 200 108" width="194" height="104" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="24" y="14" width="144" height="72" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="60" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="132" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="184" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + (spec.rectWidthBC || 12) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'three_tangent_circles_triangle') {
+        return '<svg viewBox="0 0 220 120" width="212" height="116" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="64" cy="64" r="42" fill="#E0F2FE" opacity="0.65" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="134" cy="64" r="28" fill="#FEF3C7" opacity="0.7" stroke="#D97706" stroke-width="1.6"/>' +
+          '<circle cx="116" cy="24" r="16" fill="#DCFCE7" opacity="0.75" stroke="#16A34A" stroke-width="1.6"/>' +
+          '<polygon points="64,64 134,64 116,24" fill="none" stroke="#DC2626" stroke-width="2"/>' +
+          '<text x="64" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">X</text>' +
+          '<text x="134" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Y</text>' +
+          '<text x="116" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Z</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 140 120" width="136" height="116" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="24" y="10" width="92" height="92" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+        '<circle cx="70" cy="56" r="46" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+        '<circle cx="93" cy="56" r="23" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+        '<circle cx="104.5" cy="56" r="11.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>' +
+        '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.smallR) + ' ' + (spec.smallRadiusCm || 3) + ' cm</text>' +
+      '</svg>';
+    }
+
+    // 16. Clean schematic fallback
+    var labelParts = [];
+    Object.keys(spec).forEach(function (key) {
+      if (key === 'kind') return;
+      var v = spec[key];
+      if (typeof v === 'string' || typeof v === 'number') labelParts.push(key + ': ' + v);
+    });
+    return '<svg viewBox="0 0 280 54" width="272" height="52" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="4" y="4" width="272" height="46" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,3"/>' +
+      '<text x="140" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">' + esc(L.diag) + ' (' + esc(k) + ')</text>' +
+      '<text x="140" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">' + esc(labelParts.slice(0, 4).join(' | ')) + '</text>' +
+    '</svg>';
+  }
+
+  H.SVG_EXAM = { render: renderExamSvg };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS;
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  var B = root.LM_MATH_BANKS_BY_LANG["nl"] = root.LM_MATH_BANKS_BY_LANG["nl"] || {};
+  B["P3"] = B["P3"] || {};
+  var ADDON = {"MATH-P3-01-NUM5D":[[1,"Schrijf \"60028\" in woorden: ______","zestigduizend achtentwintig",[],"Het cijfer van de tienduizendtallen is 6 (zestigduizend), de duizendtallen en honderdtallen zijn beide 0, en de tientallen en eenheden vormen achtentwintig, dus je leest het als \"zestigduizend achtentwintig\". | Opmerking bij het nakijken: Een spelfout of verkeerde spaties levert 0 punten op.","fill","Getallen met opeenvolgende nullen ertussenin lezen en schrijven",null],[1,"Schrijf \"drieënnegentigduizend veertig\" in cijfers: ______","93040",[],"9 op de plaats van de tienduizendtallen, 3 bij de duizendtallen, 0 bij de honderdtallen, 4 bij de tientallen en 0 bij de eenheden geeft 93040. | Opmerking bij het nakijken: 0 punten als een cijfer fout is.","fill","Nullen in het midden en aan het eind bij het schrijven van cijfers",null],[1,"In het getal \"74815\": (a) staat het cijfer \"4\" op de plaats van de ______; (b) heeft het cijfer \"7\" de waarde ______.","(a) duizendtallen; (b) 70000",[],"Van rechts naar links zijn de plaatsen: eenheden, tientallen, honderdtallen, duizendtallen en tienduizendtallen. \"4\" staat op de plaats van de duizendtallen; \"7\" staat op de plaats van de tienduizendtallen en heeft de waarde 70000. | Opmerking bij het nakijken: Bij (b) levert \"tienduizendtallen\" in plaats van \"70000\" 0 punten op.","fill","Onderscheid maken tussen plaatsnaam en getalwaarde",null],[1,"Welk van de volgende getallen heeft een \"8\" op de plaats van de tienduizendtallen en een \"0\" op de plaats van de honderdtallen?","83045",["80345","38045","83405"],"83045 heeft een 8 bij de tienduizendtallen en een 0 bij de honderdtallen; 80345 heeft een 0 bij de duizendtallen; 38045 heeft een 3 bij de tienduizendtallen; 83405 heeft een 0 bij de tientallen. | Opmerking bij het nakijken: Ken punten toe voor 83045.","mc","Getallen filteren op twee voorwaarden voor plaatswaarde",null],[1,"Zet de volgende getallen in oplopende volgorde (alles moet goed zijn): 76420, 9986, 76240, 78015","9986 < 76240 < 76420 < 78015",[],"Vergelijk eerst het aantal cijfers: het 4-cijferige getal 9986 is het kleinst. Vergelijk daarna de duizendtallen en honderdtallen van de drie 5-cijferige getallen: 76240 < 76420 < 78015. | Opmerking bij het nakijken: Alles moet goed zijn; een veelgemaakte fout is alleen naar het eerste cijfer \"9\" kijken en 9986 als grootste plaatsen.","fill","4-cijferige afleider bij het ordenen van 5-cijferige getallen; alles-of-niets",null],[1,"Lees het telraam af en schrijf het afgebeelde getal op:\n(a) In cijfers: ______; (b) In woorden: ______.","(a) 40520; (b) veertigduizend vijfhonderdtwintig",[],"Tienduizendtallen: 4, duizendtallen: 0, honderdtallen: 5, tientallen: 2, eenheden: 0, dat geeft 40520, gelezen als \"veertigduizend vijfhonderdtwintig\". | Opmerking bij het nakijken: (a) en (b) zijn elk de helft van de punten waard.","fill","Nul als plaatsaanduiding op een telraam met 5 staven",{"kind":"abacus_5col","columns":["TD","D","H","T","E"],"beads":[4,0,5,2,0]}],[2,"Tel terug volgens het patroon en vul de ontbrekende getallen in: 50002, 50001, 50000, ______, ______, ______","49999, 49998, 49997",[],"Trek telkens 1 af; 50000 min 1 gaat over het tienduizendtal heen naar 49999, gevolgd door 49998 en 49997. | Opmerking bij het nakijken: Alles moet goed zijn; veelgemaakte fouten zijn 59999 of 4999.","fill","Terugtellen over tienduizendtallen en duizendtallen met lenen",null],[2,"Gebruik de cijferkaartjes \"0, 3, 5, 7, 8\" elk één keer om het kleinste even 5-cijferige getal te maken: ______","30578",[],"Het cijfer van de tienduizendtallen mag geen 0 zijn, dus kies het kleinste cijfer ongelijk aan nul: 3. Het cijfer van de eenheden moet even zijn: 0 op de eenheden geeft 35780, wat groter is dan 8 op de eenheden en 0 bij de duizendtallen zetten, wat 30578 geeft. | Opmerking bij het nakijken: 35780 of 03578 levert 0 punten op.","fill","0 mag niet op de tienduizendtallen staan; voorwaarde voor even eenheden",null],[2,"Gebruik de cijferkaartjes \"0, 2, 4, 6, 9\" om een oneven 5-cijferig getal te maken dat groter is dan 60000 en kleiner dan 62000: ______","60249 (of 60429)",[],"Om groter dan 60000 en kleiner dan 62000 te zijn, moet het tienduizendtal 6 zijn en het duizendtal 0. Voor een oneven 5-cijferig getal moet de eenheid het enige oneven cijfer zijn, namelijk 9. De overige cijfers 2 en 4 komen op de honderdtallen en tientallen, wat 60249 of 60429 oplevert. | Opmerking bij het nakijken: Ken punten toe voor zowel 60249 als 60429.","fill","Bereikvoorwaarde gecombineerd met voorwaarde voor oneven getal",null],[3,"Met lucifers worden aaneengeschakelde gelijkzijdige driehoeken gelegd: Figuur 1 gebruikt 3 lucifers, Figuur 2 gebruikt 5 lucifers, Figuur 3 gebruikt 7 lucifers en Figuur 4 gebruikt 9 lucifers. Volgens dit patroon zijn voor Figuur 8 in totaal ______ lucifers nodig.","17",[],"Elke extra driehoek heeft slechts 2 extra lucifers nodig (1 zijde wordt gedeeld). Figuur n heeft 2 × n + 1 lucifers nodig, dus Figuur 8 heeft 2 × 8 + 1 = 17 lucifers nodig. | Opmerking bij het nakijken: Het antwoord 3 × 8 = 24 levert 0 punten op.","fill","Redeneren met een getalpatroon en gedeelde zijden",{"kind":"matchstick_triangles","figures":[1,2,3,4],"sticksPerFig":[3,5,7,9]}],[1,"Vul de juiste getallen in op de open plekken: 42059 = 40000 + ______ + 50 + ______","2000, 9",[],"42059 bestaat uit 4 tienduizendtallen, 2 duizendtallen, 5 tientallen en 9 eenheden, dus de ontbrekende getallen zijn 2000 en 9. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Uitgebreide schrijfwijze van een 5-cijferig getal",null],[2,"Gebruik de cijferkaartjes \"0, 2, 4, 7, 9\" elk één keer om het grootste oneven 5-cijferige getal te maken: ______","94207",[],"Om het getal zo groot mogelijk te maken, zet je het grootste cijfer 9 op de tienduizendtallen. Omdat de eenheden oneven moeten zijn, bewaar je het kleinere oneven cijfer 7 voor de eenheden en zet je 4, 2, 0 van groot naar klein op de duizendtallen, honderdtallen en tientallen, wat 94207 oplevert. | Opmerking bij het nakijken: 74209 schrijven of de oneven voorwaarde negeren (97420) levert 0 punten op.","fill","Het grootste oneven 5-cijferige getal vormen met vijf kaartjes",null]],"MATH-P3-02-EST4D":[[1,"3867 + 2594 = ?","6461",[],"Tel kolom voor kolom op vanaf de eenheden met onthouden: 3867 + 2594 = 6461. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","4-cijferig optellen met opeenvolgend onthouden",null],[1,"5003 - 1768 = ?","3235",[],"Trek af met opeenvolgend lenen over nullen heen: 5003 - 1768 = 3235. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord; leerlingen vergeten vaak om de honderdtallen en tientallen na het lenen te verlagen.","fill","Aftrekken over opeenvolgende nullen in het midden",null],[1,"1425 - 678 - 349 = ?","398",[],"Reken van links naar rechts: 1425 - 678 = 747; 747 - 349 = 398. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Herhaald aftrekken met lenen",null]],"MATH-P3-03-MUL1":[[1,"408 × 7 = ?","2856",[],"Eenheden: 8 × 7 = 56 (5 onthouden); tientallen: 0 × 7 + 5 = 5; honderdtallen: 4 × 7 = 28, dat geeft 2856. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","3-cijferig keer 1-cijferig getal met een nul in het midden",null],[1,"7000 × 6 = ?","42000",[],"7 × 6 = 42, plak daarna 3 nullen erachter om 42000 te krijgen. | Opmerking bij het nakijken: Te weinig of te veel nullen levert 0 punten op.","fill","Een veelvoud van 1000 vermenigvuldigen met een 1-cijferig getal",null]],"MATH-P3-04-DIV1":[[1,"856 ÷ 8 = ?","107",[],"Honderdtallen: 8 ÷ 8 = 1; tientallen: 5 kan niet door 8 worden gedeeld, dus schrijf 0; 56 ÷ 8 = 7. Het quotiënt is 107. | Opmerking bij het nakijken: De veelgemaakte fout 17 (de 0 bij de tientallen weglaten) levert 0 punten op.","fill","De nul in het midden van het quotiënt vergeten",null],[1,"619 ÷ 6 = ? (Geef het quotiënt en de rest)","103 … 1",[],"600 ÷ 6 = 100; 19 ÷ 6 = 3 rest 1, dus 619 ÷ 6 = 103 … 1. | Opmerking bij het nakijken: Zowel het quotiënt als de rest moeten juist zijn; de 0 in het quotiënt weglaten (13 … 1) levert 0 punten op.","fill","Notatie van delen met rest",null],[2,"Welke van de volgende delingen heeft \"geen rest\"?","512 ÷ 8",["314 ÷ 5","429 ÷ 4","265 ÷ 3"],"512 ÷ 8 = 64 (gaat precies op); 314 ÷ 5 heeft rest 4; 429 ÷ 4 heeft rest 1; 265 ÷ 3 heeft rest 1. | Opmerking bij het nakijken: Ken punten toe voor 512 ÷ 8.","mc","Deelbaarheid en rest nul controleren",null],[3,"In de deling \"★ ÷ 7 = 28 … ▲\", als de rest ▲ het grootst mogelijke hele getal is, dan is het deeltal ★ = ______.","202",[],"De rest moet kleiner zijn dan de deler 7, dus de grootste rest is ▲ = 6. Het deeltal is ★ = 28 × 7 + 6 = 196 + 6 = 202. | Opmerking bij het nakijken: 7 als rest gebruiken om 203 te krijgen levert 0 punten op.","fill","Het grootste deeltal vinden via rest < deler",null],[2,"Elke bladzijde van een postzegelalbum biedt plaats aan hoogstens 8 postzegels. Anson wil alle 139 postzegels in het album stoppen. Hoeveel bladzijden heeft hij minstens nodig? (Schrijf de berekening, het antwoord en een slotzin op)","18 bladzijden",[],"139 ÷ 8 = 17 (bladzijden) … 3 (postzegels)\nVoor de overgebleven 3 postzegels is nog 1 extra bladzijde nodig: 17 + 1 = 18 (bladzijden)\nHij heeft minstens 18 bladzijden nodig. | Opmerking bij het nakijken: Berekening 139 ÷ 8 = 17 … 3 (1 punt), 1 bladzijde optellen en slotzin voor 18 bladzijden (2 punten); alleen 17 bladzijden antwoorden verliest de antwoordpunten.","word","Logica bij rest: naar boven afronden (minstens nodig)",null],[2,"Een knutseljuf knipt een lint van 1 m in korte stukjes van elk 8 cm. Er kunnen hoogstens ______ stukjes worden geknipt, en er blijft ______ cm lint over.","12, 4",[],"Zet eerst om naar dezelfde eenheid: 1 m = 100 cm; 100 ÷ 8 = 12 (stukjes) … 4 (cm). De resterende 4 cm is niet genoeg voor nog een stukje. | Opmerking bij het nakijken: Alles moet goed zijn; vergeten om 1 m naar 100 cm om te rekenen is een veelgemaakte fout.","fill","Logica bij rest: naar beneden afronden met eenheidsomrekening (m naar cm)",null],[3,"De tekenjuf heeft 189 kleurpotloden. Nadat ze die eerlijk over 8 groepjes heeft verdeeld, geeft ze alle overgebleven kleurpotloden aan Groepje 1. Hoeveel kleurpotloden heeft Groepje 1 in totaal? ______","28",[],"189 ÷ 8 = 23 (potloden) … 5 (potloden). Groepje 1 krijgt 23 potloden plus de overgebleven 5 potloden: 23 + 5 = 28 potloden. | Opmerking bij het nakijken: Alleen het quotiënt 23 of de rest 5 geven levert 0 punten op.","fill","Logica bij rest: alle overgebleven spullen aan één groep geven",null],[1,"Een fruitteler verpakt 144 peren in zakken van elk 6 peren, en doet vervolgens elke 4 zakken in een doos. Hoeveel dozen heeft de fruitteler in totaal nodig? (Schrijf de berekening, het antwoord en een slotzin op)","6 dozen",[],"Aantal benodigde dozen: 144 ÷ 6 ÷ 4 = 24 ÷ 4 = 6 (dozen)\nDe fruitteler heeft in totaal 6 dozen nodig. | Opmerking bij het nakijken: Zowel 144 ÷ 6 ÷ 4 als 144 ÷ (6 × 4) wordt goedgekeurd; een onjuiste berekening levert 0 punten op.","word","Tweestapsverpakking met herhaald delen",null],[2,"Een kermiskraam biedt een \"Groep van 4-actie voor $76\". Jayden en 3 klasgenoten spelen het spel samen. Gemiddeld moet iedereen $______ betalen.","19",[],"Jayden en 3 klasgenoten zijn samen 1 + 3 = 4 personen, wat past bij de actie voor een groep van 4: 76 ÷ 4 = $19. | Opmerking bij het nakijken: Delen door 3 levert 0 punten op.","fill","Verborgen hoeveelheid: hoofdpersoon plus 3 vrienden",null]],"MATH-P3-05-MIXEDOPS":[[1,"620 - 48 × 9 = ?","188",[],"Vermenigvuldig vóór het aftrekken: 48 × 9 = 432; 620 - 432 = 188. | Opmerking bij het nakijken: Van links naar rechts rekenen als (620 - 48) × 9 levert 0 punten op.","fill","Rekenvolgorde: vermenigvuldigen gaat voor aftrekken",null],[1,"850 - 7 × (134 - 58) = ?","318",[],"Reken eerst uit tussen de haakjes: 134 - 58 = 76; vermenigvuldig daarna: 7 × 76 = 532; trek ten slotte af: 850 - 532 = 318. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Eerst haakjes, daarna vermenigvuldigen",null],[2,"2348 - 3000 + 852 = ?","200",[],"Verplaats de getallen met hun rekenteken zodat je eerst optelt en daarna aftrekt: (2348 + 852) - 3000 = 3200 - 3000 = 200. | Opmerking bij het nakijken: Negatieve getallen worden in groep 5 nog niet behandeld; neem de twee op te tellen getallen samen voordat je 3000 aftrekt.","fill","Termen met hun teken herschikken om negatieve tussenuitkomsten te vermijden",null],[2,"36 × 7 + 64 × 7 = ?","700",[],"Haal de gemeenschappelijke factor 7 buiten haakjes: (36 + 64) × 7 = 100 × 7 = 700. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","De distributieve eigenschap gebruiken om een rond getal te maken",null],[1,"Een tablet kost $4280. Kelvin heeft $1895 gespaard en zijn jongere zus heeft $1460 gespaard. Als ze hun spaargeld samenleggen om deze tablet te kopen, hoeveel geld komen ze dan nog tekort? (Gebruik haakjes om één samengestelde som te schrijven)","$925",[],"Bedrag dat nog nodig is: 4280 - (1895 + 1460) = 4280 - 3355 = 925 (dollar)\nZe komen nog $925 tekort. | Opmerking bij het nakijken: De vraag vereist haakjes; herhaald aftrekken zonder haakjes verliest punten voor de rekenwijze.","word","Haakjes verplicht; het tekort berekenen na het samenvoegen van spaargeld",null],[2,"Sportschoenen kostten oorspronkelijk $385 per paar en zijn nu in de uitverkoop voor $298 per paar. Het basketbalteam koopt 6 paar sportschoenen. Hoeveel goedkoper is dat in totaal? (Gebruik haakjes om de som te schrijven)","$522",[],"Totaal bespaard bedrag: (385 - 298) × 6 = 87 × 6 = 522 (dollar)\nHet is in totaal $522 goedkoper. | Opmerking bij het nakijken: Som (385 - 298) × 6 (1 punt), uitrekening en slotzin (2 punten); de totale actieprijs 298 × 6 berekenen levert 0 punten op.","word","Prijsverschil keer aantal (hoeveel goedkoper); haakjes verplicht",null],[1,"Een keramieken mok kost $58. Een waterkoker kost $45 minder dan 4 keramieken mokken. Hoeveel kost de waterkoker?","$187",[],"Prijs van de waterkoker: 58 × 4 - 45 = 232 - 45 = 187 (dollar)\nDe waterkoker kost $187. | Opmerking bij het nakijken: Ken punten toe voor de juiste som en het juiste antwoord.","word","Gemengd vermenigvuldigen en aftrekken (veelvoud min verschil)",null],[2,"In een kist sinaasappels zitten 54 sinaasappels, dat zijn er 38 meer dan in een kist honingmeloenen. Een fruitwinkel koopt 7 kisten honingmeloenen. Hoeveel honingmeloenen zijn dat in totaal?","112",["266","378","644"],"In een kist sinaasappels zitten er 38 meer dan in een kist honingmeloenen, dus in een kist honingmeloenen zitten er minder: 54 - 38 = 16 meloenen. 7 kisten hebben 16 × 7 = 112 meloenen. | Opmerking bij het nakijken: Ken punten toe voor 112; afleider 644 = (54 + 38) × 7 test de valkuil \"bij 'meer' meteen optellen\".","mc","Omgekeerde vergelijking gecombineerd met vermenigvuldigen",null],[1,"Een schoolaula is verdeeld in 5 vakken, met 125 zitplaatsen in elk vak. Tijdens de ouderavond blijven er 48 lege zitplaatsen over in de aula. Hoeveel ouders zijn er in de aula?","577 ouders",[],"Aantal ouders: 125 × 5 - 48 = 625 - 48 = 577 (ouders)\nEr zijn 577 ouders in de aula. | Opmerking bij het nakijken: Ken punten toe voor de juiste som, het antwoord en de eenheid.","word","Eerst vermenigvuldigen en dan aftrekken om het aantal bezette plaatsen te vinden",null],[2,"Een modelauto kost $95 en is daarmee $25 goedkoper dan een knuffel. Een cadeauwinkel verkoopt gemiddeld 5 knuffels per dag. Hoeveel ontvangt de winkel in één week door de verkoop van knuffels? $______","4200",[],"Een modelauto is $25 goedkoper dan een knuffel, dus een knuffel kost meer: 95 + 25 = $120. Er zitten 7 dagen in één week, dus de totale opbrengst is 120 × 5 × 7 = $4200. | Opmerking bij het nakijken: Veelgemaakte fouten zijn 95 - 25 berekenen of vergeten dat één week 7 dagen telt.","fill","Omgekeerde vergelijking plus verborgen hoeveelheid (7 dagen in een week)",null],[3,"Als ♥ - 18 + 35 = 82, wat is ♥ dan?","65",["47","99","135"],"Reken terug: 82 - 35 = 47; 47 + 18 = 65. Controle: 65 - 18 + 35 = 47 + 35 = 82. | Opmerking bij het nakijken: Ken punten toe voor 65.","mc","Terugrekenen om een symboolvergelijking op te lossen",null],[3,"Frisdrank kost $9 per blikje bij een buurtwinkel, met een actie \"3 halen, 1 gratis erbij\". Papa wil 12 blikjes frisdrank hebben. Wat is het laagste bedrag dat hij moet betalen? $______","81",[],"Elke bundel van \"3 halen, 1 gratis erbij\" geeft 4 blikjes. 12 ÷ 4 = 3 bundels, en papa betaalt maar voor 3 blikjes per bundel, dus hij betaalt voor 3 × 3 = 9 blikjes: 9 × 9 = $81. | Opmerking bij het nakijken: 9 × 12 = 108 antwoorden of slechts 1 blikje aftrekken (99) levert 0 punten op.","fill","Groeperingslogica bij acties van het type \"N halen, 1 gratis erbij\"",null],[1,"(145 + 55) × 6 = ?","1200",[],"Reken eerst uit tussen de haakjes: 145 + 55 = 200; vermenigvuldig daarna met 6: 200 × 6 = 1200. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Optellen tussen haakjes gevolgd door vermenigvuldigen met 1 cijfer",null],[1,"1800 - (1120 + 295) = ?","385",[],"Reken eerst uit tussen de haakjes: 1120 + 295 = 1415; trek daarna af: 1800 - 1415 = 385. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Aftrekken waarbij haakjes eerst worden uitgerekend",null],[1,"Elke doos koekjes bevat 8 pakjes, en elk pakje bevat 15 koekjes. Een supermarkt koopt 5 dozen koekjes. Hoeveel koekjes zijn dat in totaal?","600 koekjes",[],"Totaal aantal koekjes: 15 × 8 × 5 = 15 × 40 = 600 (koekjes)\nEr zijn in totaal 600 koekjes. | Opmerking bij het nakijken: Ken punten toe voor de juiste som; 8 × 5 = 40 samennemen maakt hoofdrekenen makkelijker.","word","Herhaald vermenigvuldigen om het totaal te vinden",null],[2,"In een supermarkt kosten 6 blikken smac samen $138. Mama koopt 4 blikken van dezelfde smac. Hoeveel moet ze in totaal betalen?","$92",[],"Te betalen bedrag: 138 ÷ 6 × 4 = 23 × 4 = 92 (dollar)\nZe moet in totaal $92 betalen. | Opmerking bij het nakijken: Som 138 ÷ 6 × 4 (1 punt), berekening en slotzin (2 punten).","word","Eenheidsmethode: eerst de prijs per stuk vinden, daarna vermenigvuldigen",null]],"MATH-P3-12-MONEY3":[[2,"Een middagtheemenu bij een fastfoodrestaurant kost $42. Er is een speciale actie: \"Koop één menu en krijg het tweede menu voor de halve prijs\". Sonia en haar nicht kopen samen 2 middagtheemenu's. Hoeveel moeten ze in totaal betalen? $______","63",[],"Het eerste menu kost $42, en het tweede menu voor de halve prijs kost 42 ÷ 2 = $21. Totale kosten = 42 + 21 = $63. | Opmerking bij het nakijken: Alleen de halve prijs ($21) of 42 × 2 = $84 antwoorden levert 0 punten op.","fill","Actielogica \"Tweede artikel voor de halve prijs\"",null],[1,"(a) 2 biljetten van $50 kunnen worden gewisseld voor ______ munten van $5; (b) 1 biljet van $1000 kan worden gewisseld voor ______ biljetten van $20.","(a) 20; (b) 50",[],"(a) 50 × 2 = $100, en 100 ÷ 5 = 20 munten; (b) 1000 ÷ 20 = 50 biljetten. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Grote bankbiljetten wisselen",null]],"MATH-P3-06-FRAC1":[[1,"(a) 7/12 is ______ keer 1/12; (b) 9 keer 1/9 is gelijk aan het hele getal ______.","(a) 7; (b) 1",[],"7/12 bestaat uit 7 delen van 1/12; een breuk waarvan de teller gelijk is aan de noemer, 9/9, is gelijk aan 1. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Begrip van stambreuken",null],[2,"De rechthoek hiernaast is verdeeld in 10 gelijke delen, waarvan 3 delen zijn gekleurd. Welk deel van de hele figuur is \"niet gekleurd (wit)\"? ______ (Geef je antwoord als breuk)","7/10",[],"Er zijn in totaal 10 gelijke delen en 3 delen zijn gekleurd. De vraag gaat over het witte (niet-gekleurde) deel: 10 - 3 = 7 delen, dat is 7/10 van de hele figuur. | Opmerking bij het nakijken: De vraag verkeerd lezen en de gekleurde breuk 3/10 opschrijven levert 0 punten op.","fill","Vragen naar het niet-gekleurde deel in plaats van het gekleurde deel",{"kind":"fraction_grid","rows":2,"cols":5,"shaded":3,"askPart":"unshaded"}],[1,"In welke van de volgende figuren stelt het gekleurde deel 1/3 van de hele figuur voor?","Figuur B",["Figuur A","Figuur C","Figuur D"],"Voor een breuk moet het geheel in gelijke delen zijn verdeeld. Alleen Figuur B is verdeeld in 3 gelijke delen met 1 deel gekleurd. | Opmerking bij het nakijken: Ken punten toe voor Figuur B.","mc","Voorwaarde van gelijke delen voor een geldige breuk",{"kind":"fraction_equal_parts_mc","options":[{"label":"A","equal":false,"parts":3,"shaded":1},{"label":"B","equal":true,"parts":3,"shaded":1},{"label":"C","equal":true,"parts":4,"shaded":1},{"label":"D","equal":false,"parts":3,"shaded":1}]}],[1,"In een lade liggen 5 sterrenstickers en 8 maanstickers. Welk deel van alle stickers zijn sterrenstickers? ______ (Geef je antwoord als breuk)","5/13",[],"Er zijn in totaal 5 + 8 = 13 stickers, dus sterrenstickers vormen 5/13 van alle stickers. | Opmerking bij het nakijken: 8 als noemer gebruiken (5/8) levert 0 punten op.","fill","Deel van een totale verzameling (eerst optellen voor de noemer)",null],[1,"Welke van de volgende vergelijkingen van breuken is juist?","3/5 > 3/11",["1/7 > 1/4","5/9 > 7/9","12/13 < 9/13"],"Bij breuken met dezelfde teller geldt: hoe kleiner de noemer, hoe groter de breuk, dus 3/5 > 3/11 is juist. De ongelijkheidstekens bij de andere drie opties staan allemaal verkeerd om. | Opmerking bij het nakijken: Ken punten toe voor 3/5 > 3/11.","mc","Zelfde teller: grotere noemer betekent kleinere breuk",null],[1,"Zet de volgende breuken in oplopende volgorde (alles moet goed zijn): 4/7, 4/11, 4/5","4/11 < 4/7 < 4/5",[],"De tellers zijn allemaal gelijk (4). Hoe groter de noemer, hoe kleiner de breuk, dus 4/11 < 4/7 < 4/5. | Opmerking bij het nakijken: Alles moet goed zijn.","fill","Breuken met dezelfde teller ordenen; alles-of-niets",null],[2,"Vul een passend heel getal tussen de haakjes in zodat \"5 / ( ___ ) > 5 / 9\" klopt (het moet een echte breuk zijn): ______","6, 7 of 8 (één van deze)",[],"Met dezelfde teller 5 moet de noemer kleiner zijn dan 9 om groter te zijn dan 5/9. Om een echte breuk te blijven, moet de noemer groter zijn dan 5, dus 6, 7 of 8 zijn allemaal juist. | Opmerking bij het nakijken: Ken punten toe voor 6, 7 of 8; getallen >= 9 leveren 0 punten op.","fill","Een geldige noemer vinden voor breuken met dezelfde teller",null],[1,"De twee stroken papier van gelijke lengte hieronder stellen hetzelfde geheel voor. Schrijf de gelijkwaardige breuk op aan de hand van de gekleurde delen: 4/6 = ( ___ ) / 3.","2",[],"De gekleurde lengtes van de twee stroken zijn precies gelijk: de bovenste strook toont 4/6 en de onderste strook toont 2/3, dus 4/6 = 2/3. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Gelijkwaardige breuken herkennen uit strookdiagrammen",{"kind":"equivalent_fraction_bars","bar1":{"parts":6,"shaded":4},"bar2":{"parts":3,"shaded":2}}],[2,"Een bloemist heeft 24 tulpen, waarvan 5/8 rood is. Hoeveel rode tulpen zijn er? ______","15",[],"Verdeel 24 tulpen in 8 gelijke groepjes: 24 ÷ 8 = 3 tulpen per groepje. Rode tulpen vormen 5 groepjes: 3 × 5 = 15 tulpen. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Een breukdeel van een aantal voorwerpen berekenen",null],[3,"Een doos chocolaatjes bevat 20 stuks. Pure chocolaatjes vormen 2/5 van de hele doos, en witte chocolaatjes vormen 3/4 van \"de rest\". Hoeveel witte chocolaatjes zijn er? ______","9",[],"Pure chocolaatjes: 20 ÷ 5 × 2 = 8 stuks. Overgebleven chocolaatjes: 20 - 8 = 12 stuks. Witte chocolaatjes zijn 3/4 van de rest: 12 ÷ 4 × 3 = 9 stuks. | Opmerking bij het nakijken: 3/4 van 20 (15 stuks) berekenen door \"de rest\" over het hoofd te zien levert 0 punten op.","fill","Tweestapsvalkuil \"breuk van de rest\"",null],[3,"Marcus at 1/2 van zijn pizza, en Chloe at ook 1/2 van haar pizza. Moeten de hoeveelheden pizza die ze aten gelijk zijn?","Niet per se; het hangt ervan af of de twee oorspronkelijke pizza's even groot waren",["Ja, ze moeten gelijk zijn want 1/2 = 1/2","Marcus at meer","Chloe at meer"],"Een breuk stelt een deel van een geheel voor. Als de twee oorspronkelijke pizza's (de gehelen) verschillend van grootte zijn, is 1/2 van elke pizza in werkelijkheid anders van grootte. | Opmerking bij het nakijken: Kernvraag over het begrip dat breuken van verschillende gehelen afhangen.","mc","Dezelfde breuk van verschillende gehelen kan niet direct in grootte worden vergeleken",null]],"MATH-P3-07-FRAC2":[[1,"3/11 + 2/11 + 4/11 = ?","9/11",[],"Bij het optellen van breuken met dezelfde noemer laat je de noemer 11 staan en tel je de tellers op: 3 + 2 + 4 = 9, dat geeft 9/11. | Opmerking bij het nakijken: De noemers optellen tot 9/33 levert 0 punten op.","fill","Breuken met dezelfde noemer optellen (nooit noemers optellen)",null],[2,"Een oudere broer kocht een pizza om te delen met zijn jongere zus. Ze aten \"elk\" 2/7 van de pizza op. Welk deel van de pizza is er nog over?","3/7 van een pizza",[],"\"Elk 2/7 opeten\" betekent twee keer 2/7 aftrekken.\nPizza over: 1 - 2/7 - 2/7 = 7/7 - 2/7 - 2/7 = 3/7 (van een pizza)\nEr is nog 3/7 van de pizza over. | Opmerking bij het nakijken: Slechts één keer 2/7 aftrekken (\"elk\" missen) levert 0 punten op.","word","Gelijknamige breuken aftrekken van 1 geheel; verborgen \"elk\" (twee porties)",null],[1,"13/15 - 6/15 = ?","7/15",[],"Laat de gemeenschappelijke noemer 15 staan en trek de tellers van elkaar af: 13 - 6 = 7, dat geeft 7/15. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Aftrekken van breuken met dezelfde noemer",null],[1,"Hayden heeft 5/12 uur gejogd en daarna 7/12 uur touwtjespringen gedaan. Hoeveel uur heeft hij in totaal gesport?","1 uur",[],"Totale sporttijd: 5/12 + 7/12 = 12/12 = 1 (uur)\nHij heeft in totaal 1 uur gesport. | Opmerking bij het nakijken: 12/12 moet worden vereenvoudigd tot 1 uur voor de volle punten.","word","Som van breuken die samen 1 heel uur vormen",null]],"MATH-P3-08-MMKM":[[2,"Eenheden omrekenen: (a) 6 km 35 m = ______ m; (b) 4 kg 8 g = ______ g; (c) 70 mm = ______ cm.","(a) 6035; (b) 4008; (c) 7",[],"1 km = 1000 m, dus 6000 + 35 = 6035 m; 1 kg = 1000 g, dus 4000 + 8 = 4008 g; 1 cm = 10 mm, dus 70 ÷ 10 = 7 cm. | Opmerking bij het nakijken: 1 punt per open plek; 635 bij (a) of 408 / 48 bij (b) levert 0 punten op.","fill","Valkuil met nullen ertussenin bij omrekenen met factor 1000",null],[1,"Vul de open plekken in met passende maateenheden (mm / cm / m / km / g / kg):\n(a) De dikte van een munt van $10 is ongeveer 3 ______;\n(b) De totale lengte van de Hongkong-Zhuhai-Macao-brug is ongeveer 55 ______;\n(c) Het gewicht van een leerling in groep 5 is ongeveer 28 ______.","(a) mm; (b) km; (c) kg",[],"De dikte van een munt is heel klein en wordt gemeten in millimeters (mm); de lengte van een zeebrug wordt gemeten in kilometers (km); het gewicht van een leerling wordt gemeten in kilogrammen (kg). | Opmerking bij het nakijken: 1 punt per open plek; standaard metrische eenheden moeten worden gebruikt.","fill","Gevoel voor alledaagse maateenheden",null],[2,"Welke van de volgende lengtes is het langst?","3 km 450 m",["3 km 45 m","3405 m","345 m"],"Zet alles om naar meters om te vergelijken: 3 km 45 m = 3045 m; 3405 m = 3405 m; 3 km 450 m = 3450 m; 345 m = 345 m. Dus 3 km 450 m is het langst. | Opmerking bij het nakijken: Ken punten toe voor 3 km 450 m.","mc","Lengtes vergelijken in samengestelde eenheden",null],[2,"Bekijk de tekening van de liniaal (elk groot streepje is 1 cm; elk klein streepje is 1 mm):\n(a) De markeerstift is ______ mm lang; (b) De paperclip is ______ mm korter dan de markeerstift.","(a) 72; (b) 45",[],"Lengte van de markeerstift = 82 - 10 = 72 mm; lengte van de paperclip = 82 - 55 = 27 mm; verschil = 72 - 27 = 45 mm. | Opmerking bij het nakijken: 1 punt per open plek; vergeten de beginwaarde af te trekken of in cm antwoorden levert 0 punten op.","fill","Beginpunt ongelijk aan nul op de liniaal; aflezing in cm omzetten naar mm",{"kind":"ruler_measure_mm","rulerMaxCm":10,"items":[{"name":"Markeerstift","startMm":10,"endMm":82},{"name":"Paperclip","startMm":55,"endMm":82}]}],[1,"Welk meetinstrument is het meest geschikt om de dikte van een gum nauwkeurig te meten?","Centimeterliniaal",["Meetwiel","Meetlint","Meterlat"],"Een gum is slechts enkele tot ruim tien millimeter dik. Een centimeterliniaal heeft fijne millimeterstreepjes en is het meest geschikt. | Opmerking bij het nakijken: Ken punten toe voor Centimeterliniaal.","mc","Het juiste meetinstrument kiezen voor een kleine dikte",null],[1,"Bekijk de routekaart met afstanden (in km): Er zijn twee routes van de Woonwijk naar het Zwembad — via de Bushalte (4 km + 5 km), of via het Park (6 km + 4 km). Papa rijdt van de Woonwijk naar het Zwembad. De kortste afstand is ______ km.","9",[],"Via Bushalte: 4 + 5 = 9 km; via Park: 6 + 4 = 10 km; de kortste afstand is 9 km. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Meerdere routeafstanden vergelijken om het kortste pad te vinden",{"kind":"route_distance_map","nodes":["Woonwijk","Bushalte","Park","Zwembad"],"edges":[["Woonwijk","Bushalte",4],["Bushalte","Zwembad",5],["Woonwijk","Park",6],["Park","Zwembad",4]]}],[1,"(a) 8 m 60 cm = ______ cm; (b) 35 km = ______ m.","(a) 860; (b) 35000",[],"1 m = 100 cm, dus 800 + 60 = 860 cm; 1 km = 1000 m, dus 35 × 1000 = 35000 m. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Samengestelde eenheden (m en cm) en km omrekenen naar enkele eenheden",null]],"MATH-P3-11-WEIGHT2":[[1,"5084 g = ______ kg ______ g (alles moet goed zijn)","5, 84",[],"5084 g = 5000 g + 84 g = 5 kg 84 g. | Opmerking bij het nakijken: Alles moet goed zijn.","fill","Enkele gewichtseenheid omrekenen naar samengestelde eenheden",null],[1,"Een papaja weegt 1680 g. Die is 1450 g lichter dan een watermeloen. Hoeveel gram weegt de watermeloen?","3130 g",[],"De papaja is lichter dan de watermeloen, dus de watermeloen is zwaarder.\nGewicht van de watermeloen: 1680 + 1450 = 3130 (g)\nDe watermeloen weegt 3130 g. | Opmerking bij het nakijken: Aftrekken bij het zien van het woord \"lichter\" levert 0 punten op.","word","Omgekeerde gewichtsvergelijking (lichter dan)",null],[3,"Bekijk de tekening van de weegschaal in balans. Elke peer weegt ______ g.","120",[],"Totale massa van de gewichtjes = 200 + 100 + 50 + 10 = 360 g; elke peer weegt 360 ÷ 3 = 120 g. | Opmerking bij het nakijken: Het totaalgewicht 360 g geven zonder te delen door 3 levert 0 punten op.","fill","Gewichtjes op een balans optellen en daarna delen om het gewicht per stuk te vinden",{"kind":"balance_scale","left":[{"item":"Peer","count":3}],"rightWeightsG":[200,100,50,10]}],[1,"Volgens de tekening van de balans is het gewicht van 1 ▲ gelijk aan het gewicht van ______ ■.","4",[],"2 ▲ = 8 ■, dus 1 ▲ = 8 ÷ 2 = 4 ■. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Gelijkwaardige gewichtsvervanging met symbolen op een balans",{"kind":"balance_symbols","left":{"symbol":"▲","count":2},"right":{"symbol":"■","count":8}}],[2,"Een blik maancakes (inclusief het blik) weegt 1 kg 250 g op een weegschaal. Gegeven dat het lege blik 380 g weegt, is het nettogewicht van de maancakes erin ______ g.","870",[],"1 kg 250 g = 1250 g; nettogewicht van de maancakes = 1250 - 380 = 870 g. | Opmerking bij het nakijken: Reken samengestelde eenheden eerst om naar grammen voordat je aftrekt.","fill","Brutogewicht min gewicht van de lege verpakking",null]],"MATH-P3-10-CAPACITY":[[2,"(a) 8 L 5 mL = ______ mL; (b) 3 L 40 mL = ______ mL; (c) 2007 mL = ______ L ______ mL.","(a) 8005; (b) 3040; (c) 2, 7",[],"1 L = 1000 mL. (a) 8000 + 5 = 8005; (b) 3000 + 40 = 3040; (c) 2007 = 2000 + 7 = 2 L 7 mL. | Opmerking bij het nakijken: Elk onderdeel moet volledig juist zijn; 805 of 85 voor (a) levert 0 punten op.","fill","Dubbele nullen ertussenin bij het omrekenen van L naar mL",null],[1,"Vul de open plekken in met passende inhoudsmaten (L / mL):\n(a) Een pakje citroenthee bevat ongeveer 250 ______;\n(b) De inhoud van een gewone soeppan is ongeveer 4 ______;\n(c) De inhoud van een waterkoker is ongeveer 2000 ______.","(a) mL; (b) L; (c) mL",[],"Een pakje drinken wordt gemeten in mL; een soeppan bevat ongeveer 4 L; 2000 mL is gelijk aan 2 L, wat past bij een waterkoker (2000 L zou veel te groot zijn). | Opmerking bij het nakijken: 1 punt per open plek; (c) gebruikt opzettelijk 2000 om het koppelen van getalgrootte en eenheid te testen.","fill","Standaard inhoudsmaten (L / mL) met gevoel voor getal en eenheid",null],[1,"Welke van de volgende alledaagse voorwerpen heeft een inhoud van meer dan 1 L?","Emmer",["Koffiekopje","Blikje frisdrank","Rijstkom"],"Een koffiekopje, een blikje frisdrank (ongeveer 330 mL) en een rijstkom bevatten allemaal minder dan 1 L; een emmer bevat ongeveer 8–10 L, wat meer is dan 1 L. | Opmerking bij het nakijken: Ken punten toe voor Emmer.","mc","Alledaags besef van vergelijking met 1 L inhoud",null],[1,"Bekijk de tekening van de maatbeker van 500 mL (elke grote verdeling is 100 mL, verdeeld in 2 kleine streepjes van elk 50 mL). Er zit ______ mL water in de maatbeker.","350",[],"300 mL plus 1 kleine verdeling (50 mL) = 350 mL. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Kleine schaalverdelingen aflezen op een maatbeker",{"kind":"measuring_cup","maxMl":500,"stepMl":50,"waterMl":350}],[2,"Een kan en een thermosfles worden elk tot de rand gevuld met water, en al het water wordt in maatbekers gegoten. Het verschil in inhoud tussen de kan en de thermosfles is ______ mL.","750",[],"Inhoud van de kan = 1400 mL; inhoud van de thermosfles = 650 mL; verschil = 1400 - 650 = 750 mL. | Opmerking bij het nakijken: Let goed op de verschillende maximumschalen en maatstreepjes van de twee maatbekers.","fill","Aflezingen aftrekken van twee maatbekers met verschillende schalen",{"kind":"measuring_cup_compare","cupA":{"name":"Kan","maxMl":2000,"waterMl":1400},"cupB":{"name":"Thermosfles","maxMl":1000,"waterMl":650}}],[1,"Een grote emmer wordt tot de rand gevuld met water en al het water wordt in twee maatbekers van 2 L gegoten. De eerste maatbeker is helemaal vol en het waterniveau in de tweede maatbeker staat bij het streepje van 800 mL. De inhoud van de grote emmer is ______ mL.","2800",[],"2 L = 2000 mL; 2000 + 800 = 2800 mL. | Opmerking bij het nakijken: \"2 L 800 mL\" antwoorden in plaats van omrekenen naar de gevraagde eenheid \"mL\" kost punten.","fill","Totale inhoud over meer dan één maatbeker",{"kind":"measuring_cup_multi","cups":[{"maxMl":2000,"waterMl":2000},{"maxMl":2000,"waterMl":800}]}],[1,"Met 1 L vruchtensap kunnen 4 identieke glazen helemaal worden gevuld. De inhoud van elk glas is ______ mL.","250",[],"1 L = 1000 mL; 1000 ÷ 4 = 250 mL. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Gelijke verdeling van 1 L inhoud",null],[3,"Beker P, die een inhoud heeft die \"kleiner is dan 1 L\", wordt gevuld met water en al het water wordt in een lege kan Q gegoten. Kan Q zit nog steeds niet vol. Welke van de volgende conclusies \"moet juist zijn\"?","De inhoud van beker P is kleiner dan die van kan Q",["De inhoud van kan Q is groter dan 1 L","De inhoud van kan Q is kleiner dan 1 L","Beker P en kan Q hebben dezelfde inhoud"],"Omdat al het water uit P kan Q niet kan vullen, moet de inhoud van Q groter zijn dan die van P (dus P is kleiner). Q kan echter 800 mL zijn (kleiner dan 1 L) of 1500 mL (groter dan 1 L), dus geen van beide vergelijkingen met 1 L is zeker. | Opmerking bij het nakijken: Klassieke logische redeneervalkuil van hoog niveau.","mc","Logische gevolgtrekking wanneer een bak niet helemaal gevuld wordt",null],[1,"Een fles sinaasappelsap bevat 2 L. Ethan dronk er 450 mL van op. Hoeveel milliliter sinaasappelsap zit er nog in de fles?","1550 mL",[],"2 L = 2000 mL.\nOvergebleven sinaasappelsap: 2000 - 450 = 1550 (mL)\nEr zit nog 1550 mL sinaasappelsap in de fles. | Opmerking bij het nakijken: 2 L niet omrekenen naar 2000 mL en 450 - 2 uitrekenen levert 0 punten op.","word","L en mL gelijkmaken vóór het aftrekken",null]],"MATH-P3-09-TIME24":[[1,"Als de secondewijzer op een wijzerplaat 60 kleine streepjes vooruitgaat (1 heel rondje), hoeveel tijd is er dan verstreken?","1 minuut",["1 seconde","1 uur","60 minuten"],"1 klein streepje voor de secondewijzer is 1 seconde, dus 60 kleine streepjes is 60 seconden = 1 minuut. | Opmerking bij het nakijken: Ken punten toe voor 1 minuut.","mc","Secondewijzer die 1 heel rondje draait is gelijk aan 1 minuut",null],[1,"Cyrus begon zijn veters te strikken toen de stopwatch `00:14` aangaf en was klaar toen hij `00:41` aangaf. Hij deed er ______ seconden over om zijn veters te strikken.","27",[],"41 - 14 = 27 seconden. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Verstreken seconden op een stopwatch",null],[1,"Welke van de volgende tijden is hetzelfde als `21:08` in de 24-uursnotatie?","9:08 's avonds",["9:08 's ochtends","1:08 's middags","11:08 's avonds"],"21 - 12 = 9, dat is in de avond, dus het is 9:08 's avonds. | Opmerking bij het nakijken: Ken punten toe voor 9:08 's avonds.","mc","24-uursnotatie omzetten naar 12-uursnotatie",null],[2,"Schrijf de volgende tijden in de \"24-uursnotatie\" (alles moet goed zijn):\n(a) 4:05 's middags = ______;\n(b) 12:25 's nachts (na middernacht) = ______;\n(c) 12:30 's middags = ______.","(a) 16:05; (b) 00:25; (c) 12:30",[],"Tel 12 op bij 4 uur 's middags om 16:05 te krijgen; 12:25 's nachts (na middernacht) schrijf je in de 24-uursnotatie als 00:25; 12:30 's middags blijft 12:30 zonder er 12 bij op te tellen. | Opmerking bij het nakijken: Alles moet goed zijn; 12:25 bij (b), of 24:30 / 00:30 bij (c) levert 0 punten op.","fill","Omrekeningen rond middernacht 00:xx en middag 12:xx; alles-of-niets",null],[1,"Een buurtbibliotheek is geopend van `09:30` tot `20:30`. Hoeveel uur is de bibliotheek op een dag geopend? ______ uur","11",[],"20:30 min 09:30 = 11 uur. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Totale openingstijd over de middag heen",null],[1,"De vertrektijden van de veerboot van Central naar Lamma Island zijn: `07:15, 07:45, 08:15, 08:45`. Er vertrekt elke ______ minuten een veerboot. De volgende veerboot vertrekt om ______ (geef je antwoord in de 24-uursnotatie).","30, 09:15",[],"Opeenvolgende veerboten varen om de 30 minuten; 08:45 plus 30 minuten is 09:15. | Opmerking bij het nakijken: 1 punt per open plek; de 24-uursnotatie moet met 4 cijfers worden geschreven (09:15).","fill","Dienstregeling van een veerboot met vast interval",null],[2,"De dienstregeling van de luchthavenbus is: `19:46, 20:20, 21:18, 22:05, 23:02`.\n(a) De tussentijd tussen de bussen van `21:18` en `22:05` is ______ minuten;\n(b) Papa komt om 9:25 's avonds bij de bushalte aan. Hij moet minstens ______ minuten wachten op de volgende bus.","(a) 47; (b) 40",[],"(a) Van 21:18 tot 22:00 is 42 minuten, plus 5 minuten geeft 47 minuten; (b) 9:25 's avonds is 21:25, dus papa heeft de bus van 21:18 gemist en moet wachten op de bus van 22:05: 35 + 5 = 40 minuten. | Opmerking bij het nakijken: 1 punt per open plek; reken voor (b) om naar de 24-uursnotatie en zie dat de bus van 21:18 al vertrokken is.","fill","Tussentijd in busdienstregeling over het hele uur heen en wachttijdberekening",null],[2,"Een film duurt 1 uur en 50 minuten en eindigt om `15:20`. Hoe laat begon de film in de 12-uursnotatie (vermeld 's ochtends of 's middags)? ______ (Alles moet goed zijn)","1:30 's middags",[],"15:20 min 1 uur 50 minuten = 13:30, wat 1:30 's middags is in de 12-uursnotatie. | Opmerking bij het nakijken: Alles moet goed zijn; \"'s middags\" weglaten of niet omrekenen naar de 12-uursnotatie levert 0 punten op.","fill","Terugrekenen om de begintijd in 12-uursnotatie te vinden",null],[3,"Een nachtbus vertrekt vanuit de stad om `23:35` en de rit duurt 50 minuten. Hoe laat komt de bus aan bij het eindstation? ______ (Geef je antwoord in de 24-uursnotatie)","00:25",[],"23:35 plus 25 minuten bereikt middernacht 00:00, plus de overige 25 minuten geeft 00:25. | Opmerking bij het nakijken: 24:25 schrijven levert 0 punten op volgens de 24-uursnotatie (00:00–23:59).","fill","Tijdsberekening in 24-uursnotatie over middernacht heen",null],[1,"(a) 2026 is een gewoon jaar. Februari van dat jaar heeft ______ dagen; (b) De eerste dag van elke week is ______.","(a) 28; (b) zondag",[],"Februari heeft 28 dagen in een gewoon jaar; in dit leerplan is de eerste dag van de week zondag. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Gewoon jaar versus schrikkeljaar en eerste dag van de week",null]],"MATH-P3-13-PARALLEL":[[1,"Welke hoofdletters onder `E  H  K  M  V  Z` bevatten \"evenwijdige lijnen\"? ______ (Alles moet goed zijn)","E, H, M, Z",[],"E heeft drie evenwijdige horizontale lijnen; H heeft twee evenwijdige verticale lijnen; M heeft twee evenwijdige buitenste zijden; Z heeft een evenwijdige boven- en onderlijn; K en V hebben geen evenwijdige lijnen. | Opmerking bij het nakijken: Alles moet goed zijn.","fill","Evenwijdige lijnen herkennen in letters; alles-of-niets",null]],"MATH-P3-15-TRIS":[[1,"Een stuk wol van 24 cm wordt in drie gelijke stukken geknipt. Als je deze drie stukken met de uiteinden tegen elkaar legt, welk soort driehoek ontstaat er dan?","Gelijkzijdige driehoek",["Rechthoekige driehoek","Ongelijkzijdige driehoek","Gelijkbenige rechthoekige driehoek"],"In 3 gelijke stukken knippen geeft drie zijden van elk 8 cm. Een driehoek met drie gelijke zijden is een gelijkzijdige driehoek. | Opmerking bij het nakijken: Ken punten toe voor Gelijkzijdige driehoek.","mc","Een draad in drie gelijke stukken knippen om een driehoek te vormen",null],[1,"Bekijk de vier driehoeken.\n(a) Gelijkbenige rechthoekige driehoek: ______; (b) Ongelijkzijdige driehoek: ______; (c) Gelijkzijdige driehoek: ______.","(a) B; (b) C; (c) A",[],"B heeft twee gelijke zijden en één rechte hoek; C heeft drie zijden die allemaal verschillend van lengte zijn; A heeft drie gelijke zijden. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Driehoeken classificeren waaronder gelijkbenig rechthoekig en inclusieve definities",{"kind":"triangle_classify","shapes":[{"label":"A","type":"equilateral"},{"label":"B","type":"isosceles_right"},{"label":"C","type":"scalene"},{"label":"D","type":"isosceles"}]}],[2,"Welk van de volgende drietallen rietjes \"kan geen\" driehoek vormen?","3 cm, 4 cm, 8 cm",["5 cm, 5 cm, 5 cm","4 cm, 6 cm, 7 cm","6 cm, 6 cm, 9 cm"],"De som van de twee kortste zijden van een driehoek moet groter zijn dan de langste zijde. Bij 3 cm, 4 cm, 8 cm geldt 3 + 4 = 7 < 8, dus ze kunnen geen driehoek vormen. | Opmerking bij het nakijken: Ken punten toe voor 3 cm, 4 cm, 8 cm.","mc","Driehoeksongelijkheid: som van twee zijden > derde zijde",null],[3,"Als je een vierkant langs een van de diagonalen doorknipt, ontstaan er twee driehoeken van welk type?","Gelijkbenige rechthoekige driehoeken",["Gelijkzijdige driehoeken","Ongelijkzijdige rechthoekige driehoeken","Stomphoekige driehoeken"],"Een vierkant heeft vier gelijke zijden en vier rechte hoeken. Langs een diagonaal knippen geeft twee driehoeken, elk met twee gelijke zijden die een rechte hoek vormen, dat wil zeggen gelijkbenige rechthoekige driehoeken. | Opmerking bij het nakijken: Ken punten toe voor Gelijkbenige rechthoekige driehoeken; een rechthoek langs een diagonaal knippen geeft ongelijkzijdige rechthoekige driehoeken.","mc","Een vierhoek langs de diagonaal doorknippen in twee congruente driehoeken",null]],"MATH-P3-14-QUADS2":[[1,"De figuur hiernaast is een parallellogram ABCD met AB = 7 cm en BC = 5 cm (niet op schaal getekend). Zonder een liniaal te gebruiken is de lengte van AD ______ cm en de lengte van CD ______ cm.","5, 7",[],"Overstaande zijden van een parallellogram zijn even lang, dus AD = BC = 5 cm en CD = AB = 7 cm. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Overstaande zijden van een parallellogram zijn gelijk",{"kind":"parallelogram_sides","vertices":["A","B","C","D"],"ab":7,"bc":5}],[2,"Bekijk de volgende vierhoeken (alles moet goed zijn):\n(a) Alle parallellogrammen: ______;\n(b) Parallellogrammen zonder rechte hoeken: ______;\n(c) Vierhoek met slechts één paar evenwijdige overstaande zijden (trapezium): ______.","(a) A, B, C, E; (b) C, E; (c) D",[],"Volgens de inclusieve indeling hebben vierkanten, rechthoeken en ruiten allemaal twee paar evenwijdige overstaande zijden en zijn het dus parallellogrammen. Daarvan hebben C en E geen rechte hoeken; trapezium D heeft slechts één paar evenwijdige overstaande zijden. | Opmerking bij het nakijken: Elk onderdeel moet volledig juist zijn; vierkant A, rechthoek B of ruit E weglaten bij (a) levert 0 punten op.","fill","Inclusieve hiërarchie: vierkanten, rechthoeken en ruiten zijn parallellogrammen",{"kind":"quadrilateral_classify","shapes":[{"label":"A","type":"square"},{"label":"B","type":"rectangle"},{"label":"C","type":"parallelogram"},{"label":"D","type":"trapezium"},{"label":"E","type":"rhombus"}]}],[1,"Een gelijkbenig trapezium heeft een bovenzijde van 4 cm, één been van 5 cm en een onderzijde die 3 keer zo lang is als de bovenzijde. Het andere been is ______ cm lang en de onderzijde is ______ cm lang.","5, 12",[],"De twee benen van een gelijkbenig trapezium zijn even lang, dus het andere been is 5 cm; onderzijde = 4 × 3 = 12 cm. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Gelijke benen van een gelijkbenig trapezium plus veelvoud voor de onderzijde",{"kind":"isosceles_trapezium","topCm":4,"legCm":5,"bottomRatio":3}],[1,"De juf geeft Kylie twee geo-strips van 8 cm en twee geo-strips van 5 cm. Welke vierhoek kan ze \"niet\" maken door deze vier geo-strips aan de uiteinden aan elkaar te verbinden?","Ruit",["Rechthoek","Parallellogram","Vlieger"],"Alle vier de zijden van een ruit moeten even lang zijn, terwijl deze strips twee verschillende lengtes hebben (8 cm en 5 cm), dus er kan geen ruit mee worden gevormd. | Opmerking bij het nakijken: Ken punten toe voor Ruit.","mc","Vierhoeken vormen met 4 geo-strips",null],[2,"Op een spijkerbord van 5×5 worden drie hoekpunten A(1,3), B(3,3) en C(2,1) verbonden tot twee zijden AB en AC. Om met twee rechte lijnen een parallellogram ABDC af te maken, op welk roosterpunt moet het vierde hoekpunt D worden geplaatst? (Verschuif horizontaal evenveel eenheden)","(4, 1) (2 eenheden rechts van C)",[],"Zijde AB gaat 2 eenheden naar rechts van (1,3) naar (3,3). De overstaande zijde CD moet evenwijdig en gelijk zijn aan AB, dus 2 eenheden naar rechts vanaf C(2,1) geeft D(4,1). | Opmerking bij het nakijken: Ken punten toe voor het tekenen van D(4,1) en het verbinden van de lijnen met een liniaal op het spijkerbord/werkblad.","fill","Een hoekpunt van een parallellogram aanvullen op een spijkerbord / rooster",{"kind":"pinboard_complete","grid":5,"shape":"parallelogram","givenPoints":[[1,3],[3,3],[2,1]],"missingPoint":[4,1]}],[1,"Een 3D-figuur heeft in totaal 7 vlakken. Welke van de volgende namen \"zou\" het kunnen hebben?","Vijfzijdig prisma",["Vierzijdige piramide","Vijfzijdige piramide","Zeszijdig prisma"],"Een vijfzijdig prisma heeft 5 + 2 = 7 vlakken (een zeszijdige piramide heeft ook 6 + 1 = 7 vlakken). Een vierzijdige piramide heeft 5 vlakken, een vijfzijdige piramide heeft 6 vlakken en een zeszijdig prisma heeft 8 vlakken. | Opmerking bij het nakijken: Ken punten toe voor Vijfzijdig prisma.","mc","Een prisma of piramide herkennen aan het totale aantal vlakken",null],[1,"Een 3D-figuur heeft in totaal 8 vlakken: (a) als het een piramide is, dan is het een ______ piramide; (b) als het een prisma is, dan is het een ______ prisma.","(a) zevenzijdige; (b) zeszijdig",[],"Aantal zijden van het grondvlak van een piramide = vlakken - 1 = 7 (zevenzijdige piramide); aantal zijden van het grondvlak van een prisma = vlakken - 2 = 6 (zeszijdig prisma). | Opmerking bij het nakijken: 1 punt per open plek.","fill","Onderscheid maken tussen regels voor het aantal vlakken bij prisma's en piramides",null],[1,"Welke van de volgende 3D-figuren heeft \"helemaal geen gebogen oppervlakken\"?","Driezijdig prisma",["Cilinder","Kegel","Bol"],"Een cilinder, kegel en bol hebben allemaal gebogen oppervlakken; een driezijdig prisma bestaat uit 2 driehoeken en 3 rechthoeken, wat allemaal platte vlakken zijn. | Opmerking bij het nakijken: Ken punten toe voor Driezijdig prisma.","mc","Onderscheid maken tussen gebogen oppervlakken en platte vlakken bij 3D-figuren",null],[1,"Het grondvlak van een zevenzijdige piramide is een ______, en deze heeft ______ driehoekige zijvlakken.","zevenhoek, 7",[],"Een n-zijdige piramide heeft een n-hoek als grondvlak en n driehoekige zijvlakken, dus een zevenzijdige piramide heeft een zevenhoek als grondvlak en 7 driehoekige zijvlakken. | Opmerking bij het nakijken: 1 punt per open plek.","fill","De vorm van het grondvlak en de zijvlakken van een piramide benoemen",null],[1,"Een vierkant heeft ______ paar evenwijdige overstaande zijden, ______ gelijke zijden en ______ rechte hoeken.","2, 4, 4",[],"Een vierkant heeft 2 paar evenwijdige overstaande zijden, 4 gelijke zijden en 4 rechte hoeken. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Eigenschappen van vierkanten en rechthoeken",null],[2,"Een \"cilindervormig\" frisdrankblikje wordt rechtop op een wit vel papier gezet en langs de onderkant omgetrokken. Welke 2D-figuur wordt er getekend?","Cirkel",["Vierkant","Rechthoek","Ovaal"],"Beide grondvlakken van een cilinder zijn identieke cirkels, dus langs de onderrand omtrekken geeft een cirkel. | Opmerking bij het nakijken: Ken punten toe voor Cirkel.","mc","Een 2D-figuur afleiden door het grondvlak van een 3D-figuur om te trekken",null]],"MATH-P3-16-GRIDMAP":[[2,"Winnie keek oorspronkelijk naar het oosten. Nadat ze twee rechte hoeken naar links draait, welke windrichting ligt dan \"achter haar\"?","Oost",["Zuid","West","Noord"],"Als je naar het oosten kijkt en 1 rechte hoek naar links draait, kijk je naar het noorden; 2 rechte hoeken (180°) naar links draaien laat je naar het westen kijken. De vraag vraagt naar de richting achter haar: als ze naar het westen kijkt, ligt het oosten (Oost) achter haar! | Opmerking bij het nakijken: Ken punten toe voor Oost; veel leerlingen zien \"achter haar\" over het hoofd en kiezen per ongeluk West.","mc","Dubbele valkuil: twee rechte hoeken naar links draaien en daarna vragen naar de richting erachter",null],[2,"Bekijk de buurtkaart (Let op: de noordpijl wijst naar \"links\"!):\n[Bovenste rij: Aanlegsteiger, Fontein, Minibushalte | Middelste rij: Buurtwinkel, Park, Toilet | Onderste rij: Taxistandplaats, School, Postkantoor]\n(a) De Fontein ligt ten ______ van het Park;\n(b) De Buurtwinkel ligt ten ______ van het Park;\n(c) Het Toilet ligt ten ______ van het Park.","(a) oosten; (b) noorden; (c) zuiden",[],"Omdat de noordpijl naar links wijst (Links = Noord, Rechts = Zuid, Boven = Oost, Onder = West): de Fontein ligt boven het Park (oosten); de Buurtwinkel ligt links van het Park (noorden); het Toilet ligt rechts van het Park (zuiden). | Opmerking bij het nakijken: 1 punt per open plek; aannemen dat \"boven is noord\" maakt elk antwoord fout!","fill","Windrichtingen heroriënteren wanneer Noord naar links wijst",{"kind":"grid_map_4dir","northArrow":"left","grid":[["Aanlegsteiger","Fontein","Minibushalte"],["Buurtwinkel","Park","Toilet"],["Taxistandplaats","School","Postkantoor"]]}],[1,"Hillary staat met haar gezicht naar het zuiden, en haar jongere nichtje staat links van haar. Haar nichtje staat ten ______ van Hillary.","oosten",[],"Als je naar het zuiden kijkt, is het oosten links, het westen rechts en het noorden achter je. | Opmerking bij het nakijken: Ken punten toe voor het juiste antwoord.","fill","Links/rechts windrichtingen bepalen als je naar het zuiden kijkt",null]],"MATH-P3-17-BARCHART":[[1,"Bekijk het horizontale staafdiagram \"Favoriete opendagprogramma's van leerlingen in groep 5\" (elk vakje stelt 2 leerlingen voor): Zang 12, Toneel 24, Goochelen 18, Dans 16.\n(a) Het aantal leerlingen dat van Toneel houdt is ______ keer het aantal dat van Zang houdt;\n(b) Er houden ______ meer leerlingen van Goochelen dan van Dans;\n(c) In totaal hebben ______ leerlingen van groep 5 gestemd.","(a) 2; (b) 2; (c) 70",[],"(a) 24 ÷ 12 = 2 keer; (b) 18 - 16 = 2 leerlingen; (c) 12 + 24 + 18 + 16 = 70 leerlingen. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Horizontaal staafdiagram met 1 vakje = 2 leerlingen en meervoudige vergelijking",{"kind":"bar_chart","orientation":"horizontal","title":"Favoriete opendagprogramma's van leerlingen in groep 5","unitPerGrid":2,"items":[{"label":"Zang","value":12},{"label":"Toneel","value":24},{"label":"Goochelen","value":18},{"label":"Dans","value":16}]}],[2,"Volgens het staafdiagram \"Favoriete reisbestemmingen van leerlingen in klas 3C\" (1 stem per leerling: Japan 10, Zuid-Korea 5, Taiwan 6, Singapore 5):\n(a) Welke twee bestemmingen hebben hetzelfde aantal stemmen? (Alles moet goed zijn) ______ en ______;\n(b) Gegeven dat klas 3C in totaal 30 leerlingen heeft, hebben die dag ______ leerlingen niet gestemd.","(a) Zuid-Korea, Singapore; (b) 4",[],"(a) Zuid-Korea en Singapore hebben allebei 5 stemmen; (b) Totaal aantal stemmen = 10 + 5 + 6 + 5 = 26 leerlingen, dus 30 - 26 = 4 leerlingen hebben niet gestemd. | Opmerking bij het nakijken: (a) Alles moet goed zijn; (b) tel alle 4 de staven op en trek het af van 30.","fill","Aantal afwezigen berekenen uit klastotaal min stemmen; gelijke waarden (alles-of-niets)",{"kind":"bar_chart","orientation":"vertical","title":"Favoriete reisbestemmingen van leerlingen in klas 3C","unitPerGrid":1,"items":[{"label":"Japan","value":10},{"label":"Zuid-Korea","value":5},{"label":"Taiwan","value":6},{"label":"Singapore","value":5}]}],[1,"Bekijk het staafdiagram \"Gisteren verkochte drankjes in de schoolkantine\" (elk vakje stelt 5 pakjes voor): Verse melk 25, Sojamelk 35, Sinaasappelsap 15, Water 40.\n(a) Het totaal verkochte aantal pakjes van ______ en ______ is gelijk aan de verkoop van Water (alles moet goed zijn);\n(b) Het verschil tussen het meest verkochte en het minst verkochte drankje is ______ pakjes.","(a) Verse melk, Sinaasappelsap; (b) 25",[],"(a) Verse melk (25) + Sinaasappelsap (15) = 40 pakjes, gelijk aan Water (40 pakjes); (b) 40 - 15 = 25 pakjes. | Opmerking bij het nakijken: (a) Alles moet goed zijn.","fill","Staafdiagram met 1 vakje = 5 eenheden en som van twee staven gelijk aan een andere",{"kind":"bar_chart","orientation":"vertical","title":"Gisteren verkochte drankjes in de schoolkantine","unitPerGrid":5,"items":[{"label":"Verse melk","value":25},{"label":"Sojamelk","value":35},{"label":"Sinaasappelsap","value":15},{"label":"Water","value":40}]}],[2,"De schoolregels bepalen dat er voor een naschoolse activiteit alleen een extra groep wordt geopend als het aantal inschrijvingen \"meer dan 15 leerlingen\" is. Volgens het staafdiagram (elk vakje stelt 2 leerlingen voor): Koor 14, Wiskundeolympiade 18, Zwemmen 15 (7 en een half vakje), Dans 22. Welke activiteiten openen een extra groep? (Alles moet goed zijn)","Wiskundeolympiade, Dans",[],"\"Meer dan 15 leerlingen\" geldt niet voor Zwemmen, dat precies 15 leerlingen heeft. Daarom komen alleen Wiskundeolympiade (18) en Dans (22) in aanmerking. | Opmerking bij het nakijken: Alles moet goed zijn; Zwemmen (15 leerlingen) meenemen levert 0 punten op.","fill","\"Meer dan 15\" sluit 15 uit; halve vakjes aflezen (1 vakje = 2)",{"kind":"bar_chart","orientation":"vertical","title":"Inschrijvingen voor naschoolse activiteiten","unitPerGrid":2,"items":[{"label":"Koor","value":14},{"label":"Wiskundeolympiade","value":18},{"label":"Zwemmen","value":15},{"label":"Dans","value":22}]}],[1,"Enquête over hoe leerlingen van klas 3B naar school gaan: Schoolbus 9, Metro 7, Bus 6, Te voet 5.\n(a) Als 1 icoon 1 leerling voorstelt, moeten er ______ iconen worden getekend voor Schoolbus;\n(b) ______ leerlingen reizen in totaal met het openbaar vervoer (Metro en Bus);\n(c) Een geschikte titel voor dit pictogram is: \"______\".","(a) 9; (b) 13; (c) Hoe leerlingen van klas 3B naar school gaan (elke gelijkwaardige titel)",[],"(a) 9 leerlingen voor Schoolbus betekent 9 iconen; (b) 7 + 6 = 13 leerlingen; (c) De titel moet de doelgroep (leerlingen van klas 3B) en het onderwerp van de enquête (manieren om naar school te gaan) vermelden. | Opmerking bij het nakijken: Exact nakijken voor (a) en (b); trek punten af bij (c) als de doelgroep of het onderwerp ontbreekt.","fill","Een 1-op-1-pictogram opstellen en een goede diagramtitel schrijven",{"kind":"pictogram_1to1","title":"Hoe leerlingen van klas 3B naar school gaan","unitPerIcon":1,"items":[{"label":"Schoolbus","count":9},{"label":"Metro","count":7},{"label":"Bus","count":6},{"label":"Te voet","count":5}]}],[1,"Bekijk het staafdiagram \"In één week geleende boeken uit de bibliotheek\" (elk vakje stelt 10 boeken voor): Verhalenboeken 60, Wetenschapsboeken 40, Stripboeken 80, Naslagwerken 20.\n(a) Het meest geleende type is ______, met ______ boeken;\n(b) Het aantal geleende Stripboeken is ______ keer dat van Naslagwerken.","(a) Stripboeken, 80; (b) 4",[],"(a) Stripboeken heeft de hoogste staaf met 80 boeken; (b) 80 ÷ 20 = 4 keer. | Opmerking bij het nakijken: 1 punt per open plek.","fill","Staafdiagram met 1 vakje = 10 boeken en meervoudige vergelijking",{"kind":"bar_chart","orientation":"vertical","title":"In één week geleende boeken uit de bibliotheek","unitPerGrid":10,"items":[{"label":"Verhalenboeken","value":60},{"label":"Wetenschapsboeken","value":40},{"label":"Stripboeken","value":80},{"label":"Naslagwerken","value":20}]}]]};
+  Object.keys(ADDON).forEach(function (tid) {
+    B["P3"][tid] = B["P3"][tid] || [];
+    ADDON[tid].forEach(function (row) {
+      B["P3"][tid].push(function () {
+        var svgHtml = (row[7] && H.SVG_EXAM) ? H.SVG_EXAM.render(row[7], "nl") : '';
+        return H.mkQ(row[0], row[1], row[2], row[3], row[4], { mode: row[5], trap: row[6], svg: svgHtml });
+      });
+    });
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+/* __LM_HK_EXAM_ADDON_END__ */

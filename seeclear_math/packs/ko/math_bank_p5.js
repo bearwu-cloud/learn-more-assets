@@ -3567,3 +3567,580 @@
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* __LM_HK_EXAM_ADDON_START__ */
+/* ============================================================================
+   LearnMore HK Primary Math — Universal Real-Exam Vector SVG Renderer (P2–P6)
+   Zero-spoiler crisp exam-grade <svg> diagrams for all 105 P2–P6 real-exam SVG specs.
+   Supports all 16 LearnMore languages via H.SVG_EXAM.render(spec, lang).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS = root.LM_MATH_HELPERS || {};
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var SVG_I18N = {
+    'zh-HK': { cols:['百','十','個'], addBeads:'（另加 {n} 粒算珠）', hr:'時', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 個後', pcs:'個', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'陰影', depth:'深', reflex:'反角', inner:'內角', angle:'角', card:'卡紙 1 m × 60 cm（橫 4 格 × 直 3 格）', eachR:'每圓半徑', smallR:'小圓半徑', diag:'📐 試題示意圖' },
+    'zh-CN': { cols:['百','十','个'], addBeads:'（另加 {n} 颗算珠）', hr:'时', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 个后', pcs:'个', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'阴影', depth:'深', reflex:'优角', inner:'内角', angle:'角', card:'卡纸 1 m × 60 cm（横 4 格 × 竖 3 格）', eachR:'每圆半径', smallR:'小圆半径', diag:'📐 试题示意图' },
+    'en':    { cols:['H','T','U'], addBeads:'(+ {n} beads)', hr:':00', ym:'{m}/{y}', wds:['Su','Mo','Tu','We','Th','Fr','Sa'], north:'N', cup:'Cup', before:'Before', after:'After ({n})', pcs:'×', base:'Base', height:'h', top:'Top', bottom:'Base', shaded:'Shaded', depth:'Depth', reflex:'Reflex', inner:'Inner', angle:'∠', card:'Card 1 m × 60 cm (4 × 3)', eachR:'Radius', smallR:'Small r', diag:'📐 Diagram' },
+    'ja':    { cols:['百','十','一'], addBeads:'（＋{n} 玉）', hr:'時', ym:'{y}年{m}月', wds:['日','月','火','水','木','金','土'], north:'北', cup:'カップ', before:'入れる前', after:'{n}個入れた後', pcs:'個', base:'底辺', height:'高さ', top:'上底', bottom:'下底', shaded:'斜線', depth:'深さ', reflex:'優角', inner:'内角', angle:'角', card:'厚紙 1 m × 60 cm（4×3）', eachR:'各半径', smallR:'小円半径', diag:'📐 図' },
+    'ko':    { cols:['백','십','일'], addBeads:'(+{n}알)', hr:'시', ym:'{y}년 {m}월', wds:['일','월','화','수','목','금','토'], north:'북', cup:'비커', before:'넣기 전', after:'{n}개 넣은 후', pcs:'개', base:'밑변', height:'높이', top:'윗변', bottom:'아랫변', shaded:'색칠', depth:'깊이', reflex:'우각', inner:'내각', angle:'각', card:'종이 1 m × 60 cm (4×3)', eachR:'반지름', smallR:'작은 반지름', diag:'📐 그림' },
+    'es':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','X','J','V','S'], north:'N', cup:'Vaso', before:'Antes', after:'Después ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Cóncavo', inner:'Int.', angle:'∠', card:'Cartón 1 m × 60 cm (4×3)', eachR:'Radio', smallR:'Radio p.', diag:'📐 Diagrama' },
+    'it':    { cols:['h','da','u'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['D','L','M','M','G','V','S'], north:'N', cup:'Bicch.', before:'Prima', after:'Dopo ({n})', pcs:'×', base:'Base', height:'h', top:'Base min.', bottom:'Base mag.', shaded:'Area', depth:'Prof.', reflex:'Concavo', inner:'Int.', angle:'∠', card:'Foglio 1 m × 60 cm (4×3)', eachR:'Raggio', smallR:'Raggio p.', diag:'📐 Figura' },
+    'fr':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','M','J','V','S'], north:'N', cup:'Verre', before:'Avant', after:'Après ({n})', pcs:'×', base:'Base', height:'h', top:'Petite b.', bottom:'Grande b.', shaded:'Grisé', depth:'Prof.', reflex:'Rent.', inner:'Int.', angle:'∠', card:'Carton 1 m × 60 cm (4×3)', eachR:'Rayon', smallR:'Petit r', diag:'📐 Schéma' },
+    'de':    { cols:['H','Z','E'], addBeads:'(+{n})', hr:'Uhr', ym:'{m}/{y}', wds:['So','Mo','Di','Mi','Do','Fr','Sa'], north:'N', cup:'Becher', before:'Vorher', after:'Nachher ({n})', pcs:'×', base:'Basis', height:'h', top:'Oben', bottom:'Unten', shaded:'Fläche', depth:'Tiefe', reflex:'Überst.', inner:'Innen', angle:'∠', card:'Pappe 1 m × 60 cm (4×3)', eachR:'Radius', smallR:'Klein r', diag:'📐 Skizze' },
+    'ru':    { cols:['С','Д','Е'], addBeads:'(+{n})', hr:'ч', ym:'{m}.{y}', wds:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], north:'С', cup:'Сосуд', before:'До', after:'После ({n})', pcs:'×', base:'Осн.', height:'h', top:'Верх', bottom:'Низ', shaded:'Закр.', depth:'Глуб.', reflex:'Вып.', inner:'Внутр.', angle:'∠', card:'Картон 1 м × 60 см (4×3)', eachR:'Радиус', smallR:'Мал. r', diag:'📐 Схема' },
+    'pt':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','S','T','Q','Q','S','S'], north:'N', cup:'Copo', before:'Antes', after:'Depois ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Côncavo', inner:'Int.', angle:'∠', card:'Cartão 1 m × 60 cm (4×3)', eachR:'Raio', smallR:'Raio p.', diag:'📐 Diagrama' },
+    'nl':    { cols:['H','T','E'], addBeads:'(+{n})', hr:'u', ym:'{m}/{y}', wds:['Zo','Ma','Di','Wo','Do','Vr','Za'], north:'N', cup:'Maat', before:'Voor', after:'Na ({n})', pcs:'×', base:'Basis', height:'h', top:'Boven', bottom:'Onder', shaded:'Vlak', depth:'Diepte', reflex:'Inspr.', inner:'Binnen', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Straal', smallR:'Kleine r', diag:'📐 Figuur' },
+    'pl':    { cols:['S','D','J'], addBeads:'(+{n})', hr:':00', ym:'{m}.{y}', wds:['Nd','Pn','Wt','Śr','Cz','Pt','So'], north:'N', cup:'Nacz.', before:'Przed', after:'Po ({n})', pcs:'×', base:'Podst.', height:'h', top:'Góra', bottom:'Dół', shaded:'Pole', depth:'Głęb.', reflex:'Wklęsły', inner:'Wewn.', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Promień', smallR:'Mały r', diag:'📐 Rysunek' },
+    'el':    { cols:['Ε','Δ','Μ'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Κ','Δ','Τ','Τ','Π','Π','Σ'], north:'Β', cup:'Δοχ.', before:'Πριν', after:'Μετά ({n})', pcs:'×', base:'Βάση', height:'υ', top:'Άνω β.', bottom:'Κάτω β.', shaded:'Σκιασ.', depth:'Βάθος', reflex:'Μη κυρτή', inner:'Εσωτ.', angle:'∠', card:'Χαρτόνι 1 m × 60 cm (4×3)', eachR:'Ακτίνα', smallR:'Μικρή r', diag:'📐 Σχήμα' },
+    'fi':    { cols:['S','K','Y'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Su','Ma','Ti','Ke','To','Pe','La'], north:'P', cup:'Mitta', before:'Ennen', after:'Jälkeen ({n})', pcs:'×', base:'Kanta', height:'h', top:'Ylä', bottom:'Ala', shaded:'Ala', depth:'Syvyys', reflex:'Kupera', inner:'Sisä', angle:'∠', card:'Pahvi 1 m × 60 cm (4×3)', eachR:'Säde', smallR:'Pieni r', diag:'📐 Kaavio' },
+    'tr':    { cols:['Y','O','B'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], north:'K', cup:'Kap', before:'Önce', after:'Sonra ({n})', pcs:'×', base:'Taban', height:'h', top:'Üst', bottom:'Alt', shaded:'Taralı', depth:'Derin.', reflex:'Geniş+', inner:'İç', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Yarıçap', smallR:'Küçük r', diag:'📐 Şekil' }
+  };
+
+  function getL(lang) {
+    return SVG_I18N[lang] || SVG_I18N['zh-HK'];
+  }
+
+  function renderExamSvg(spec, lang) {
+    if (!spec || !spec.kind) return '';
+    var k = spec.kind;
+    var L = getL(lang || 'zh-HK');
+
+    // 1. Abacus (3/5/6 columns)
+    if (k === 'abacus_3col' || k === 'abacus_5col' || k === 'abacus_6col') {
+      var cols = spec.columns || L.cols;
+      var beads = spec.beads || [];
+      var n = cols.length;
+      var gap = n >= 6 ? 40 : (n === 5 ? 44 : 52);
+      var w = 36 + n * gap;
+      var body = '<rect x="14" y="92" width="' + (w - 28) + '" height="8" rx="3" fill="#92400E" stroke="#1E293B" stroke-width="1.4"/>';
+      for (var i = 0; i < n; i++) {
+        var x = 18 + gap / 2 + i * gap;
+        body += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="92" stroke="#475569" stroke-width="2.2"/>' +
+          '<text x="' + x + '" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(cols[i]) + '</text>';
+        var cnt = Math.min(9, beads[i] || 0);
+        for (var b = 0; b < cnt; b++) {
+          var by = 86 - b * 7.6;
+          body += '<ellipse cx="' + x + '" cy="' + by.toFixed(1) + '" rx="9.5" ry="3.2" fill="#0284C7" stroke="#0F172A" stroke-width="0.9"/>';
+        }
+      }
+      if (spec.addBeads) {
+        body += '<text x="' + (w / 2) + '" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">' + esc(L.addBeads.replace('{n}', spec.addBeads)) + '</text>';
+      }
+      return '<svg viewBox="0 0 ' + w + ' 122" width="' + Math.min(310, w) + '" height="118" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
+
+    // 2. Ruler measurement (cm or mm)
+    if (k === 'ruler_measure' || k === 'ruler_measure_mm') {
+      var maxCm = spec.rulerMaxCm || 15;
+      var items = spec.items || [];
+      var scale = 280 / maxCm;
+      var h = 72 + items.length * 24;
+      var s = '<rect x="18" y="' + (h - 38) + '" width="284" height="28" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>';
+      for (var c = 0; c <= maxCm; c++) {
+        var cx = 20 + c * scale;
+        s += '<line x1="' + cx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + cx.toFixed(1) + '" y2="' + (h - 24) + '" stroke="#1E293B" stroke-width="1.3"/>';
+        if (maxCm <= 10 || c % 2 === 0 || c === maxCm) {
+          s += '<text x="' + cx.toFixed(1) + '" y="' + (h - 13) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">' + c + '</text>';
+        }
+        if (c < maxCm) {
+          var mx = cx + scale / 2;
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + mx.toFixed(1) + '" y2="' + (h - 30) + '" stroke="#64748B" stroke-width="0.9"/>';
+        }
+      }
+      var colors = ['#3B82F6', '#10B981', '#F59E0B'];
+      items.forEach(function (it, idx) {
+        var st = it.startCm != null ? it.startCm : (it.startMm / 10);
+        var en = it.endCm != null ? it.endCm : (it.endMm / 10);
+        var x1 = 20 + st * scale, x2 = 20 + en * scale, y = 14 + idx * 24;
+        s += '<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(8, x2 - x1).toFixed(1) + '" height="14" rx="4" fill="' + colors[idx % 3] + '" opacity="0.85" stroke="#1E293B" stroke-width="1.2"/>' +
+          '<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y + 10.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">' + esc(it.name) + '</text>' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x1.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>' +
+          '<line x1="' + x2.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x2.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      });
+      return '<svg viewBox="0 0 320 ' + h + '" width="310" height="' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 3. Analog clock & clock angle MC
+    if (k === 'analog_clock' || k === 'clock_angle_mc') {
+      function drawClock(cx, cy, r, hr, mn, lbl) {
+        var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var tx = cx + (r - 11) * Math.cos(ang), ty = cy + (r - 11) * Math.sin(ang) + 3.5;
+          out += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (r < 36 ? 7.5 : 10) + '" font-weight="800" fill="#1E293B">' + n + '</text>';
+        }
+        var hAng = (((hr % 12) + mn / 60) * 30 - 90) * Math.PI / 180;
+        var mAng = (mn * 6 - 90) * Math.PI / 180;
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.52 * Math.cos(hAng)).toFixed(1) + '" y2="' + (cy + r * 0.52 * Math.sin(hAng)).toFixed(1) + '" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>';
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.76 * Math.cos(mAng)).toFixed(1) + '" y2="' + (cy + r * 0.76 * Math.sin(mAng)).toFixed(1) + '" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#0F172A"/>';
+        if (lbl) out += '<text x="' + cx + '" y="' + (cy + r + 14) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + esc(lbl) + '</text>';
+        return out;
+      }
+      if (k === 'analog_clock') {
+        return '<svg viewBox="0 0 150 130" width="142" height="124" xmlns="http://www.w3.org/2000/svg">' + drawClock(75, 64, 52, spec.hour || 4, spec.minute || 0, '') + '</svg>';
+      }
+      var clks = spec.clocks || ['2:00', '3:00', '5:00', '6:00'];
+      var letters = ['A', 'B', 'C', 'D'];
+      var allC = clks.map(function (t, i) {
+        var ps = String(t).split(':');
+        return drawClock(42 + i * 78, 44, 32, parseInt(ps[0], 10) || 12, parseInt(ps[1], 10) || 0, letters[i] + '. ' + ps[0] + L.hr);
+      }).join('');
+      return '<svg viewBox="0 0 320 96" width="312" height="94" xmlns="http://www.w3.org/2000/svg">' + allC + '</svg>';
+    }
+
+    // 4. Monthly calendar
+    if (k === 'calendar_month') {
+      var days = spec.days || 31, fw = spec.firstWeekday || 0;
+      var wds = L.wds;
+      var ymTxt = L.ym.replace('{y}', spec.year || 2026).replace('{m}', spec.month || 5);
+      var s = '<rect x="10" y="6" width="238" height="22" rx="4" fill="#7C583B"/>' +
+        '<text x="129" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">' + esc(ymTxt) + '</text>';
+      for (var i = 0; i < 7; i++) {
+        s += '<text x="' + (27 + i * 34) + '" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="' + (i === 0 ? '#DC2626' : '#334155') + '">' + esc(wds[i]) + '</text>';
+      }
+      var row = 0, col = fw;
+      for (var d = 1; d <= days; d++) {
+        s += '<text x="' + (27 + col * 34) + '" y="' + (60 + row * 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (col === 0 ? '#DC2626' : '#0F172A') + '">' + d + '</text>';
+        col++;
+        if (col === 7) { col = 0; row++; }
+      }
+      var ch = 66 + (row + 1) * 19;
+      return '<svg viewBox="0 0 258 ' + ch + '" width="248" height="' + ch + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 5. Compass 4-dir / 8-dir grid map & bus route
+    if (k === 'grid_map_4dir' || k === 'grid_map_8dir' || k === 'bus_route_8dir') {
+      var grid = spec.grid || [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      var arrow = spec.northArrow || 'up';
+      var rot = arrow === 'left' ? -90 : (arrow === 'up_left' ? -45 : (arrow === 'right' ? 90 : (arrow === 'down' ? 180 : 0)));
+      var s = '<g transform="translate(278,34) rotate(' + rot + ')"><circle cx="0" cy="0" r="18" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/><path d="M0 -13 L5 2 L0 -1 L-5 2 Z" fill="#DC2626"/><text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400E">' + esc(L.north) + '</text></g>';
+      if (k === 'bus_route_8dir' && Array.isArray(spec.stops)) {
+        var pts = spec.stops.map(function (st) { return [40 + st.pos[0] * 85, 28 + st.pos[1] * 42, st.name]; });
+        for (var i = 0; i < pts.length - 1; i++) {
+          s += '<line x1="' + pts[i][0] + '" y1="' + pts[i][1] + '" x2="' + pts[i + 1][0] + '" y2="' + pts[i + 1][1] + '" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="4,2"/>';
+        }
+        pts.forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#0284C7"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">' + esc(p[2]) + '</text>';
+        });
+        return '<svg viewBox="0 0 310 135" width="300" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 0; c < grid[r].length; c++) {
+          var gx = 12 + c * 80, gy = 10 + r * 38;
+          var txt = String(grid[r][c] || '');
+          var fsz = txt.length > 9 ? 8 : (txt.length > 6 ? 9 : 10.5);
+          s += '<rect x="' + gx + '" y="' + gy + '" width="74" height="32" rx="6" fill="#FFFDF9" stroke="#94A3B8" stroke-width="1.3"/>' +
+            '<text x="' + (gx + 37) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="800" fill="#0F172A">' + esc(txt) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 310 132" width="304" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 6. Bar chart / Compound bar chart / Pictogram
+    if (k === 'bar_chart' || k === 'compound_bar_chart' || k === 'pictogram_1to1') {
+      var items = spec.items || [];
+      var title = spec.title || '';
+      var s = '<text x="160" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(title) + '</text>';
+      if (k === 'pictogram_1to1') {
+        var ph = 32 + items.length * 22;
+        items.forEach(function (it, idx) {
+          var y = 34 + idx * 22;
+          var lb = String(it.label || '');
+          s += '<text x="74" y="' + y + '" text-anchor="end" font-size="' + (lb.length > 8 ? 8.5 : 10) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+          for (var j = 0; j < Math.min(12, it.count || 0); j++) {
+            s += '<circle cx="' + (88 + j * 17) + '" cy="' + (y - 3.5) + '" r="5.8" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>';
+          }
+        });
+        return '<svg viewBox="0 0 310 ' + ph + '" width="302" height="' + ph + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'compound_bar_chart') {
+        var maxV = 10;
+        items.forEach(function (it) { maxV = Math.max(maxV, it.v1 || 0, it.v2 || 0, spec.style === 'stacked' ? (it.v1 + it.v2) : 0); });
+        var ser = spec.series || ['A', 'B'];
+        s += '<rect x="175" y="20" width="9" height="9" fill="#2563EB"/><text x="187" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[0]) + '</text>' +
+          '<rect x="245" y="20" width="9" height="9" fill="#F59E0B"/><text x="257" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[1]) + '</text>' +
+          '<line x1="36" y1="32" x2="36" y2="112" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="112" x2="302" y2="112" stroke="#334155" stroke-width="1.4"/>';
+        var bw = 250 / Math.max(1, items.length);
+        items.forEach(function (it, i) {
+          var bx = 46 + i * bw;
+          var h1 = Math.round(((it.v1 || 0) / maxV) * 72);
+          var h2 = Math.round(((it.v2 || 0) / maxV) * 72);
+          if (spec.style === 'stacked') {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="24" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + bx + '" y="' + (112 - h1 - h2) + '" width="24" height="' + h2 + '" fill="#F59E0B"/>';
+          } else {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="14" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + (bx + 16) + '" y="' + (112 - h2) + '" width="14" height="' + h2 + '" fill="#F59E0B"/>';
+          }
+          s += '<text x="' + (bx + 14) + '" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">' + esc(it.label) + '</text>';
+        });
+        return '<svg viewBox="0 0 320 134" width="310" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var mx = 1;
+      items.forEach(function (it) { mx = Math.max(mx, it.value || 0); });
+      s += '<line x1="38" y1="24" x2="38" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="38" y1="108" x2="304" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var stepX = 256 / Math.max(1, items.length);
+      items.forEach(function (it, i) {
+        var x = 48 + i * stepX, bh = Math.round(((it.value || 0) / mx) * 74);
+        var lb = String(it.label || '');
+        s += '<rect x="' + x + '" y="' + (108 - bh) + '" width="' + Math.min(28, stepX - 14) + '" height="' + bh + '" rx="2" fill="#0284C7"/>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="' + (104 - bh) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">' + it.value + '</text>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="122" text-anchor="middle" font-size="' + (lb.length > 7 ? 8 : 9) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 7. Line chart & Travel graph
+    if (k === 'line_chart' || k === 'travel_graph') {
+      var pts = k === 'travel_graph'
+        ? (spec.points || []).map(function (p) { return { label: p[0], value: p[1] }; })
+        : (spec.items || []);
+      var mx = 1;
+      pts.forEach(function (p) { mx = Math.max(mx, p.value || 0); });
+      var s = '<text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>' +
+        '<line x1="36" y1="24" x2="36" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="108" x2="302" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var coords = pts.map(function (p, i) {
+        var x = 44 + (pts.length > 1 ? i * (248 / (pts.length - 1)) : 0);
+        var y = 108 - ((p.value || 0) / mx) * 76;
+        return [x, y, p.label, p.value];
+      });
+      s += '<polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="' + coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + '"/>';
+      coords.forEach(function (c) {
+        s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.4" fill="#DC2626"/>' +
+          '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F172A">' + c[3] + '</text>' +
+          '<text x="' + c[0].toFixed(1) + '" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">' + esc(c[2]) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 8. Pie chart (pct or angles)
+    if (k === 'pie_chart' || k === 'pie_chart_angles') {
+      var slices = spec.slices || [];
+      var cols = ['#3B82F6', '#F59E0B', '#10B981', '#EC4899', '#8B5CF6'];
+      var cx = 74, cy = 66, r = 46, cur = -90;
+      var s = '<text x="155" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>';
+      slices.forEach(function (sl, idx) {
+        var sweep = sl.deg != null ? sl.deg : (sl.pct * 3.6);
+        var a1 = cur * Math.PI / 180, a2 = (cur + sweep) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="' + cols[idx % cols.length] + '" stroke="#FFF" stroke-width="1.4"/>';
+        var ly = 32 + idx * 18;
+        s += '<rect x="142" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + cols[idx % cols.length] + '"/>' +
+          '<text x="157" y="' + ly + '" font-size="10" font-weight="800" fill="#1E293B">' + esc(sl.label) + ' ' + (sl.deg != null ? (sl.deg + '°') : (sl.pct + '%')) + '</text>';
+        cur += sweep;
+      });
+      return '<svg viewBox="0 0 310 124" width="300" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 9. Measuring cups & Displacement
+    if (k === 'measuring_cup' || k === 'measuring_cup_compare' || k === 'measuring_cup_multi' || k === 'displacement_cup') {
+      function cup(x, maxMl, wMl, lbl) {
+        var h = Math.round(Math.min(1, wMl / maxMl) * 66);
+        return '<rect x="' + x + '" y="24" width="58" height="72" rx="3" fill="#FFF" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="' + (x + 1.5) + '" y="' + (95 - h) + '" width="55" height="' + h + '" fill="#7DD3FC" opacity="0.85"/>' +
+          '<text x="' + (x + 29) + '" y="18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">' + esc(lbl || (maxMl + ' mL')) + '</text>' +
+          '<text x="' + (x + 29) + '" y="' + (92 - h) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">' + wMl + ' mL</text>';
+      }
+      if (k === 'measuring_cup') {
+        return '<svg viewBox="0 0 140 108" width="136" height="104" xmlns="http://www.w3.org/2000/svg">' + cup(41, spec.maxMl || 500, spec.waterMl || 350, (spec.maxMl || 500) + ' mL ' + L.cup) + '</svg>';
+      }
+      if (k === 'displacement_cup') {
+        return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          cup(22, spec.maxMl || 1000, spec.beforeMl || 450, L.before) +
+          '<text x="115" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#64748B">→</text>' +
+          cup(142, spec.maxMl || 1000, spec.afterMl || 790, L.after.replace('{n}', spec.itemCount || 1)) + '</svg>';
+      }
+      if (k === 'measuring_cup_compare') {
+        return '<svg viewBox="0 0 230 110" width="224" height="106" xmlns="http://www.w3.org/2000/svg">' +
+          cup(26, spec.cupA.maxMl, spec.cupA.waterMl, spec.cupA.name) +
+          cup(136, spec.cupB.maxMl, spec.cupB.waterMl, spec.cupB.name) + '</svg>';
+      }
+      var cs = (spec.cups || []).map(function (c, i) { return cup(28 + i * 86, c.maxMl, c.waterMl, L.cup + ' ' + (i + 1)); }).join('');
+      return '<svg viewBox="0 0 210 108" width="204" height="104" xmlns="http://www.w3.org/2000/svg">' + cs + '</svg>';
+    }
+
+    // 10. Circles, Semicircles, Quarter-circles, Annulus, Square-minus-circle
+    if (k === 'semicircle_perimeter' && H.SVG) return H.SVG.semiOrTrack('semi_d', spec.diameterM || 28, 0, 'm');
+    if (k === 'quarter_circle_perimeter' && H.SVG) return H.SVG.semiOrTrack('quarter', spec.radiusCm || 10, 0, 'cm');
+    if (k === 'concentric_ring_area' && H.SVG) return H.SVG.ringOrSquare('ring', spec.outerRCm || 10, spec.innerRCm || 6, 'm');
+    if (k === 'square_minus_circle_corners' && H.SVG) return H.SVG.ringOrSquare('sq_minus_c', spec.squareSideCm || 20, 0, 'cm');
+    if (k === 'circle_parts' && H.SVG) return H.SVG.circle(spec.radiusCm || 8, false, 'cm');
+
+    // 11. Balance scale / symbols
+    if (k === 'balance_scale' || k === 'balance_symbols') {
+      var lTxt = k === 'balance_scale'
+        ? (spec.left[0].count + ' × ' + spec.left[0].item)
+        : (spec.left.count + ' ' + L.pcs + ' ' + spec.left.symbol);
+      var rTxt = k === 'balance_scale'
+        ? (spec.rightWeightsG || []).map(function (w) { return w + 'g'; }).join(' + ')
+        : (spec.right.count + ' ' + L.pcs + ' ' + spec.right.symbol);
+      return '<svg viewBox="0 0 280 94" width="272" height="92" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="140,48 124,84 156,84" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>' +
+        '<line x1="36" y1="48" x2="244" y2="48" stroke="#1E293B" stroke-width="3"/>' +
+        '<rect x="20" y="20" width="96" height="26" rx="6" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/>' +
+        '<text x="68" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">' + esc(lTxt) + '</text>' +
+        '<rect x="156" y="20" width="112" height="26" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>' +
+        '<text x="212" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A">' + esc(rTxt) + '</text>' +
+      '</svg>';
+    }
+
+    // 12. Fraction grids & Decimal hundred grid
+    if (k === 'fraction_grid' || k === 'equivalent_fraction_bars' || k === 'decimal_hundred_grid' || k === 'fraction_grid_diagonal') {
+      if (k === 'fraction_grid') {
+        var r = spec.rows || 2, c = spec.cols || 5, sh = spec.shaded || 3, cells = '';
+        for (var i = 0; i < r * c; i++) {
+          var rx = 20 + (i % c) * 34, ry = 14 + Math.floor(i / c) * 34;
+          cells += '<rect x="' + rx + '" y="' + ry + '" width="34" height="34" fill="' + (i < sh ? '#60A5FA' : '#FFFFFF') + '" stroke="#1E293B" stroke-width="1.5"/>';
+        }
+        return '<svg viewBox="0 0 ' + (40 + c * 34) + ' ' + (28 + r * 34) + '" width="205" height="94" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+      }
+      if (k === 'equivalent_fraction_bars') {
+        var s = '';
+        [spec.bar1, spec.bar2].forEach(function (b, row) {
+          var bw = 200 / b.parts;
+          for (var i = 0; i < b.parts; i++) {
+            s += '<rect x="' + (24 + i * bw).toFixed(1) + '" y="' + (14 + row * 36) + '" width="' + bw.toFixed(1) + '" height="24" fill="' + (i < b.shaded ? '#38BDF8' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+          }
+        });
+        return '<svg viewBox="0 0 248 84" width="242" height="82" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'decimal_hundred_grid') {
+        var wg = spec.wholeGrids || 2, shH = spec.shadedHundredths || 6, s = '';
+        for (var g = 0; g < wg; g++) {
+          s += '<rect x="' + (14 + g * 72) + '" y="14" width="60" height="60" fill="#2563EB" stroke="#1E293B" stroke-width="1.6"/>' +
+            '<text x="' + (44 + g * 72) + '" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">1</text>';
+        }
+        var gx = 14 + wg * 72;
+        s += '<rect x="' + gx + '" y="14" width="60" height="60" fill="#FFF" stroke="#1E293B" stroke-width="1.6"/>';
+        for (var i = 0; i < shH; i++) {
+          s += '<rect x="' + (gx + (i % 10) * 6) + '" y="' + (14 + Math.floor(i / 10) * 6) + '" width="6" height="6" fill="#2563EB"/>';
+        }
+        for (var l = 1; l < 10; l++) {
+          s += '<line x1="' + (gx + l * 6) + '" y1="14" x2="' + (gx + l * 6) + '" y2="74" stroke="#CBD5E1" stroke-width="0.6"/>' +
+               '<line x1="' + gx + '" y1="' + (14 + l * 6) + '" x2="' + (gx + 60) + '" y2="' + (14 + l * 6) + '" stroke="#CBD5E1" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 ' + (gx + 76) + ' 88" width="230" height="86" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var s3 = '';
+      for (var i = 0; i < 9; i++) {
+        var cx = 24 + (i % 3) * 32, cy = 10 + Math.floor(i / 3) * 32;
+        s3 += '<rect x="' + cx + '" y="' + cy + '" width="32" height="32" fill="' + (i < (spec.fullCells || 3) ? '#60A5FA' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+      }
+      s3 += '<polygon points="24,42 56,42 24,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>' +
+        '<polygon points="56,42 88,42 56,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>';
+      return '<svg viewBox="0 0 144 114" width="138" height="110" xmlns="http://www.w3.org/2000/svg">' + s3 + '</svg>';
+    }
+
+    // 13. Polygons & Area
+    if (k === 'parallelogram_area' || k === 'parallelogram_find_base' || k === 'parallelogram_find_h' || k === 'parallelogram_alg_area' || k === 'parallelogram_sides') {
+      var bLbl = spec.baseCm ? (spec.baseCm + ' cm') : (spec.baseM ? (spec.baseM + ' m') : (spec.ab ? ('AB=' + spec.ab + ' cm') : (L.base + ' = ?')));
+      var hLbl = spec.heightCm ? (spec.heightCm + ' cm') : (spec.heightM ? (spec.heightM + ' m') : (spec.heightExpr ? (spec.heightExpr + ' m') : ''));
+      var sLbl = spec.slantCm ? (spec.slantCm + ' cm') : (spec.slantM ? (spec.slantM + ' m') : (spec.bc ? ('BC=' + spec.bc + ' cm') : ''));
+      return '<svg viewBox="0 0 240 112" width="232" height="108" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="54,22 204,22 174,88 24,88" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+        (hLbl ? '<line x1="54" y1="22" x2="54" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/><rect x="54" y="78" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.4"/><text x="72" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hLbl) + '</text>' : '') +
+        '<text x="100" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + esc(bLbl) + '</text>' +
+        (sLbl ? '<text x="200" y="62" font-size="10.5" font-weight="800" fill="#475569">' + esc(sLbl) + '</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'obtuse_triangle_ext_height' || k === 'triangle_area_basic') {
+      var bT = (spec.baseCm || 25) + ' cm', hT = (spec.heightCm || 24) + ' cm';
+      if (k === 'obtuse_triangle_ext_height') {
+        return '<svg viewBox="0 0 260 114" width="250" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="44,20 130,86 236,86" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="44" y1="86" x2="130" y2="86" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>' +
+          '<line x1="44" y1="20" x2="44" y2="86" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+          '<rect x="44" y="76" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.3"/>' +
+          '<text x="22" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(hT) + '</text>' +
+          '<text x="87" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">' + (spec.extCm || 20) + ' cm</text>' +
+          '<text x="183" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 220 110" width="212" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="104,18 28,88 192,88" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+        '<line x1="104" y1="18" x2="104" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+        '<text x="128" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hT) + '</text>' +
+        '<text x="110" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+      '</svg>';
+    }
+    if (k === 'trapezium_area' || k === 'trapezium_shaded_tri_height' || k === 'isosceles_trapezium' || k === 'isosceles_trapezium_alg') {
+      var u = spec.topM ? 'm' : 'cm';
+      var topV = (spec.topM || spec.topCm || 12) + ' ' + u;
+      var botV = (spec.bottomM || spec.bottomCm || (spec.topCm && spec.bottomRatio ? '?' : 18)) + (spec.bottomRatio ? '' : (' ' + u));
+      var hV = spec.heightM ? (spec.heightM + ' m') : (spec.heightCm ? (spec.heightCm + ' cm') : '');
+      return '<svg viewBox="0 0 240 114" width="232" height="110" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="62,24 178,24 212,88 28,88" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>' +
+        (k === 'trapezium_shaded_tri_height' ? '<polygon points="62,24 212,88 28,88" fill="#93C5FD" opacity="0.65" stroke="#1D4ED8" stroke-width="1.4"/><text x="112" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#1E3A8A">' + esc(L.shaded) + ' ' + spec.triAreaCm2 + ' cm²</text>' : '') +
+        (hV ? '<line x1="62" y1="24" x2="62" y2="88" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="82" y="60" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hV) + '</text>' : '') +
+        '<text x="120" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.top) + ' ' + esc(topV) + '</text>' +
+        '<text x="120" y="105" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.bottom) + ' ' + esc(botV) + '</text>' +
+        (spec.legExpr ? '<text x="34" y="58" font-size="11" font-weight="800" fill="#DC2626">' + esc(spec.legExpr) + ' cm</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'staircase_perimeter' || k === 'concaved_u_perimeter' || k === 'composite_l_area' || k === 'hollow_frame_area' || k === 'overlapping_rects_cross') {
+      if (k === 'staircase_perimeter') {
+        return '<svg viewBox="0 0 210 116" width="202" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 48 16 L 106 16 L 106 44 L 146 44 L 146 68 L 178 68 L 178 96 L 48 96 Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="24" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalH || 24) + ' cm</text>' +
+          '<text x="113" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalW || 18) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'concaved_u_perimeter') {
+        return '<svg viewBox="0 0 220 116" width="212" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 38 18 L 86 18 L 86 48 L 134 48 L 134 18 L 182 18 L 182 96 L 38 96 Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="18" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerW || 14) + ' cm</text>' +
+          '<text x="110" y="111" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerL || 20) + ' cm</text>' +
+          '<text x="110" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">' + esc(L.depth) + ' ' + (spec.cutDepth || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'overlapping_rects_cross') {
+        return '<svg viewBox="0 0 180 116" width="174" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="44" width="128" height="28" fill="#93C5FD" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="10" width="28" height="96" fill="#FDE68A" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="44" width="28" height="28" fill="#86EFAC" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="164" y="62" font-size="10" font-weight="800" fill="#0F172A">' + (spec.rectWid || 2) + '</text>' +
+        '</svg>';
+      }
+      if (k === 'hollow_frame_area') {
+        return '<svg viewBox="0 0 210 114" width="202" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="35" y="16" width="140" height="80" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>' +
+          '<rect x="65" y="34" width="80" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="105" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.outerL + ' × ' + spec.outerW + ' cm</text>' +
+          '<text x="105" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">' + spec.innerL + ' × ' + spec.innerW + ' cm</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 210 110" width="202" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="36" y="18" width="84" height="60" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>' +
+        '<rect x="120" y="30" width="48" height="48" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>' +
+        '<text x="78" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectA[0] + '×' + spec.rectA[1] + '</text>' +
+        '<text x="144" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectB[0] + '×' + spec.rectB[1] + '</text>' +
+      '</svg>';
+    }
+
+    // 14. Reflex angle / Angle compare
+    if (k === 'reflex_angle_measure' || k === 'angle_compare') {
+      if (k === 'reflex_angle_measure') {
+        return '<svg viewBox="0 0 200 112" width="194" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="100" y1="60" x2="166" y2="60" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<line x1="100" y1="60" x2="64" y2="18" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<path d="M 128 60 A 28 28 0 1 1 82 38" fill="none" stroke="#DC2626" stroke-width="2.2"/>' +
+          '<text x="100" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.reflex) + ' ' + esc(spec.label || 'PQR') + ' (' + esc(L.inner) + ' ' + (spec.innerDeg || 115) + '°)</text>' +
+        '</svg>';
+      }
+      var angs = spec.angles || [{ label: 'A', deg: 55 }, { label: 'B', deg: 125 }, { label: 'C', deg: 90 }];
+      var s = angs.map(function (a, i) {
+        var x = 44 + i * 96, y = 74, rad = a.deg * Math.PI / 180, len = i === 0 ? 44 : 34;
+        return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(rad)).toFixed(1) + '" y2="' + (y - len * Math.sin(rad)).toFixed(1) + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="' + (x + 12) + '" y="94" font-size="11" font-weight="800" fill="#0F172A">' + esc(L.angle) + ' ' + esc(a.label) + '</text>';
+      }).join('');
+      return '<svg viewBox="0 0 300 104" width="292" height="100" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 15. Cube net / Circles
+    if (k === 'cube_net_opposite_face' || k === 'paper_cut_cube_net') {
+      var sz = 28, ox = 60, oy = 14;
+      var lb = spec.labels || { top: 'A', row: ['B', 'C', 'D', 'E'], bottom: 'F' };
+      var cells = [[1, 0, lb.top], [0, 1, lb.row[0]], [1, 1, lb.row[1]], [2, 1, lb.row[2]], [3, 1, lb.row[3]], [1, 2, lb.bottom]];
+      var s = cells.map(function (c) {
+        var x = ox + c[0] * sz, y = oy + c[1] * sz;
+        return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#E0F2FE" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="' + (x + sz / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0F172A">' + esc(k === 'paper_cut_cube_net' ? '' : c[2]) + '</text>';
+      }).join('');
+      if (k === 'paper_cut_cube_net') {
+        s = '<rect x="44" y="8" width="150" height="96" fill="#FFFDF9" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,2"/>' + s +
+          '<text x="119" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#78350F">' + esc(L.card) + '</text>';
+        return '<svg viewBox="0 0 240 124" width="234" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+    if (k === 'four_overlapping_circles_line' || k === 'square_four_circles' || k === 'rect_two_circles' || k === 'three_tangent_circles_triangle' || k === 'nested_3_circles_in_square') {
+      if (k === 'four_overlapping_circles_line') {
+        var s = '';
+        for (var i = 0; i < 4; i++) {
+          var cx = 56 + i * 38;
+          s += '<circle cx="' + cx + '" cy="52" r="38" fill="none" stroke="#0284C7" stroke-width="2"/><circle cx="' + cx + '" cy="52" r="2.5" fill="#DC2626"/>';
+        }
+        s += '<line x1="18" y1="98" x2="208" y2="98" stroke="#1E293B" stroke-width="1.6"/><text x="113" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">AB = ' + (spec.totalLenCm || 80) + ' cm</text>';
+        return '<svg viewBox="0 0 226 118" width="220" height="114" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'square_four_circles') {
+        return '<svg viewBox="0 0 140 124" width="136" height="120" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="10" width="88" height="88" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="48" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="48" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.eachR) + ' ' + (spec.radiusCm || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'rect_two_circles') {
+        return '<svg viewBox="0 0 200 108" width="194" height="104" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="24" y="14" width="144" height="72" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="60" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="132" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="184" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + (spec.rectWidthBC || 12) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'three_tangent_circles_triangle') {
+        return '<svg viewBox="0 0 220 120" width="212" height="116" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="64" cy="64" r="42" fill="#E0F2FE" opacity="0.65" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="134" cy="64" r="28" fill="#FEF3C7" opacity="0.7" stroke="#D97706" stroke-width="1.6"/>' +
+          '<circle cx="116" cy="24" r="16" fill="#DCFCE7" opacity="0.75" stroke="#16A34A" stroke-width="1.6"/>' +
+          '<polygon points="64,64 134,64 116,24" fill="none" stroke="#DC2626" stroke-width="2"/>' +
+          '<text x="64" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">X</text>' +
+          '<text x="134" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Y</text>' +
+          '<text x="116" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Z</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 140 120" width="136" height="116" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="24" y="10" width="92" height="92" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+        '<circle cx="70" cy="56" r="46" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+        '<circle cx="93" cy="56" r="23" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+        '<circle cx="104.5" cy="56" r="11.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>' +
+        '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.smallR) + ' ' + (spec.smallRadiusCm || 3) + ' cm</text>' +
+      '</svg>';
+    }
+
+    // 16. Clean schematic fallback
+    var labelParts = [];
+    Object.keys(spec).forEach(function (key) {
+      if (key === 'kind') return;
+      var v = spec[key];
+      if (typeof v === 'string' || typeof v === 'number') labelParts.push(key + ': ' + v);
+    });
+    return '<svg viewBox="0 0 280 54" width="272" height="52" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="4" y="4" width="272" height="46" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,3"/>' +
+      '<text x="140" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">' + esc(L.diag) + ' (' + esc(k) + ')</text>' +
+      '<text x="140" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">' + esc(labelParts.slice(0, 4).join(' | ')) + '</text>' +
+    '</svg>';
+  }
+
+  H.SVG_EXAM = { render: renderExamSvg };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS;
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  var B = root.LM_MATH_BANKS_BY_LANG["ko"] = root.LM_MATH_BANKS_BY_LANG["ko"] || {};
+  B["P5"] = B["P5"] || {};
+  var ADDON = {"MATH-P5-01-LARGENUM":[[1,"「600 741 000」을 한글로 읽어서 쓰시오: ______","육억 칠십사만 천",[],"네 자리씩 나누어 읽습니다: 6｜0074｜1000 → 육억 칠십사만 천(한국어 수 읽기에서는 중간이나 끝에 있는 0을 읽지 않으며, 천의 자리의 1은 생략하여 '천'으로 읽습니다). ｜ 채점 기준: 자리 이름(억, 만, 천)을 빠뜨리거나 0을 불필요하게 읽으면 0점.","fill","억의 자리와 만의 자리 사이에 0이 여러 개 있는 큰 수 읽기",null],[1,"「사억 이만 팔천삼백」을 숫자로 쓰시오: ______","400 028 300 (또는 400028300)",[],"억의 단위 4, 만의 단위 0002, 일의 단위 8300을 합쳐 400 028 300으로 씁니다. ｜ 채점 기준: 빈 자리에 0을 하나라도 빠뜨리면 0점.","fill","한글로 읽은 수를 숫자로 쓸 때 만의 단위에 0 세 개 채우기",null],[1,"「이천육만 칠천사」를 숫자로 쓰시오: ______","20 067 004 (또는 20067004)",[],"만의 단위 2006(이천육만), 일의 단위 7004(칠천사)이므로 20 067 004로 씁니다. ｜ 채점 기준: 정답이면 배점.","fill","만의 단위와 일의 단위 모두 중간에 0이 있는 큰 수 쓰기",null],[1,"다음 중 천만의 자리 숫자가 4이고, 만의 자리 숫자가 3인 수는 어느 것입니까?","45 039 000",["4 930 000","38 740 000","4 238 000"],"45 039 000은 여덟 자리 수로 천만의 자리가 4, 백만의 자리가 5, 십만의 자리가 0, 만의 자리가 3입니다. 4 930 000과 4 238 000은 일곱 자리 수(가장 큰 자리가 백만의 자리)입니다. ｜ 채점 기준: 45 039 000을 고르면 정답.","mc","천만의 자리와 만의 자리 이중 자릿값 확인",null],[1,"(a) 84 783 324를 반올림하여 백만의 자리까지 나타내시오: ______; (b) 217 763을 반올림하여 만의 자리까지 나타내시오: ______.","(a) 85 000 000; (b) 220 000",[],"(a) 십만의 자리 숫자 7 ≥ 5이므로 올려서 85 000 000; (b) 천의 자리 숫자 7 ≥ 5이므로 올려서 220 000. ｜ 채점 기준: 각 빈칸 1점; 뒤의 0을 빠뜨리면 안 됩니다(또는 '8500만' / '22만'도 인정).","fill","큰 수를 반올림하여 만의 자리와 백만의 자리까지 나타내기",null],[1,"규칙에 따라 빈칸에 알맞은 수를 쓰시오(모두 맞혀야 배점): 388 000 → 389 000 → ______ → ______ → 392 000","390 000, 391 000",[],"매번 1000씩 커지는 규칙이므로 389 000에서 만의 자리로 받아올림하여 390 000, 391 000이 됩니다. ｜ 채점 기준: 모두 맞혀야 배점.","fill","1000씩 뛰어 세는 큰 수의 규칙",null],[1,"「가장 작은 일곱 자리 홀수」를 한글로 읽어서 쓰시오: ______","백만 일",[],"가장 작은 일곱 자리 수는 1 000 000(짝수)이고, 여기에 1을 더하면 가장 작은 일곱 자리 홀수 1 000 001이 되며 「백만 일」이라고 읽습니다. ｜ 채점 기준: '백만'(짝수)이라고 쓰면 0점.","fill","가장 작은 일곱 자리 홀수 구하여 읽기",null],[2,"다음 8장의 수 카드 「5, 8, 4, 7, 1, 3, 2, 9」 중 7장을 골라 만들 수 있는 가장 큰 일곱 자리 홀수를 쓰시오: ______","9 875 431",[],"일곱 자리 수를 가장 크게 만들려면 앞의 여섯 자리에 가장 큰 숫자 9, 8, 7, 5, 4, 3을 놓고(짝수 2를 버림) 일의 자리에 가장 작은 홀수 1을 놓아야 하므로 9 875 431이 됩니다(1을 버려 만든 9 875 423보다 더 큽니다!). ｜ 채점 기준: 흔한 실수: 습관적으로 가장 작은 숫자 1을 버려 9 875 423으로 쓰는 경우(짝수 2를 버리고 1을 일의 자리에 두면 십의 자리가 3이 되어 더 커진다는 점을 놓침), 0점.","fill","수 카드 8장 중 7장만 골라 가장 큰 일곱 자리 홀수 만들기",null],[2,"「9 999 997」에 적어도 ______을(를) 더해야 여덟 자리 홀수가 됩니다.","4",[],"가장 작은 여덟 자리 수는 10 000 000(짝수)이고, 가장 작은 여덟 자리 홀수는 10 000 001입니다. 10 000 001 - 9 999 997 = 4. ｜ 채점 기준: '홀수' 조건을 놓치고 3이라고 답하면(10 000 000은 짝수) 0점!","fill","자리수가 바뀌면서 여덟 자리 '홀수'가 되는 이중 함정",null],[2,"6자리 주판(235 904를 나타냄)을 자세히 보시오. 이 수에서 만의 자리 숫자가 나타내는 값은 천의 자리 숫자가 나타내는 값의 ______배입니다.","6",[],"만의 자리의 '3'은 30 000을 나타내고, 천의 자리의 '5'는 5000을 나타냅니다. 30 000 ÷ 5000 = 6배입니다! ｜ 채점 기준: '이웃한 자리는 10배 차이'라고 기계적으로 외워 10이라고 답하면 0점!","fill","만의 자리 자릿값이 천의 자리 자릿값의 몇 배인지 구하기(30000÷5000=6배, 10배가 아님!)",{"kind":"abacus_6col","columns":["십만","만","천","백","십","일"],"beads":[2,3,5,9,0,4]}],[2,"갑 회사의 지난해 지출은 635 694원입니다. 반올림하여 「천의 자리」까지 나타냈을 때 갑 회사와 을 회사의 지출이 완전히 같았습니다. 다음 중 을 회사의 실제 지출이 될 수 있는 금액은 어느 것입니까?","636 423원",["635 204원","636 647원","634 780원"],"갑 회사의 635 694를 반올림하여 천의 자리까지 나타내면 636 000입니다. 각 보기를 확인하면 635 204→635 000, 636 647→637 000, 636 423→636 000, 634 780→635 000입니다. ｜ 채점 기준: 636 423원을 고르면 정답.","mc","천의 자리까지 반올림한 어림수가 같은 실제 수 역추론",null],[3,"다음 네 수를 큰 수부터 차례대로 나열하시오(알파벳으로 쓰기, 모두 맞혀야 배점):\nA. 이억 사천만 구   B. 가장 작은 아홉 자리 홀수   C. 231 500 000   D. 구천팔백만","A > C > B > D",[],"숫자로 바꾸어 비교하면 A = 240 000 009, B = 100 000 001, C = 231 500 000, D = 98 000 000이므로 A > C > B > D입니다. ｜ 채점 기준: 모두 맞혀야 배점; 구천팔백만(여덟 자리 수)을 가장 작은 아홉 자리 홀수보다 앞에 두는 실수가 잦습니다.","fill","한글 표기, 숫자 표기, 조건 서술(가장 작은 아홉 자리 홀수) 혼합 크기 비교(모두 맞혀야 배점)",null],[2,"자연수 K의 약수가 1, 5, K로 정확히 3개뿐일 때, K = ______입니다.","25",[],"1과 자기 자신 외에 약수가 5 하나뿐이므로 K = 5 × 5 = 25입니다(약수는 1, 5, 25로 총 3개). ｜ 채점 기준: 정답이면 배점.","fill","약수 복습 추론: 약수가 정확히 3개인 수는 반드시 소수의 제곱",null]],"MATH-P5-02-FRACADD":[[1,"3과 7/9 + 5와 1/4 + 1/2 = ? (답은 기약분수로 나타내시오)","9와 19/36",[],"분모를 36으로 통분하면 3과 28/36 + 5와 9/36 + 18/36 = 8과 55/36 = 9와 19/36입니다. ｜ 채점 기준: 답은 기약대분수로 나타내야 합니다.","fill","이분모 대분수 세 개의 덧셈 통분과 약분",null],[1,"7 - 2와 5/7 - 1/6 = ?","4와 5/42",[],"빼는 두 분수를 먼저 더하면 2와 30/42 + 7/42 = 2와 37/42입니다. 7 - 2와 37/42 = 6과 42/42 - 2와 37/42 = 4와 5/42입니다. ｜ 채점 기준: 정답이면 배점.","fill","자연수에서 두 이분모 분수를 연속으로 빼기",null],[1,"11과 1/4 - 8과 3/8 + 5와 1/2 = ?","8과 3/8",[],"분모를 8로 통분하면 11과 2/8 - 8과 3/8 + 5와 4/8 = (11 - 8 + 5) + (2 - 3 + 4)/8 = 8과 3/8입니다. ｜ 채점 기준: 정답이면 배점.","fill","이분모 대분수의 덧셈과 뺄셈 혼합 계산(받아올림·받아내림)",null],[1,"3과 9/11, 2와 1/2, 2와 3/8 중에서 가장 작은 분수는 ______입니다.","2와 3/8",[],"자연수 부분을 먼저 비교하면 3과 9/11이 가장 큽니다. 다음으로 1/2 (= 4/8)과 3/8을 비교하면 3/8이 더 작으므로 2와 3/8이 가장 작습니다. ｜ 채점 기준: 정답이면 배점.","fill","세 대분수의 크기 비교",null],[1,"형이 총 길이 42 km인 마라톤에 참가했습니다. 첫 번째 급수대까지 15와 5/6 km를 달리고, 두 번째 급수대까지 7과 3/4 km를 더 달렸습니다. 남은 거리는 몇 km입니까?","18과 5/12 km",[],"남은 거리: 42 - 15와 5/6 - 7과 3/4 = 42 - (15와 10/12 + 7과 9/12) = 42 - 23과 7/12 = 18과 5/12 (km)\n답: 남은 거리는 18과 5/12 km입니다. ｜ 채점 기준: 식, 풀이 과정, 기약분수 답과 문장 답이 모두 갖추어져야 합니다.","word","세 구간 거리 뺄셈으로 남은 km 구하기",null]],"MATH-P5-03-FRACMUL":[[1,"6과 2/9 × 1과 3/8 = ? (답은 기약분수로 나타내시오)","8과 5/9",[],"가분수로 고치면 (56/9) × (11/8) = (7/9) × (11/1) = 77/9 = 8과 5/9입니다. ｜ 채점 기준: 흔한 오류: 자연수는 자연수끼리, 분수는 분수끼리 곱하는 경우(6×1 + 2/9×3/8), 0점!","fill","대분수의 곱셈에서 가분수로 변환 후 대각선 약분",null],[1,"5/12 × (3 - 1과 1/5) = ? (답은 기약분수로 나타내시오)","3/4",[],"괄호 안을 먼저 계산하면 3 - 1과 1/5 = 1과 4/5 = 9/5입니다. 5/12 × 9/5 = 9/12 = 3/4입니다. ｜ 채점 기준: 약분하지 않으면(9/12) 감점.","fill","괄호를 먼저 계산한 뒤 분수의 곱셈 하기",null],[2,"소설 한 세트는 상권과 하권 두 권으로 이루어져 있습니다. 상권은 240쪽이고, 하권의 쪽수는 상권의 1과 1/15배입니다. 이 소설 두 권은 「모두」 몇 쪽입니까?","496쪽",[],"두 권 전체: 240 + 240 × 1과 1/15 = 240 + 256 = 496 (쪽) (또는 240 × (1 + 1과 1/15) = 496쪽)\n답: 두 권은 모두 496쪽입니다. ｜ 채점 기준: 하권의 256쪽만 구하고 상권 240쪽을 더하지 않으면 식 오류로 0점.","word","하권이 상권의 1과 1/15배일 때 '두 권 모두'의 쪽수 구하기",null],[2,"종이팩 레몬티 한 팩은 250 mL이고, 페트병 레몬티의 용량은 종이팩 레몬티보다 「9/10만큼 더 많습니다」(즉, 종이팩 용량의 9/10만큼 더 많음). 페트병 레몬티는 ______ mL입니다.","475",[],"250 × (1 + 9/10) = 250 × (19/10) = 475 mL (또는 250 + 250 × 9/10 = 250 + 225 = 475 mL). ｜ 채점 기준: 250 + 9/10 = 250과 9/10 mL로 잘못 계산하면 안 됩니다(기준량 250 mL를 곱하는 것을 누락).","fill","분수 '9/10만큼 더 많다'는 실제 mL가 아니라 비율임",null],[3,"리본 매듭 1개를 만드는 데 리본 1과 1/6 m가 필요합니다. 어머니께는 리본이 12와 1/2 m 있고, 매듭 10개를 만들려고 합니다.\n(a) 가지고 있는 리본이 충분합니까? (충분하다 / 부족하다): ______;\n(b) 그 이유는 무엇입니까? (식을 써서 설명하시오): ______.","(a) 충분하다; (b) 10개를 만드는 데 필요한 리본은 1과 1/6 × 10 = 11과 2/3 m로 12와 1/2 m보다 적기 때문이다(5/6 m가 남는다)",[],"필요한 리본 = (7/6) × 10 = 70/6 = 11과 2/3 m; 11과 2/3 < 12와 1/2이므로 충분합니다. ｜ 채점 기준: 결론과 식의 근거가 완전히 일치해야 만점.","fill","서술형 이유 설명 문제: '충분한가? 그 이유는?'",null],[1,"강아지가 하루에 사료를 1/6 kg씩 먹습니다. 일주일 동안 먹는 사료는 모두 몇 kg입니까? (답은 대분수로 나타내시오)","1과 1/6 kg",[],"일주일은 7일입니다.\n먹은 사료: 1/6 × 7 = 7/6 = 1과 1/6 (kg)\n답: 일주일 동안 먹는 사료는 모두 1과 1/6 kg입니다. ｜ 채점 기준: 가분수 7/6이 아니라 대분수 1과 1/6로 고쳐야 합니다.","word","분수의 곱셈과 일주일(7일) 연계",null],[1,"현미 한 포대의 무게는 2 kg이고, 백미 한 포대의 무게는 현미의 4와 1/2배입니다. 민수네 가족이 지난주에 백미 1/6포대를 먹었다면, 먹은 백미는 ______ kg입니다.","1과 1/2 (또는 1.5)",[],"백미 한 포대의 무게는 2 × 4와 1/2 = 9 kg이고, 먹은 양은 9 × 1/6 = 9/6 = 1과 1/2 kg입니다. ｜ 채점 기준: 약분하지 않으면 감점.","fill","두 단계 분수의 곱셈(백미 무게를 먼저 구한 뒤 먹은 비율 곱하기)",null]],"MATH-P5-04-FRACDIV":[[1,"9/10 ÷ 6 = ? (답은 기약분수로 나타내시오)","3/20",[],"9/10 × 1/6 = (3/10) × (1/2) = 3/20. ｜ 채점 기준: 기약분수로 약분하지 않으면(9/60) 감점.","fill","분수 ÷ 자연수를 역수의 곱으로 바꾸어 약분하기",null],[1,"24 ÷ 3과 3/13 = ? (답은 기약분수로 나타내시오)","7과 3/7",[],"3과 3/13 = 42/13; 24 × (13/42) = (4 × 13) / 7 = 52/7 = 7과 3/7. ｜ 채점 기준: 기약대분수로 나타내야 합니다.","fill","자연수 ÷ 대분수를 가분수의 역수로 바꾸기",null],[1,"3/4 × 2와 2/5 ÷ 6/7 = ? (답은 기약분수로 나타내시오)","2와 1/10",[],"(3/4) × (12/5) × (7/6) = (3 × 12 × 7) / (4 × 5 × 6) = 21/10 = 2와 1/10. ｜ 채점 기준: 기약분수 정답이면 배점.","fill","분수의 곱셈과 나눗셈 혼합(나누는 수만 역수로)",null],[1,"12 ÷ 1과 1/5 ÷ 2와 2/3 = ? (답은 기약분수로 나타내시오)","3과 3/4",[],"12 × (5/6) × (3/8) = 10 × (3/8) = 30/8 = 15/4 = 3과 3/4. ｜ 채점 기준: 두 번째 나누는 수도 역수로 바꾸는 것을 자주 잊습니다.","fill","분수 연속 나눗셈에서 모든 나누는 수를 역수로 바꾸어 곱하기",null],[1,"2와 1/12 × 4/5 + 3과 2/3 ÷ 2와 4/9 = ? (답은 기약분수로 나타내시오)","3과 1/6",[],"왼쪽: (25/12) × (4/5) = 5/3 = 1과 2/3; 오른쪽: (11/3) × (9/22) = 3/2 = 1과 1/2; 합계: 1과 4/6 + 1과 3/6 = 3과 1/6. ｜ 채점 기준: 기약대분수로 나타내야 합니다.","fill","분수의 곱셈·나눗셈과 덧셈 혼합(곱셈·나눗셈 먼저)",null],[1,"「5와 7/10 ÷ 2와 3/4」의 값을 어림하는 데 가장 알맞은 식은 어느 것입니까?","6 ÷ 3",["5 ÷ 2","5 ÷ 3","6 ÷ 2"],"5와 7/10은 6에 가깝고(7/10 > 1/2), 2와 3/4은 3에 가까우므로(3/4 > 1/2) 6 ÷ 3으로 어림하는 것이 가장 알맞습니다. ｜ 채점 기준: 6 ÷ 3을 고르면 정답.","mc","분수의 나눗셈을 자연수로 반올림하여 어림하기",null],[1,"「5/7」을 몇 번 더하면 그 합이 8과 4/7이 됩니까?","12",["4","8","10"],"8과 4/7 = 60/7; (60/7) ÷ (5/7) = 60 ÷ 5 = 12번. ｜ 채점 기준: 12를 고르면 정답.","mc","같은 분수의 덧셈을 나눗셈으로 바꾸기: 5/7이 몇 개 모여 8과 4/7",null],[1,"딸기 한 상자의 무게는 10과 1/2 kg입니다. 점원이 그중 1/2상자를 3묶음으로 똑같이 나누어 담았습니다. 한 묶음의 무게는 몇 kg입니까? (답은 기약분수로 나타내시오)","1과 3/4 kg",[],"한 묶음의 무게: 10과 1/2 × 1/2 ÷ 3 = (21/2) × (1/2) × (1/3) = 7/4 = 1과 3/4 (kg)\n답: 한 묶음의 무게는 1과 3/4 kg입니다. ｜ 채점 기준: 식, 풀이 과정, 기약분수 답과 문장 답이 모두 갖추어져야 합니다.","word","똑같이 나누어 담는 분수의 나눗셈",null],[2,"6/11 ÷ □ = 1/33일 때, □ = ______입니다.","18",[],"나누는 수 = 나누어지는 수 ÷ 몫 = (6/11) ÷ (1/33) = (6/11) × 33 = 6 × 3 = 18. ｜ 채점 기준: (6/11) × (1/33)으로 잘못 계산하면 0점.","fill","분수 나눗셈식에서 모르는 나누는 수 구하기",null],[2,"식료품점에 무게가 같은 쌀국수 3상자가 있으며, 총 무게는 14와 2/5 kg입니다. 쌀국수 한 봉지의 무게가 2/5 kg이라면, 「한 상자」에는 쌀국수가 모두 몇 봉지 들어 있습니까?","12봉지",[],"한 상자의 봉지 수: 14와 2/5 ÷ 3 ÷ 2/5 = (72/5) × (1/3) × (5/2) = 12 (봉지)\n답: 한 상자에는 쌀국수가 모두 12봉지 들어 있습니다. ｜ 채점 기준: 3으로 나누는 것을 빠뜨려 3상자 전체인 36봉지를 구하는 실수가 잦습니다(식 오류로 0점!).","word","3상자 총 무게에서 '1상자'의 봉지 수 구하는 두 단계 나눗셈",null],[2,"직원이 간장 3과 4/5 L를 용량이 각각 3/8 L인 병에 나누어 담으려고 합니다. 「최대」 몇 병까지 가득 채울 수 있습니까?","10병",["9병","11병","12병"],"(3과 4/5) ÷ (3/8) = (19/5) × (8/3) = 152/15 = 10과 2/15 (병); 남는 양은 한 병을 채우지 못하므로 최대 10병까지 가득 채울 수 있습니다. ｜ 채점 기준: 10병을 고르면 정답.","mc","분수 나눗셈의 버림(최대 몇 병까지 가득 채울 수 있는가)",null],[2,"수조의 용량은 30 L이고, 양동이 하나에는 물을 최대 8과 1/2 L까지 담을 수 있습니다. 빈 수조를 양동이로 물을 길어 가득 채우려면 「적어도」 몇 번 길어 와야 합니까?","4번",[],"30 ÷ 8과 1/2 = 30 × (2/17) = 60/17 = 3과 9/17 (번)\n3번으로는 가득 채울 수 없으므로 적어도 4번 길어 와야 합니다.\n답: 적어도 4번 길어 와야 합니다. ｜ 채점 기준: 3과 9/17번 또는 3번이라고 쓰면 답 감점.","word","분수 나눗셈의 올림(적어도 몇 통/몇 번 필요한가)",null],[3,"어머니께서 두유 2와 1/2 L를 용량이 각각 4/5 L인 병에 나누어 담으셨습니다:\n(a) 최대 ______병까지 가득 채울 수 있습니다;\n(b) 가득 채우고 남은 두유는 ______ L입니다;\n(c) 어머니께서 「한 병을 더 가득 채우려면」 두유를 적어도 ______ L 더 부어야 합니다.","(a) 3; (b) 1/10; (c) 7/10",[],"(a) (5/2) ÷ (4/5) = 25/8 = 3과 1/8병이므로 최대 3병 가득 채울 수 있음;\n(b) 남은 두유 = 2와 1/2 - 3 × (4/5) = 5/2 - 12/5 = 1/10 L(주의: 1/8 L가 아닙니다! 1/8은 '1/8병'을 뜻함);\n(c) 부족한 양 = 4/5 - 1/10 = 8/10 - 1/10 = 7/10 L. ｜ 채점 기준: (b)에서 '남은 몇 분의 몇 병'과 '남은 몇 분의 몇 L'를 혼동하여 1/8 L라고 답하는 최다 오답 주의(0점!).","fill","최고난도 함정: 분수 나눗셈의 실제 남은 양과 '한 병 더 채우기 위해 필요한 양'",null],[3,"민준이는 숙제를 하는 데 1과 3/4시간이 걸렸습니다. 오후 4:00(`4:00 p.m.`)에 숙제를 시작했다면, 끝낸 시각은 ______입니다. (「24시간제」로 쓰시오)","17:45",[],"1과 3/4시간 = 1시간 45분; 4:00 p.m. = 16:00; 16:00 + 1시간 45분 = 17:45. ｜ 채점 기준: 24시간제로 바꾸지 않거나(5:45 p.m.) 3/4시간을 34분 또는 75분으로 잘못 계산하면 0점.","fill","분수 시간을 분으로 환산 + 12시간제를 24시간제로 변환",null],[1,"나눗셈의 몫을 기약분수로 나타내시오: (a) 4 ÷ 12 = ______; (b) 16 ÷ 14 = ______ (기약대분수로 나타내기).","(a) 1/3; (b) 1과 1/7",[],"(a) 4/12 = 1/3; (b) 16/14 = 8/7 = 1과 1/7. ｜ 채점 기준: 기약분수로 약분하지 않으면 감점.","fill","두 자연수의 나눗셈의 몫을 기약분수로 나타내기",null],[1,"5학년 1반에는 남학생이 14명, 여학생이 16명 있습니다.\n(a) 여학생 수는 남학생 수의 ______배입니다(기약대분수);\n(b) 남학생은 전체 학생 수의 ______을(를) 차지합니다(기약분수).","(a) 1과 1/7; (b) 7/15",[],"(a) 16 ÷ 14 = 1과 1/7배; (b) 전체 학생 수는 14 + 16 = 30명이므로 남학생은 14/30 = 7/15입니다. ｜ 채점 기준: 각 빈칸 1점; 기약분수로 약분하지 않으면 감점.","fill","남학생이 전체 학생의 몇 분의 몇인지 구하기(전체 인원을 먼저 구하고 약분)",null],[2,"어머니께서 젤리 2와 5/8 kg을 7봉지로 똑같이 나누셨습니다. 동생이 그중 한 봉지를 가져가서 「절반」을 먹었습니다. 동생이 먹은 젤리는 ______ kg입니다. (기약분수로 나타내시오)","3/16",[],"한 봉지의 무게: 2와 5/8 ÷ 7 = (21/8) × (1/7) = 3/8 kg; 절반 = (3/8) × (1/2) = 3/16 kg. ｜ 채점 기준: '절반' 계산을 빠뜨려 3/8만 쓰면 0점.","fill","분수 나눗셈 두 단계: 7등분한 뒤 그중 '절반' 먹기",null],[2,"아버지 자동차의 연료 탱크에 휘발유가 33과 1/2 L 들어 있습니다. 매일 회사를 왕복하는 데 휘발유 3과 3/10 L가 필요합니다. 연료 탱크의 휘발유로 회사를 최대 ______번 왕복할 수 있습니다.","10",[],"(33과 1/2) ÷ (3과 3/10) = (67/2) × (10/33) = 335/33 = 10과 5/33 (번); 남는 휘발유로는 한 번 더 왕복할 수 없으므로 최대 10번입니다. ｜ 채점 기준: 정답이면 배점.","fill","왕복 연료량 나눗셈 버림(최대 몇 번 왕복 가능한가)",null]],"MATH-P5-07-DECMUL":[[1,"1.06 × 3.2 = ?","3.392",[],"106 × 32 = 3392; 두 수의 소수 자릿수가 2 + 1 = 3자리이므로 소수점을 찍으면 3.392입니다. ｜ 채점 기준: 정답이면 배점.","fill","소수 두 자리 수 × 소수 한 자리 수의 소수점 위치 잡기",null],[1,"0.02 × 0.05 = ?","0.001",[],"2 × 5 = 10; 두 수의 소수 자릿수가 2 + 2 = 4자리이므로 먼저 0.0010으로 쓴 뒤 끝자리 0을 생략하여 0.001이 됩니다. ｜ 채점 기준: 0.01 또는 0.0001로 잘못 쓰기 쉬움(0점).","fill","소수의 곱셈에서 앞쪽에 0 채우기 및 끝자리 0 생략하기",null],[1,"24.8 × 25 = ?","620",[],"24.8을 6.2 × 4로 가르면 6.2 × (4 × 25) = 6.2 × 100 = 620입니다. ｜ 채점 기준: 끝자리 .0을 생략하여 자연수 620으로 써야 합니다.","fill","소수 × 25에서 4를 갈라 100을 만드는 간편 계산",null],[1,"8.3 × 0.14 = ? (답은 반올림하여 소수 첫째 자리까지 나타내시오)","1.2",[],"8.3 × 0.14 = 1.162; 소수 첫째 자리까지 반올림하려면 소수 둘째 자리 숫자 6 ≥ 5이므로 올려서 1.2가 됩니다. ｜ 채점 기준: 반올림하지 않고 1.162로 쓰면 감점.","fill","소수의 곱셈 결과를 반올림하여 소수 첫째 자리까지 나타내기",null],[1,"「21.49 × 9.9」의 값을 어림할 때, 다음 중 가장 알맞은 식은 어느 것입니까?","21 × 10",["21 × 9","22 × 9","22 × 10"],"21.49는 소수 첫째 자리가 4이므로 버려서 약 21이고, 9.9는 소수 첫째 자리가 9이므로 올려서 약 10입니다. 따라서 21 × 10으로 어림하는 것이 가장 알맞습니다. ｜ 채점 기준: 21 × 10을 고르면 정답.","mc","소수의 곱셈 어림하기",null],[1,"공예실에 원래 리본이 5롤 있었고, 한 롤의 길이는 4.83 m입니다. 그중 13.45 m를 사용했다면 남은 리본은 몇 m입니까?","10.7 m",["1.7 m","17.7 m","24.15 m"],"4.83 × 5 - 13.45 = 24.15 - 13.45 = 10.7 m. ｜ 채점 기준: 10.7 m를 고르면 정답.","mc","소수의 곱셈과 뺄셈 응용 문제",null],[2,"건어물 가게에서 진미채를 0.6 kg씩 한 봉지에 담아 판매하며, 1 kg당 가격은 32.4원입니다. 어머니께서 진미채 7봉지를 사셨다면 모두 얼마를 내야 합니까? (답은 반올림하여 소수 첫째 자리까지 나타내시오)","136.1원",[],"내야 할 금액: 32.4 × 0.6 × 7 = 19.44 × 7 = 136.08 (원) ≈ 136.1 (원)\n답: 모두 약 136.1원을 내야 합니다. ｜ 채점 기준: 식이 정확하고 최종 결과를 소수 첫째 자리까지 반올림(136.1원)해야 합니다.","word","소수 연속 곱셈으로 총액 구한 뒤 소수 첫째 자리까지 반올림",null],[1,"1.25 × 9 = ?","11.25",[],"125 × 9 = 1125에서 소수 두 자리를 찍으면 11.25입니다(또는 1.25 × 8 + 1.25 = 10 + 1.25 = 11.25). ｜ 채점 기준: 정답이면 배점.","fill","소수와 한 자리 자연수의 곱셈",null]],"MATH-P5-06-DECSHIFT":[[1,"다음 중 계산 결과가 「0.54 × 5.3」과 같은 식은 어느 것입니까?","5.4 × 0.53",["5.4 × 5.3","54 × 5.3","54 × 0.0053"],"0.54 × 5.3은 소수 자릿수가 2 + 1 = 3자리입니다. 5.4 × 0.53 역시 소수 자릿수가 1 + 2 = 3자리이고 유효숫자가 같으므로 곱이 변하지 않습니다. ｜ 채점 기준: 5.4 × 0.53을 고르면 정답.","mc","소수점 이동에 따른 곱의 불변 규칙",null]],"MATH-P5-05-DEC3":[[1,"다음 중 가장 작은 수는 어느 것입니까?","8.523",["8.53","9","8.8"],"일의 자리, 소수 첫째 자리, 소수 둘째 자리를 차례대로 비교하면 8.523 < 8.53 < 8.8 < 9입니다. ｜ 채점 기준: 8.523을 고르면 정답.","mc","소수의 크기 비교(자릿수가 많다고 큰 것이 아님)",null],[2,"형의 몸무게는 59.5997 kg입니다. 형의 몸무게를 반올림하여 「소수 둘째 자리」까지 나타내면 얼마입니까?","59.60 kg",["59 kg","59.59 kg","59.6 kg"],"소수 둘째 자리까지 반올림하려면 소수 셋째 자리 9에서 올림하여 소수 둘째 자리가 9+1=10이 되고, 소수 첫째 자리로 받아올려 6이 됩니다. 이때 정밀도를 나타내기 위해 「소수 둘째 자리의 0을 남겨」 59.60 kg으로 써야 합니다! ｜ 채점 기준: 59.60 kg을 고르면 정답; 59.6 kg을 고르는 것은 대표적인 함정(반올림하여 나타낼 때는 지정된 자리의 0을 생략할 수 없음)!","mc","소수 둘째 자리까지 반올림 시 '끝자리 0을 반드시 유지'하는 필수 규칙!",null],[2,"「42.573」에서 숫자 「5」가 나타내는 값과 숫자 「3」이 나타내는 값의 차는 ______입니다.","0.497",[],"'5'는 소수 첫째 자리이므로 0.5를 나타내고, '3'은 소수 셋째 자리이므로 0.003을 나타냅니다. 차는 0.500 - 0.003 = 0.497입니다. ｜ 채점 기준: 정답이면 배점; 0.5 - 0.3 = 0.2 또는 5 - 3 = 2로 잘못 계산하는 실수가 잦습니다.","fill","소수에서 서로 다른 두 자리의 자릿값의 차(0을 채워 빼기)",null],[2,"양동이의 용량은 2.3 L이고, 안에 이미 물이 1.25 L 들어 있습니다. 1.8 L짜리 생수병의 물을 양동이가 가득 찰 때까지 부었을 때, 생수병에 남은 물은 몇 L입니까?","0.75 L",[],"양동이에 더 필요한 물의 양: 2.3 - 1.25 = 1.05 (L)\n생수병에 남은 물: 1.8 - (2.3 - 1.25) = 1.8 - 1.05 = 0.75 (L)\n답: 생수병에 남은 물은 0.75 L입니다. ｜ 채점 기준: 괄호를 사용한 식 1.8 - (2.3 - 1.25) 또는 두 단계 식을 명확히 써야 합니다.","word","양동이를 가득 채운 뒤 물병에 남은 물의 양 구하기(조건 정리 논리)",null],[3,"누나가 수 카드 「6, 8, 4, 2」와 소수점을 사용하여 「가장 큰 소수 두 자리 수」를 만들고, 남동생이 같은 4장의 수 카드로 「가장 작은 소수 두 자리 수」를 만들었습니다. 두 사람이 만든 수의 차는 ______입니다.","61.56",[],"가장 큰 소수 두 자리 수는 86.42, 가장 작은 소수 두 자리 수는 24.86입니다. 차는 86.42 - 24.86 = 61.56입니다. ｜ 채점 기준: 연속 받아내림이 있는 소수의 뺄셈에서 소수 둘째 자리와 소수 첫째 자리 받아내림을 정확히 확인해야 합니다.","fill","수 카드 4장으로 가장 큰 소수 두 자리 수와 가장 작은 소수 두 자리 수를 만들어 차 구하기",null],[1,"50 - 1.49 = ?","48.51",[],"50.00 - 1.49 = 48.51. ｜ 채점 기준: 정답이면 배점.","fill","자연수에서 소수 두 자리 수 받아내림하여 빼기",null]],"MATH-P5-10-PARAAREA":[[2,"평행사변형의 넓이를 구하시오. 이 평행사변형의 넓이는 ______ cm²입니다.","126",[],"평행사변형의 넓이 = 밑변 × 높이 = 14 × 9 = 126 cm²(빗변 11 cm는 높이가 아니므로 불필요한 정보입니다!). ｜ 채점 기준: 빗변을 곱해 14 × 11 = 154로 답하면 0점.","fill","평행사변형 넓이에서 빗변(옆변) 불필요한 정보 함정",{"kind":"parallelogram_area","baseCm":14,"heightCm":9,"slantCm":11}],[1,"평행사변형의 넓이는 702 m², 높이는 26 m, 빗변의 길이는 30 m입니다. 이에 대응하는 밑변의 길이는 ______ m입니다.","27",[],"밑변 = 넓이 ÷ 높이 = 702 ÷ 26 = 27 m(빗변 30 m는 방해 조건). ｜ 채점 기준: 단위를 빠뜨리거나 잘못 쓰면 감점.","fill","평행사변형의 넓이와 높이로 밑변 역산하기(빗변 함정 포함)",{"kind":"parallelogram_find_base","areaM2":702,"heightM":26,"slantM":30}],[1,"평행사변형의 밑변의 길이는 20 cm, 빗변의 길이는 25 cm, 넓이는 440 cm²입니다. 이 평행사변형의 높이는 몇 cm입니까?","22 cm",["20 cm","25 cm","44 cm"],"높이 = 넓이 ÷ 밑변 = 440 ÷ 20 = 22 cm. ｜ 채점 기준: 22 cm를 고르면 정답.","mc","평행사변형의 넓이와 밑변으로 높이 역산하기",{"kind":"parallelogram_find_h","areaCm2":440,"baseCm":20,"slantCm":25}],[2,"평행사변형의 이웃한 두 변의 길이가 각각 15 cm와 10 cm입니다. 15 cm인 변을 밑변으로 할 때의 높이가 8 cm라면, 10 cm인 변을 밑변으로 할 때의 높이는 ______ cm입니다.","12",[],"먼저 평행사변형의 넓이 = 15 × 8 = 120 cm²; 같은 넓이를 다른 밑변 10 cm로 나누면 대응하는 높이 = 120 ÷ 10 = 12 cm입니다. ｜ 채점 기준: 정답이면 배점; 두 쌍의 밑변과 높이를 이용하는 대표적인 심화 문제!","fill","평행사변형에서 밑변과 높이의 대응 관계: 같은 넓이로 다른 높이 구하기",null],[3,"가로 25 m, 세로 16 m인 직사각형 모양의 잔디밭 한가운데에 위아래 변을 관통하는 폭 3 m의 비스듬한 평행사변형 돌길(밑변 3 m, 수직 높이 16 m)을 만들었습니다. 남은 잔디밭의 전체 넓이는 ______ m²입니다.","352",[],"돌길의 넓이 = 3 × 16 = 48 m²; 왼쪽과 오른쪽의 두 잔디밭을 한쪽으로 붙이면 가로 (25 - 3) = 22 m, 세로 16 m인 직사각형이 되므로 넓이 = 22 × 16 = 352 m²입니다. ｜ 채점 기준: 정답이면 배점.","fill","심화 넓이: 직사각형 안에 평행사변형 길을 낸 나머지 넓이(기울어진 폭이 아니라 밑변과 높이 이용)",null]],"MATH-P5-11-TRIAREA":[[1,"삼각형의 밑변은 16 cm이고 대응하는 높이는 11 cm입니다. 이 삼각형의 넓이는 ______ cm²입니다.","88",[],"삼각형의 넓이 = 밑변 × 높이 ÷ 2 = 16 × 11 ÷ 2 = 88 cm². ｜ 채점 기준: 2로 나누는 것을 잊어 176으로 쓰면 0점.","fill","삼각형의 넓이에서 2로 나누기 누락 주의",{"kind":"triangle_area_basic","baseCm":16,"heightCm":11}],[2,"둔각삼각형을 자세히 보시오. 이 삼각형의 넓이는 ______ cm²입니다.","300",[],"둔각삼각형의 밑변은 실선 부분인 25 cm만 계산합니다(점선 연장선 20 cm를 더하면 안 됩니다!). 넓이 = 25 × 24 ÷ 2 = 300 cm². ｜ 채점 기준: 밑변을 25 + 20 = 45 cm로 잘못 계산하여 540 cm²를 쓰면 0점! 초등 도형에서 가장 유명한 함정입니다.","fill","둔각삼각형의 바깥 높이를 긋기 위한 점선 연장 길이는 밑변에 포함되지 않음!",{"kind":"obtuse_triangle_ext_height","baseCm":25,"extCm":20,"heightCm":24}],[1,"직각삼각형의 세 변의 길이가 각각 6 cm, 8 cm, 10 cm입니다. 이 삼각형의 넓이는 ______ cm²입니다.","24",[],"직각삼각형에서 직각을 낀 두 변(6 cm와 8 cm)이 서로 수직이므로 각각 밑변과 높이가 되며, 빗변 10 cm는 넓이 계산에 쓰이지 않습니다. 넓이 = 6 × 8 ÷ 2 = 24 cm². ｜ 채점 기준: 빗변 10 cm를 사용해 계산하면 0점.","fill","직각삼각형의 직각을 낀 두 변이 밑변과 높이(빗변 함정)",null],[1,"넓이가 108 cm²이고 밑변이 18 cm인 삼각형의 높이는 ______ cm입니다.","12",[],"높이 = 넓이 × 2 ÷ 밑변 = 108 × 2 ÷ 18 = 12 cm. ｜ 채점 기준: 2를 곱하는 것을 잊고 108 ÷ 18 = 6 cm로 계산하는 실수가 가장 많습니다(0점!).","fill","삼각형의 넓이와 밑변으로 높이 역산하기(반드시 먼저 × 2)",null],[1,"두 평행선 사이에 두 삼각형이 있습니다. 두 삼각형의 밑변은 모두 같은 평행선 위에 있고 길이가 12 cm로 같으며, 두 평행선 사이의 거리는 7 cm입니다. 이 두 삼각형의 넓이의 차는 ______ cm²입니다.","0",[],"평행선 사이의 거리는 어디서나 같으므로 두 삼각형은 밑변(12 cm)과 높이(7 cm)가 모두 같아 넓이가 각각 42 cm²로 같습니다. 따라서 차는 0 cm²입니다. ｜ 채점 기준: 정답이면 배점.","fill","밑변과 높이가 같은 두 삼각형의 넓이는 같다는 개념",null]],"MATH-P5-12-TRAPAREA":[[1,"사다리꼴의 윗변이 12 m, 아랫변이 18 m, 높이가 10 m입니다. 이 사다리꼴의 넓이는 ______ m²입니다.","150",[],"사다리꼴의 넓이 = (12 + 18) × 10 ÷ 2 = 30 × 10 ÷ 2 = 150 m². ｜ 채점 기준: 정답이면 배점.","fill","사다리꼴의 넓이 공식 (윗변 + 아랫변) × 높이 ÷ 2",{"kind":"trapezium_area","topM":12,"bottomM":18,"heightM":10}],[1,"오른쪽 도형은 위아래 두 사다리꼴이 가운데 10 cm인 공통 변을 따라 맞붙어 만들어진 것입니다. 위쪽 사다리꼴은 윗변 15 cm, 아랫변 10 cm, 높이 6 cm이고, 아래쪽 사다리꼴은 윗변 10 cm, 아랫변 20 cm, 높이 8 cm입니다. 전체 도형의 넓이는 ______ cm²입니다.","195",[],"위쪽 사다리꼴 = (15+10)×6÷2 = 75 cm²; 아래쪽 사다리꼴 = (10+20)×8÷2 = 120 cm²; 전체 넓이 = 75 + 120 = 195 cm². ｜ 채점 기준: 정답이면 배점.","fill","두 사다리꼴이 위아래로 합쳐진 복합 도형의 넓이",{"kind":"double_trapezium_area","top1":15,"mid":10,"h1":6,"bot2":20,"h2":8}],[2,"오른쪽 도형은 모양과 크기가 완전히 같은 정사각형 두 개를 나란히 붙여 만든 것입니다. 전체 도형의 둘레가 48 cm일 때, 정사각형 「한 개」의 넓이는 몇 cm²입니까?","64 cm²",["36 cm²","128 cm²","144 cm²"],"정사각형 두 개를 나란히 붙이면 바깥 둘레를 이루는 변은 6개입니다(8개가 아님!). 한 변의 길이 = 48 ÷ 6 = 8 cm; 정사각형 한 개의 넓이 = 8 × 8 = 64 cm². ｜ 채점 기준: 64 cm²를 고르면 정답; 8로 잘못 나누어 한 변을 6 cm로 구하면 36 cm²를 고르는 실수를 합니다.","mc","같은 정사각형 두 개를 나란히 붙인 둘레는 변 6개(8개가 아님!)로 넓이 역산",{"kind":"two_squares_perim","totalPerimCm":48}],[2,"오른쪽 도형은 윗변이 14 cm, 아랫변이 38 cm인 사다리꼴입니다. 그림에서 38 cm를 밑변으로 하고 꼭짓점이 윗변 위에 있는 색칠된 삼각형의 넓이는 380 cm²입니다.\n(a) 이 사다리꼴의 높이는 ______ cm입니다;\n(b) 사다리꼴 전체의 넓이는 ______ cm²입니다.","(a) 20; (b) 520",[],"(a) 삼각형과 사다리꼴의 높이가 같습니다: 높이 = 380 × 2 ÷ 38 = 20 cm;\n(b) 사다리꼴의 넓이 = (14 + 38) × 20 ÷ 2 = 52 × 10 = 520 cm². ｜ 채점 기준: 각 빈칸 1점; 단골 출제되는 핵심 도형 문제입니다!","fill","사다리꼴 안의 색칠된 삼각형 넓이로 사다리꼴의 높이와 전체 넓이 역산하기",{"kind":"trapezium_shaded_tri_height","topCm":14,"bottomCm":38,"triAreaCm2":380}],[1,"가로 16 cm, 세로 10 cm인 직사각형 도화지의 아래쪽 변에서 밑변 16 cm, 높이 6 cm인 삼각형 모양을 잘라 내었습니다. 남은 색칠된 부분의 넓이는 ______ cm²입니다.","112",[],"직사각형의 넓이 = 16 × 10 = 160 cm²; 잘라 낸 삼각형 = 16 × 6 ÷ 2 = 48 cm²; 남은 넓이 = 160 - 48 = 112 cm². ｜ 채점 기준: 정답이면 배점.","fill","전체에서 잘라 낸 부분을 빼서 다각형 색칠 부분의 넓이 구하기",{"kind":"rect_minus_tri","rectL":16,"rectW":10,"triBase":16,"triH":6}],[1,"넓이가 120 cm², 높이가 10 cm, 윗변이 9 cm인 사다리꼴의 아랫변의 길이는 ______ cm입니다.","15",[],"윗변 + 아랫변 = 넓이 × 2 ÷ 높이 = 120 × 2 ÷ 10 = 24 cm; 아랫변 = 24 - 9 = 15 cm. ｜ 채점 기준: 정답이면 배점.","fill","사다리꼴의 넓이, 높이, 윗변으로 아랫변 역산하기",null],[2,"모눈종이 위에 화살표 모양(가로 8 cm, 세로 4 cm인 직사각형 몸통에 밑변 8 cm, 높이 5 cm인 삼각형 화살촉이 이어진 도형)이 그려져 있습니다. 전체 화살표 모양의 넓이는 ______ cm²입니다.","52",[],"직사각형 몸통 넓이 = 8 × 4 = 32 cm²; 삼각형 화살촉 넓이 = 8 × 5 ÷ 2 = 20 cm²; 전체 넓이 = 32 + 20 = 52 cm². ｜ 채점 기준: 정답이면 배점.","fill","화살표 복합 도형을 직사각형과 삼각형으로 나누어 넓이 구하기",{"kind":"arrow_polygon_area","rectL":8,"rectW":4,"triBase":8,"triH":5}],[3,"농부가 길이 46 m의 철망을 사용하여 곧은 돌담에 기대어 직각사다리꼴 모양의 텃밭을 만들었습니다(기울어진 옆변이 돌담에 닿고, 철망은 윗변, 아랫변 및 두 변에 수직인 높이를 둘러싸며, 수직 높이는 14 m입니다). 이 텃밭의 넓이는 ______ m²입니다.","224",[],"윗변 + 아랫변 = 46 - 14 = 32 m(윗변과 아랫변 각각의 길이를 알 필요가 없습니다!); 사다리꼴의 넓이 = 32 × 14 ÷ 2 = 224 m². ｜ 채점 기준: '윗변 + 아랫변 = 32'를 통째로 대입하여 바로 구하면 됩니다.","fill","벽에 기대어 만든 사다리꼴 텃밭(전체 울타리 길이에서 높이를 빼서 윗변+아랫변 구하기)",null],[1,"오른쪽 그림에서 점 O는 원의 중심이고, 선분 OE는 길이가 8 cm인 반지름이며, 선분 CF는 원의 중심 O를 지나고 양 끝점이 원 위에 있습니다. 선분 CF의 길이는 ______ cm입니다.","16",[],"원의 중심을 지나고 양 끝점이 원 위에 있는 선분 CF는 지름이므로, 지름 = 반지름 × 2 = 8 × 2 = 16 cm입니다. ｜ 채점 기준: 정답이면 배점.","fill","원의 지름은 반지름의 2배",{"kind":"circle_parts","center":"O","radiusCm":8,"diameterSeg":"CF","radiusSeg":"OE"}],[1,"원의 성질에 대한 설명으로 「옳지 않은」 것은 어느 것입니까?","원 위의 두 점을 이은 선분은 지름보다 길 수 있다",["지름은 원 안에 그을 수 있는 가장 긴 선분이다","한 원 안에는 지름을 무수히 많이 그을 수 있다","반지름 2개의 길이의 합은 지름 1개의 길이와 같다"],"원 위의 임의의 두 점을 이은 선분은 지름보다 길 수 없으므로 '원 위의 두 점을 이은 선분은 지름보다 길 수 있다'가 옳지 않습니다. ｜ 채점 기준: 옳지 않은 설명을 고르면 정답.","mc","지름이 원 안의 가장 긴 선분이라는 개념 판별",null],[1,"직사각형 ABCD 안에 크기가 같은 두 원이 서로 맞닿아 꼭 맞게 나란히 들어 있습니다. 직사각형의 세로 BC의 길이가 12 cm일 때, 직사각형의 가로 AB의 길이는 ______ cm이고, 각 원의 반지름은 ______ cm입니다.","24, 6",[],"직사각형의 세로는 원의 지름(12 cm)과 같으므로 반지름 = 12 ÷ 2 = 6 cm이고, 가로는 지름 2개와 같으므로 12 × 2 = 24 cm입니다. ｜ 채점 기준: 각 빈칸 1점.","fill","직사각형 안에 꼭 맞게 나란히 들어 있는 두 원(가로 = 세로의 2배)",{"kind":"rect_two_circles","rectWidthBC":12}],[1,"윗변이 30 cm, 아랫변이 60 cm, 높이가 30 cm인 사다리꼴 종이에서 오려 낼 수 있는 「가장 큰」 원의 지름은 몇 cm입니까?","30 cm",["15 cm","45 cm","60 cm"],"원의 지름은 사다리꼴의 높이(30 cm)를 넘을 수 없으며 윗변도 30 cm로 충분하므로 가장 큰 원의 지름은 30 cm입니다. ｜ 채점 기준: 30 cm를 고르면 정답.","mc","사다리꼴이나 직사각형에서 오려 낼 수 있는 가장 큰 원의 지름은 가장 짧은 높이/폭에 의해 결정",{"kind":"trapezium_max_circle","topCm":30,"bottomCm":60,"heightCm":30}],[2,"오른쪽 정사각형 안에 크기가 같은 원 4개(2행 × 2열)가 꼭 맞게 들어 있습니다. 각 원의 반지름이 5 cm일 때, 이 정사각형의 넓이는 몇 cm²입니까?","400 cm²",["100 cm²","200 cm²","80 cm²"],"원 하나의 지름 = 5 × 2 = 10 cm; 한 변에 원 2개가 놓이므로 정사각형의 한 변의 길이 = 10 × 2 = 20 cm; 넓이 = 20 × 20 = 400 cm². ｜ 채점 기준: 400 cm²를 고르면 정답; 2를 곱하는 것을 잊고 반지름을 지름으로 착각하면 100 cm²를 고르게 됩니다.","mc","정사각형 안에 꼭 맞게 들어 있는 같은 원 4개(한 변의 길이 = 반지름 4개!)",{"kind":"square_four_circles","radiusCm":5}],[2,"반지름이 4 cm인 원이 비스듬히 놓인 정사각형 ABCD 안에 꼭 맞게 내접해 있습니다(원이 네 변에 모두 닿음). 정사각형 ABCD의 넓이는 ______ cm²입니다.","64",[],"정사각형이 기울어져 있더라도 한 변의 길이는 원의 지름과 같으므로 4 × 2 = 8 cm입니다. 넓이 = 8 × 8 = 64 cm². ｜ 채점 기준: 정답이면 배점.","fill","원에 외접하는 정사각형(기울어진 방향과 무관)의 한 변은 원의 지름과 같음",{"kind":"circle_inscribed_square_outer","radiusCm":4}],[2,"반지름이 각각 15 cm, 10 cm, 5 cm인 크고, 중간이고, 작은 세 원이 서로 바깥쪽에서 맞닿아 있습니다. 세 원의 중심 X, Y, Z를 이어 삼각형 XYZ를 만들었을 때, 삼각형 XYZ의 둘레는 몇 cm입니까?","60 cm",[],"세 변의 길이는 각각 (15+10), (10+5), (15+5)이므로 각 반지름이 두 번씩 더해집니다:\n둘레: (15 + 10 + 5) × 2 = 30 × 2 = 60 (cm)\n답: 삼각형 XYZ의 둘레는 60 cm입니다. ｜ 채점 기준: 식, 단위, 문장 답이 모두 갖추어져야 함; 2를 곱하는 것을 잊어 30 cm로 답하면 감점.","word","서로 외접하는 세 원의 중심을 이은 삼각형의 둘레 = 2(r1+r2+r3)",{"kind":"three_tangent_circles_triangle","r1":15,"r2":10,"r3":5}],[2,"서연이가 컴퍼스를 사용하여 도화지에 지름이 9 cm인 원을 그리려고 합니다. 컴퍼스를 ______ cm만큼 벌려야 합니다.","4.5 (또는 4와 1/2)",[],"컴퍼스를 벌린 길이는 원의 반지름과 같으므로 9 ÷ 2 = 4.5 cm입니다. ｜ 채점 기준: 지름과 반지름을 혼동하여 9 cm라고 쓰면 0점.","fill","컴퍼스를 벌린 길이는 지름이 아니라 '반지름'",null],[3,"오른쪽 그림은 크기가 완전히 같은 원 4개를 한 줄로 나열한 것으로, 이웃한 각 원의 둘레가 바로 옆 원의 중심을 정확히 지납니다. 맨 왼쪽 끝 A부터 맨 오른쪽 끝 B까지의 전체 길이 AB가 80 cm일 때, 각 원의 반지름은 몇 cm입니까?","16 cm",["10 cm","20 cm","12 cm"],"원 4개 사이에는 '중심 사이의 거리'가 3구간(각 1r) 있고, 맨 왼쪽 원의 왼쪽 반지름(1r)과 맨 오른쪽 원의 오른쪽 반지름(1r)을 더하면 AB 전체 길이는 3r + 2r = 5r입니다! 따라서 r = 80 ÷ 5 = 16 cm입니다. ｜ 채점 기준: 16 cm를 고르면 정답; 지름 4개(8r)나 반지름 4개(4r)로 착각하기 쉽습니다!","mc","심화 문제: 이웃한 원이 서로의 중심을 지나며 한 줄로 놓인 같은 원 4개의 전체 길이 = 5r!",{"kind":"four_overlapping_circles_line","count":4,"totalLenCm":80}],[3,"정사각형 안에 큰 원(중심 M)이 꼭 맞게 내접해 있고, 큰 원 안에는 중심 M을 지나는 중간 원(중심 N)이 내접해 있으며, 중간 원 안에는 중심 N을 지나는 작은 원(중심 O)이 내접해 있습니다. 작은 원의 반지름이 3 cm일 때, 이 정사각형의 둘레는 ______ cm입니다.","96",[],"작은 원의 반지름 3 cm → 지름 6 cm = 중간 원의 반지름; 중간 원의 지름 12 cm = 큰 원의 반지름; 큰 원의 지름 24 cm = 정사각형의 한 변의 길이! 정사각형의 둘레 = 24 × 4 = 96 cm입니다. ｜ 채점 기준: 단계별 2배 증가(3→6→12→24→×4=96), 대표적인 심화 도전 문제!","fill","대·중·소 세 원이 단계적으로 2배씩 커지는 관계(작은 원의 지름 = 중간 원의 반지름, 중간 원의 지름 = 큰 원의 반지름)",{"kind":"nested_3_circles_in_square","smallRadiusCm":3}],[1,"모양과 크기가 완전히 같은 「사다리꼴」 두 개를 이어 붙이면 항상 ______을(를) 만들 수 있습니다.","평행사변형",["정사각형","직사각형","마름모"],"사다리꼴 하나를 180° 돌려서 다른 하나의 옆변에 맞추어 붙이면 윗변과 아랫변의 길이가 모두 (윗변+아랫변)으로 같고 서로 평행하므로 반드시 평행사변형이 됩니다(이것이 사다리꼴 넓이 공식의 유도 원리입니다). ｜ 채점 기준: 평행사변형을 고르면 정답.","mc","합동인 사다리꼴 두 개를 붙이면 평행사변형이 됨",null]],"MATH-P5-16-PRISMPYR":[[1,"구의 중심이 점 O이고, A, B, C, D, E는 모두 구의 표면 위의 점입니다. 다음 중 두 점 사이의 거리가 나머지 보기와 「같지 않을 수도 있는」 것은 어느 것입니까?","D와 E",["A와 O","B와 O","C와 O"],"구의 중심 O에서 구의 표면 위의 어느 점까지의 거리든 모두 구의 반지름과 같습니다(OA = OB = OC). 그러나 구의 표면 위의 두 점 D, E 사이의 거리는 위치에 따라 달라지므로 반지름과 같지 않을 수 있습니다. ｜ 채점 기준: D와 E를 고르면 정답.","mc","구의 중심에서 구면의 각 점까지의 거리는 모두 같음(구면 위 두 점 사이의 거리는 다를 수 있음)",{"kind":"sphere_points","center":"O","surfacePoints":["A","B","C","D","E"]}],[1,"구를 가로 방향으로 잘라 세 개의 원 모양 단면 X, Y, Z를 얻었으며, 그중 단면 Y만 구의 중심 O를 지납니다. (a) 넓이가 가장 큰 단면은 어느 것입니까? 단면 ______; (b) 모든 단면의 모양은 ______입니다.","(a) Y; (b) 원",[],"구를 어느 방향으로 잘라도 단면은 항상 원이며, 구의 중심을 지나는 단면의 반지름이 가장 크므로 넓이도 가장 큽니다. ｜ 채점 기준: 각 빈칸 1점.","fill","구의 중심을 지나는 단면의 넓이가 가장 큼",{"kind":"sphere_cross_sections","sections":["X(위쪽)","Y(구의 중심 통과)","Z(아래쪽)"]}],[1,"정육면체는 꼭짓점이 ______개, 면이 ______개, 모서리가 ______개입니다. (모두 맞혀야 배점)","8, 6, 12",[],"정육면체(사각기둥)는 꼭짓점 8개, 정사각형 면 6개, 길이가 같은 모서리 12개를 가집니다. ｜ 채점 기준: 모두 맞혀야 배점.","fill","정육면체의 구성 요소(모두 맞혀야 배점)",null],[1,"육각기둥은 모서리가 ______개, 면이 ______개, 꼭짓점이 ______개입니다.","18, 8, 12",[],"n각기둥: 모서리 = 3n = 18, 면 = n + 2 = 8, 꼭짓점 = 2n = 12. ｜ 채점 기준: 각 빈칸 1점.","fill","육각기둥의 모서리·면·꼭짓점 수 공식(3n, n+2, 2n)",null],[1,"모서리가 12개이고 꼭짓점이 7개인 입체도형의 이름은 ______입니다.","육각뿔",[],"공식으로 확인하면 사각기둥은 모서리가 12개이지만 꼭짓점이 8개이고, 육각뿔은 모서리가 2×6 = 12개, 꼭짓점이 6 + 1 = 7개이므로 육각뿔입니다! ｜ 채점 기준: 직육면체나 정육면체(모서리는 12개지만 꼭짓점이 8개)로 답하면 0점.","fill","모서리 12개와 꼭짓점 7개로 각뿔 이름 역추론하기",null],[1,"똑바로 세워 놓은 원기둥을 「밑면에 평행하게」 가로로 자를 때 생기는 단면은 어떤 평면도형입니까?","원",["직사각형","정사각형","삼각형"],"원기둥을 밑면에 평행하게 가로로 자르면 단면의 크기와 모양이 밑면과 같으므로 원이 됩니다. ｜ 채점 기준: 원을 고르면 정답.","mc","원기둥을 밑면에 평행하게 가로로 자른 단면 모양",null],[1,"원뿔을 밑면에 평행하게 가로로 잘랐을 때 생기는 단면을 원래의 밑면과 비교한 설명으로 옳은 것은 어느 것입니까?","같은 원 모양이지만 단면의 넓이가 더 작다",["같은 원 모양이고 넓이도 같다","삼각형이다","타원이다"],"뿔 모양은 꼭짓점으로 갈수록 좁아지므로 밑면에 평행하게 자른 단면은 밑면과 같은 원 모양이지만 꼭짓점에 가까울수록 넓이가 더 작아집니다. ｜ 채점 기준: '같은 원 모양이지만 단면의 넓이가 더 작다'를 고르면 정답.","mc","원뿔을 가로로 자른 단면은 밑면과 모양은 같지만 넓이가 더 작음",null],[1,"만들기 상자 안에 직사각형 5개와 오각형 2개가 들어 있으며, 이것들은 어떤 입체도형의 모든 면과 정확히 일치합니다. 이 입체도형은 ______입니다.","오각기둥",[],"오각형 2개(밑면) + 직사각형 5개(옆면) = 오각기둥. ｜ 채점 기준: '오각기둥'이라고 정확히 써야 합니다.","fill","평면 조각 7개(직사각형 5개 + 오각형 2개)로 입체도형 역추론하기",null],[1,"직사각형 위에 「직선 한 개」만 그어 자를 때, 다음 중 나올 수 「없는」 도형의 조합은 어느 것입니까?","원 두 개",["삼각형 두 개","직사각형 두 개","삼각형 한 개와 사다리꼴 한 개"],"다각형을 직선으로 자르면 곧은 변으로 이루어진 다각형만 생기며, 곡선이 있는 원은 나올 수 없습니다. 삼각형 두 개(대각선), 직사각형 두 개(변에 평행), 삼각형과 사다리꼴(한 꼭짓점에서 마주 보는 변으로 비스듬히 자르기)은 모두 가능합니다. ｜ 채점 기준: 원 두 개를 고르면 정답.","mc","직선 한 개로 다각형 분할하기",null],[2,"책상 위에 길이가 같은 막대(모서리) 10개와 고무찰흙 공(꼭짓점) 6개가 있습니다. 이 재료들을 사용하여(모두 다 쓰지 않아도 됨) 만들 수 있는 입체도형 뼈대를 모두 고른 것은 어느 것입니까?\nI. 육각뿔  II. 사각뿔  III. 삼각기둥","II와 III만",["I만","II만","I, II, III 모두"],"각 도형에 필요한 재료를 확인하면 I. 육각뿔은 막대 12개, 공 7개 필요(부족!); II. 사각뿔은 막대 8개, 공 5개 필요(충분); III. 삼각기둥은 막대 9개, 공 6개 필요(충분). 따라서 II와 III만 만들 수 있습니다. ｜ 채점 기준: II와 III만을 고르면 정답; 각 도형의 모서리 수와 꼭짓점 수를 먼저 나열해 비교해야 합니다!","mc","막대(모서리)와 공(꼭짓점) 재료 충분성 판단(I/II/III)",null],[2,"정사각뿔을 (a) 밑면에 평행하게 가로로 자르면 단면은 ______ 모양이고; (b) 꼭짓점에서 밑면에 수직으로 내려 자르면 단면은 ______ 모양입니다.","(a) 정사각형 (또는 사각형); (b) 삼각형",[],"정사각뿔의 밑면은 정사각형이므로 밑면에 평행하게 자르면 더 작은 정사각형이 되고, 꼭짓점을 지나 수직으로 자르면 이등변삼각형이 됩니다. ｜ 채점 기준: 각 빈칸 1점.","fill","정사각뿔의 가로 단면과 세로(꼭짓점 통과) 단면의 차이",null]],"MATH-P5-15-CUBENET":[[1,"정사각형 6개로 이루어진 다음 전개도 중 접었을 때 정육면체를 「만들 수 있는」 것은 어느 것입니까?","그림 A",["그림 B","그림 C","그림 D"],"1-4-1 모양은 정육면체로 접을 수 있습니다. 2×2로 4개가 뭉친 모양, 같은 쪽에 면이 몰린 모양, 5개가 한 줄로 이어진 모양은 모두 닫힌 정육면체로 접을 수 없습니다. ｜ 채점 기준: 그림 A를 고르면 정답.","mc","정육면체 전개도 판별(1-4-1 가능; 2×2/같은 쪽 4-2/5연속 불가)",{"kind":"cube_nets_mc","options":[{"label":"A","pattern":"1-4-1","valid":true},{"label":"B","pattern":"2x2_block","valid":false},{"label":"C","pattern":"same_side_4_2","valid":false},{"label":"D","pattern":"five_in_row","valid":false}]}],[1,"완전한 「원기둥」의 전개도를 만들려면 다음 중 어떤 평면도형 조합이 반드시 필요합니까?","직사각형 1개와 크기가 같은 원 2개",["직사각형 1개와 원 1개","부채꼴 1개와 원 1개","직사각형 2개와 원 2개"],"원기둥의 옆면을 펼치면 직사각형 1개가 되고, 위아래 두 밑면은 크기가 완전히 같은 원 2개입니다. ｜ 채점 기준: '직사각형 1개와 크기가 같은 원 2개'를 고르면 정답.","mc","원기둥 전개도의 구성 요소(직사각형 1개 + 합동인 원 2개)",null],[2,"가로 8 cm, 세로 5 cm, 높이 3 cm인 직육면체 모양의 뼈대를 만들려면 철사가 모두 몇 cm 필요합니까?","64 cm",["16 cm","32 cm","120 cm"],"직육면체는 가로, 세로, 높이 모서리가 각각 4개씩 있으므로 전체 길이 = (8 + 5 + 3) × 4 = 16 × 4 = 64 cm입니다. ｜ 채점 기준: 64 cm를 고르면 정답; 오답 보기 120 cm는 부피를 잘못 계산한 값입니다!","mc","직육면체 12개 모서리의 길이의 합 구하기",null],[2,"뚜껑이 없는 직육면체 종이 상자(가로 10 cm, 세로 6 cm, 높이 4 cm)는 면이 모두 ______개이며, 이를 만들려면 10×6 크기의 밑면 1개, 10×4 크기의 옆면 2개와 6×4 크기의 옆면 ______개가 필요합니다.","5, 2",[],"뚜껑이 없는 직육면체는 윗면이 없으므로 면이 총 5개입니다: 밑면 1개(10×6) + 앞뒤 2개(10×4) + 좌우 2개(6×4). ｜ 채점 기준: 각 빈칸 1점.","fill","직육면체 전개도에서 마주 보는 세 쌍의 면 크기 짝짓기",null],[3,"「1-4-1」 모양의 정육면체 전개도(위칸 A, 가운데 줄 왼쪽부터 B, C, D, E, 아래칸 F)를 접어 정육면체를 만들었을 때:\n(a) 면 「A」와 마주 보는 면은 면 ______입니다;\n(b) 면 「B」와 마주 보는 면은 면 ______입니다;\n(c) 면 「C」와 마주 보는 면은 면 ______입니다.","(a) F; (b) D; (c) E",[],"1-4-1 전개도에서는 같은 줄에서 한 칸 건너뛴 면이 서로 마주 봅니다(B와 D, C와 E). 위아래로 튀어나온 A와 F가 서로 윗면과 아랫면으로 마주 봅니다. ｜ 채점 기준: 모두 맞혀야 배점.","fill","정육면체 전개도에서 마주 보는 면 찾기(한 칸 건너뛴 면)",{"kind":"cube_net_opposite_face","pattern":"1-4-1","labels":{"top":"A","row":["B","C","D","E"],"bottom":"F"}}]],"MATH-P5-08-ALGEXPR":[[1,"「y + y + y」를 간단히 나타낸 문자식은 어느 것입니까?","3y",["y + 3","y/3","3 - y"],"같은 문자 y를 3번 더하면 3 × y와 같으며, 문자식에서는 곱셈 기호를 생략하여 3y로 씁니다. ｜ 채점 기준: 3y를 고르면 정답.","mc","문자식 생략: y+y+y = 3y (y+3이 아님)",null],[1,"문자식으로 나타내시오: (a) 냉장고에 탄산음료가 원래 12병 있었는데 아버지와 어머니께서 모두 F병을 마셨습니다. 남은 탄산음료는 ______병입니다; (b) 민수의 저금통은 비어 있으며 매일 m원씩 넣습니다. 5일 뒤에 저금통에 있는 돈은 모두 ______원입니다.","(a) 12 - F; (b) 5m",[],"(a) 원래 양에서 마신 양을 빼면 12 - F; (b) 매일 m원씩 5일이므로 5m. ｜ 채점 기준: 각 빈칸 1점; (a)에 F - 12라고 쓰면 0점; (b)는 곱셈 기호를 생략하여 5m으로 써야 합니다.","fill","일상생활의 뺄셈과 곱셈을 문자식으로 나타내기",null],[1,"다음 중 「6을 y로 나눈 뒤 2를 뺀 값」을 나타낸 문자식은 어느 것입니까?","6/y - 2",["6/(y - 2)","(y - 2)/6","y/6 - 2"],"'6을 y로 나눈 값'은 6/y이고, '그 뒤 2를 뺀 값'은 분수 바깥에서 2를 빼므로 6/y - 2입니다. 6/(y - 2)는 6을 (y - 2)로 나눈 값입니다. ｜ 채점 기준: 6/y - 2를 고르면 정답.","mc","먼저 나누고 빼기 vs 먼저 빼고 나누기(분수 가로선의 괄호 역할)",null],[1,"m이 나타내는 수에 따라 「m / 5」의 식의 값을 구하시오: (a) m = 45일 때, m / 5 = ______; (b) m = 70일 때, m / 5 = ______.","(a) 9; (b) 14",[],"45 ÷ 5 = 9; 70 ÷ 5 = 14. ｜ 채점 기준: 각 빈칸 1점.","fill","문자식에 수를 대입하여 식의 값 구하기",null],[2,"다음 중 「방정식」인 것을 모두 고르시오(해당하는 알파벳을 모두 쓰기, 모두 맞혀야 배점):\nA. 4W < 10   B. 12 ÷ 4 = 3   C. 6B = 2   D. 7 ≠ y/6   E. 5/k - 9   F. 8 = (Q - 3)/2","C, F",[],"방정식은 미지수와 등호('=')를 모두 포함해야 합니다. A와 D는 부등식, B는 미지수가 없고, E는 등호가 없는 문자식입니다. 따라서 C와 F만 방정식입니다! ｜ 채점 기준: 모두 맞혀야 배점; 미지수가 오른쪽에 있는 F를 자주 놓칩니다.","fill","방정식의 정의: '미지수'와 '등호'가 모두 있어야 함(모두 맞혀야 배점)",null],[1,"윗변이 8 cm, 아랫변이 12 cm이고, 두 옆변의 길이가 각각 B cm인 등변사다리꼴이 있습니다. 이 도형의 둘레를 가장 간단한 문자식으로 나타내시오: ______ cm.","20 + 2B (또는 2B + 20)",[],"둘레 = 8 + 12 + B + B = 20 + 2B cm. ｜ 채점 기준: 간단히 정리하지 않거나(8+12+B+B) 옆변 하나를 빠뜨려 20 + B로 쓰면 감점 또는 0점.","fill","등변사다리꼴의 둘레를 문자식으로 나타내기(두 옆변의 합은 2B)",{"kind":"isosceles_trapezium_alg","topCm":8,"bottomCm":12,"legExpr":"B"}],[2,"밑변이 9 m, 높이가 Y m, 빗변이 6 m인 평행사변형이 있습니다. 이 평행사변형의 넓이를 문자식으로 나타내시오: ______ m².","9Y",[],"평행사변형의 넓이 = 밑변 × 높이 = 9 × Y = 9Y m²(빗변 6 m는 불필요한 함정 정보). ｜ 채점 기준: 6Y 또는 54로 쓰면 0점.","fill","문자식으로 평행사변형 넓이 나타내기 + 빗변 함정",{"kind":"parallelogram_alg_area","baseM":9,"heightExpr":"Y","slantM":6}],[2,"선생님께서 병에 들어 있는 종이별 K개를 지수와 친구 3명에게 똑같이 나누어 주셨습니다. 한 사람이 받는 종이별의 수를 문자식으로 나타내면 ______개입니다.","K / 4",[],"지수와 친구 3명을 합하면 모두 1 + 3 = 4명이므로 한 사람이 받는 종이별은 K / 4개입니다. ｜ 채점 기준: 지수 본인을 빠뜨려 K / 3으로 쓰면 0점!","fill","문자식 숨은 인원수: 주인공과 친구 3명(3이 아니라 4로 나누기!)",null],[3,"오늘의 자외선 지수는 P이며, 이는 어제의 정확히 2배입니다. 내일의 예상 지수는 어제보다 3 더 높을 예정입니다. 내일의 예상 자외선 지수를 문자식으로 나타내면 ______입니다.","P / 2 + 3",[],"오늘이 어제의 2배이므로 어제는 P / 2이고, 내일은 어제보다 3 더 높으므로 P / 2 + 3입니다. ｜ 채점 기준: 역방향 배수를 잘못 생각해 2P + 3으로 쓰는 실수가 잦습니다(0점).","fill","오늘의 양으로부터 어제의 양을 역으로 문자식 세우기(2P가 아니라 P÷2)",null],[1,"연필 한 다스에 Y자루가 들어 있습니다. 이 선생님께서 연필 8다스를 사신 뒤 그중 5자루를 학생들에게 나누어 주셨다면, 선생님께 남은 연필은 ______자루입니다.","8Y - 5",[],"8다스는 모두 8Y자루이고, 5자루를 나누어 주었으므로 8Y - 5자루가 남습니다. ｜ 채점 기준: 정답이면 배점.","fill","두 단계 문자식: 한 다스에 Y자루인 연필 8다스를 사서 5자루 나누어 주기",null]],"MATH-P5-09-EQUATION1":[[1,"다음 방정식을 푸시오: (a) 4w = 72, w = ______; (b) y / 12 = 24, y = ______.","(a) 18; (b) 288",[],"(a) w = 72 ÷ 4 = 18; (b) y = 24 × 12 = 288. ｜ 채점 기준: (b)에서 24 ÷ 12 = 2로 잘못 계산하는 실수가 잦습니다(0점).","fill","한 단계 곱셈·나눗셈 방정식 풀기",null],[1,"방정식을 푸시오: y / 24 = 1 / 4, y = ______.","6",[],"양변에 24를 곱하면 y = (1/4) × 24 = 6입니다. ｜ 채점 기준: 정답이면 배점.","fill","분수가 포함된 한 단계 방정식 풀기",null],[1,"다음 방정식을 푸시오: (a) 4H - 22 = 22, H = ______; (b) 2w - 60 = 34, w = ______.","(a) 11; (b) 47",[],"(a) 4H = 22 + 22 = 44, H = 11; (b) 2w = 34 + 60 = 94, w = 47. ｜ 채점 기준: 각 빈칸 1점; (a)에서 22가 두 개 보인다고 서로 지워 0으로 착각하는 실수 주의!","fill","두 단계 방정식 풀기: 상수항을 먼저 옮긴 뒤 계수로 나누기",null],[1,"오빠는 스티커를 k장 가지고 있고, 여동생이 가진 스티커 수는 오빠의 2배보다 5장 더 많습니다. 여동생이 스티커를 31장 가지고 있을 때, 오빠의 스티커 수를 구할 수 있는 방정식은 어느 것입니까?","2k + 5 = 31",["2k - 5 = 31","k/2 - 5 = 31","k/2 + 5 = 31"],"오빠의 2배보다 5장 많으므로 2k + 5이고, 이것이 여동생의 31장과 같으므로 방정식은 2k + 5 = 31입니다. ｜ 채점 기준: 2k + 5 = 31을 고르면 정답.","mc","문장제의 조건에 맞는 방정식 고르기",null],[1,"김 선생님께서 가격이 같은 파일 2개와 30원짜리 볼펜 한 상자를 사고 모두 100원을 냈습니다. 파일 한 개의 가격은 얼마입니까? (반드시 방정식을 세워 푸시오)","35원",[],"파일 한 개의 가격을 y원이라고 하자.\n2y + 30 = 100\n2y = 70\ny = 35\n답: 파일 한 개의 가격은 35원입니다. ｜ 채점 기준: 반드시 미지수를 정하고 방정식을 세워야 하며, 산술식 (100-30)÷2만 쓰면 0점!","word","반드시 방정식으로 풀기(미지수 설정, 식 세우기, 풀기, 답 쓰기)",null],[2,"어머니께서 사탕 한 상자를 사서 유리병 두 개에 똑같이 나누어 담으셨습니다. 그 뒤 누나가 각 유리병에 사탕을 10알씩 더 넣었더니, 각 유리병 안에 사탕이 38알씩 있게 되었습니다. 이 상자에는 원래 사탕이 몇 알 들어 있었습니까? (반드시 방정식을 세워 푸시오)","56알",[],"원래 상자에 들어 있던 사탕을 x알이라고 하자.\nx / 2 + 10 = 38\nx / 2 = 28\nx = 56\n답: 이 상자에는 원래 사탕이 56알 들어 있었습니다. ｜ 채점 기준: 반드시 방정식을 세워야 하며, 풀 때 먼저 10을 뺀 뒤 2를 곱해야 합니다(10에는 2를 곱하지 않고 x+10=76으로 잘못 쓰면 0점).","word","나눗셈이 포함된 두 단계 방정식 문장제(x/2 + 10 = 38)",null],[3,"가로가 y cm, 세로가 7 cm인 직사각형의 둘레가 38 cm입니다. 방정식을 세워 직사각형의 가로 y = ______ cm를 구하시오.","12",[],"방정식: 2(y + 7) = 38 → y + 7 = 19 → y = 12 (cm). ｜ 채점 기준: 방정식 형태가 올바르고 y = 12를 정확히 구하면 배점.","fill","괄호가 있는 두 단계 방정식(2(y + 7) = 38)과 직사각형 둘레 연계",null],[1,"방정식을 푸시오: 5m + 18 = 63, m = ______.","9",[],"5m = 63 - 18 = 45; m = 45 ÷ 5 = 9. ｜ 채점 기준: 정답이면 배점.","fill","두 단계 덧셈 방정식 풀기",null]],"MATH-P5-18-COMPBAR":[[1,"「디저트 가게 1~4월 단팥죽·녹두죽 판매량」 나란히 그린 복식 막대그래프(단팥죽 vs 녹두죽, 단위: 그릇)를 자세히 보시오: 1월(120, 100), 2월(90, 140), 3월(160, 200), 4월(150, 110).\n(a) 3월에 팔린 녹두죽의 양은 ______월의 2배입니다;\n(b) 녹두죽 판매량이 단팥죽보다 적은 달은 ______월과 ______월입니다(모두 맞혀야 배점);\n(c) 1월부터 4월까지 팔린 단팥죽은 모두 ______그릇입니다.","(a) 1; (b) 1, 4; (c) 520",[],"(a) 3월 녹두죽 200그릇은 1월 100그릇의 2배; (b) 1월(100<120)과 4월(110<150); (c) 120+90+160+150 = 520그릇. ｜ 채점 기준: (b)는 모두 맞혀야 배점.","fill","나란히 그린 복식 막대그래프 두 항목 비교",{"kind":"compound_bar_chart","style":"side_by_side","title":"디저트 가게 1~4월 단팥죽·녹두죽 판매량","series":["단팥죽","녹두죽"],"items":[{"label":"1월","v1":120,"v2":100},{"label":"2월","v1":90,"v2":140},{"label":"3월","v1":160,"v2":200},{"label":"4월","v1":150,"v2":110}]}],[1,"「스마트폰 연도별 상·하반기 생산량」 누적 막대그래프(단위: 만 대)를 자세히 보시오: 2021(상40, 하35), 2022(상50, 하0), 2023(상45, 하55), 2024(상60, 하60).\n(a) ______년 하반기에는 이 회사에서 스마트폰을 생산하지 않았습니다;\n(b) 2023년 상반기 생산량은 그해 연간 총생산량의 ______을(를) 차지합니다(기약분수로 나타내기).","(a) 2022; (b) 9/20",[],"(a) 2022년 하반기가 0; (b) 2023년 연간 45 + 55 = 100만 대이므로 상반기는 45/100 = 9/20을 차지합니다. ｜ 채점 기준: (b)를 약분하지 않으면(45/100) 감점.","fill","누적 복식 막대그래프에서 총량과 생산량 0인 연도 읽기",{"kind":"compound_bar_chart","style":"stacked","title":"스마트폰 연도별 상·하반기 생산량(만 대)","series":["상반기","하반기"],"items":[{"label":"2021","v1":40,"v2":35},{"label":"2022","v1":50,"v2":0},{"label":"2023","v1":45,"v2":55},{"label":"2024","v1":60,"v2":60}]}],[1,"「지난달 학교 시설 이용자 수」 나란히 그린 복식 막대그래프를 보고 답하시오: 도서관(남60, 여90), 컴퓨터실(남80, 여70), 음악실(남40, 여50), 강당(남75, 여45).\n(a) 「전체 이용자 수」가 같은 두 시설은 어디와 어디입니까? (모두 맞혀야 배점) ______와(과) ______;\n(b) 도서관을 이용한 여학생 수는 음악실보다 ______명 더 많습니다.","(a) 도서관, 컴퓨터실; (b) 40",[],"(a) 도서관 60+90=150명, 컴퓨터실 80+70=150명으로 두 시설이 같습니다; (b) 90 - 50 = 40명. ｜ 채점 기준: (a)는 모두 맞혀야 배점.","fill","복식 막대그래프에서 남녀를 합하여 총 이용자 수가 같은 시설 찾기",{"kind":"compound_bar_chart","style":"side_by_side","title":"지난달 학교 시설 이용자 수","series":["남학생","여학생"],"items":[{"label":"도서관","v1":60,"v2":90},{"label":"컴퓨터실","v1":80,"v2":70},{"label":"음악실","v1":40,"v2":50},{"label":"강당","v1":75,"v2":45}]}],[1,"식당에서 지난달에 판매한 딤섬은 소형 8588접시, 중형 2262접시, 대형 4896접시, 특대형 6933접시입니다. 각 자료를 모두 「반올림하여 천의 자리까지」 나타낸 뒤, ● 1개가 1000접시를 나타내는 그림그래프를 그릴 때, 소형과 대형을 합쳐 ●를 모두 ______개 그려야 합니다.","14",[],"소형 8588 → 9000(● 9개); 대형 4896 → 5000(● 5개); 합계 9 + 5 = ● 14개. ｜ 채점 기준: 먼저 더한 뒤 반올림하는 것이 아니라 각각 반올림한 후 그림 개수를 세어야 합니다.","fill","자료를 천의 자리까지 반올림하여 그림 1개 = 1000접시인 그림그래프 만들기",null],[1,"점원이 월요일에 8과 1/5시간, 화요일에 7시간, 수요일에 9와 1/10시간 일했습니다. 이 점원은 사흘 동안 하루 평균 몇 시간 일했습니까? (답은 기약분수로 나타내시오)","8과 1/10시간",[],"하루 평균: (8과 1/5 + 7 + 9와 1/10) ÷ 3 = 24와 3/10 ÷ 3 = (243/10) × (1/3) = 81/10 = 8과 1/10 (시간)\n답: 하루 평균 8과 1/10시간 일했습니다. ｜ 채점 기준: 식, 기약분수 답과 문장 답이 모두 갖추어져야 합니다.","word","대분수의 평균(사흘간 근무 시간을 3으로 나누기)",null],[2,"아이스크림 가게 A지점은 10월에 4가지 맛을 판매했습니다: 바닐라 240컵, 초콜릿 310컵, 딸기 190컵, 망고 260컵. B지점은 같은 4가지 맛을 합쳐 총 920컵 판매했습니다.\n(a) A지점은 한 가지 맛당 평균 ______컵을 판매했습니다;\n(b) 두 지점의 10월 총판매량의 차는 ______컵입니다.","(a) 250; (b) 80",[],"(a) A지점 총판매량 = 240+310+190+260 = 1000컵, 한 가지 맛당 평균 1000 ÷ 4 = 250컵; (b) 1000 - 920 = 80컵. ｜ 채점 기준: 각 빈칸 1점.","fill","복식 막대그래프 자료로 A지점 평균 판매량과 두 지점 총판매량 차 구하기",null],[2,"수진이의 기말고사 4과목 성적(각 과목 100점 만점)은 국어 82점, 영어 74점, 수학 91점, 사회·과학 78점입니다. 75~84점이 B등급일 때:\n(a) 수진이가 B등급을 받은 과목은 ______과목입니다;\n(b) 4과목 전체에서 수진이가 깎인 점수는 모두 ______점입니다.","(a) 2; (b) 75",[],"(a) 75~84점 구간에 속하는 과목은 국어(82)와 사회·과학(78)으로 2과목입니다(영어 74점은 75점 미만); (b) 4과목 만점은 400점이고 총점은 82+74+91+78 = 325점이므로 깎인 점수는 400 - 325 = 75점입니다. ｜ 채점 기준: 각 빈칸 1점.","fill","성적 자료와 점수 구간 등급(75~84점) 및 감점 합계 계산",null],[3,"제과점 두 지점에서 지난주에 치즈케이크(조각당 45원)와 망고케이크(조각당 38원)를 판매했습니다. 중앙점은 치즈케이크 60조각, 망고케이크 50조각을 팔았고, 동부점은 치즈케이크 48조각, 망고케이크 65조각을 팔았습니다. 두 지점의 이 두 케이크 총매출의 차는 ______원입니다.","30",[],"중앙점 = 60×45 + 50×38 = 2700 + 1900 = 4600원; 동부점 = 48×45 + 65×38 = 2160 + 2470 = 4630원; 차는 4630 - 4600 = 30원입니다. ｜ 채점 기준: 각각 단가를 곱해 정확히 합한 뒤 빼야 합니다.","fill","복식 막대그래프와 단가를 결합해 두 지점 총매출의 차 구하기",null]],"MATH-P5-17-BEARING":[[2,"수진이가 남동쪽을 바라보고 서 있습니다. 왼쪽으로 직각만큼 돌았을 때, 지금 수진이의 「등 뒤」 방향은 어느 쪽입니까?","남서",["남동","북동","북서"],"남동쪽을 바라보고 왼쪽(반시계 방향)으로 90° 돌면 북동쪽을 바라보게 됩니다. 북동쪽을 바라볼 때 「등 뒤」 방향은 남서쪽입니다! ｜ 채점 기준: 남서를 고르면 정답; '등 뒤'를 놓치면 북동을 고르는 실수를 합니다.","mc","8방위 복습: 직각 회전 후 '등 뒤' 방향 묻기",null]]};
+  Object.keys(ADDON).forEach(function (tid) {
+    B["P5"][tid] = B["P5"][tid] || [];
+    ADDON[tid].forEach(function (row) {
+      B["P5"][tid].push(function () {
+        var svgHtml = (row[7] && H.SVG_EXAM) ? H.SVG_EXAM.render(row[7], "ko") : '';
+        return H.mkQ(row[0], row[1], row[2], row[3], row[4], { mode: row[5], trap: row[6], svg: svgHtml });
+      });
+    });
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+/* __LM_HK_EXAM_ADDON_END__ */

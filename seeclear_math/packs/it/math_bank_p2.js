@@ -2965,3 +2965,580 @@
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
+
+/* __LM_HK_EXAM_ADDON_START__ */
+/* ============================================================================
+   LearnMore HK Primary Math — Universal Real-Exam Vector SVG Renderer (P2–P6)
+   Zero-spoiler crisp exam-grade <svg> diagrams for all 105 P2–P6 real-exam SVG specs.
+   Supports all 16 LearnMore languages via H.SVG_EXAM.render(spec, lang).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS = root.LM_MATH_HELPERS || {};
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var SVG_I18N = {
+    'zh-HK': { cols:['百','十','個'], addBeads:'（另加 {n} 粒算珠）', hr:'時', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 個後', pcs:'個', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'陰影', depth:'深', reflex:'反角', inner:'內角', angle:'角', card:'卡紙 1 m × 60 cm（橫 4 格 × 直 3 格）', eachR:'每圓半徑', smallR:'小圓半徑', diag:'📐 試題示意圖' },
+    'zh-CN': { cols:['百','十','个'], addBeads:'（另加 {n} 颗算珠）', hr:'时', ym:'{y} 年 {m} 月', wds:['日','一','二','三','四','五','六'], north:'北', cup:'量杯', before:'放入前', after:'放入 {n} 个后', pcs:'个', base:'底', height:'高', top:'上底', bottom:'下底', shaded:'阴影', depth:'深', reflex:'优角', inner:'内角', angle:'角', card:'卡纸 1 m × 60 cm（横 4 格 × 竖 3 格）', eachR:'每圆半径', smallR:'小圆半径', diag:'📐 试题示意图' },
+    'en':    { cols:['H','T','U'], addBeads:'(+ {n} beads)', hr:':00', ym:'{m}/{y}', wds:['Su','Mo','Tu','We','Th','Fr','Sa'], north:'N', cup:'Cup', before:'Before', after:'After ({n})', pcs:'×', base:'Base', height:'h', top:'Top', bottom:'Base', shaded:'Shaded', depth:'Depth', reflex:'Reflex', inner:'Inner', angle:'∠', card:'Card 1 m × 60 cm (4 × 3)', eachR:'Radius', smallR:'Small r', diag:'📐 Diagram' },
+    'ja':    { cols:['百','十','一'], addBeads:'（＋{n} 玉）', hr:'時', ym:'{y}年{m}月', wds:['日','月','火','水','木','金','土'], north:'北', cup:'カップ', before:'入れる前', after:'{n}個入れた後', pcs:'個', base:'底辺', height:'高さ', top:'上底', bottom:'下底', shaded:'斜線', depth:'深さ', reflex:'優角', inner:'内角', angle:'角', card:'厚紙 1 m × 60 cm（4×3）', eachR:'各半径', smallR:'小円半径', diag:'📐 図' },
+    'ko':    { cols:['백','십','일'], addBeads:'(+{n}알)', hr:'시', ym:'{y}년 {m}월', wds:['일','월','화','수','목','금','토'], north:'북', cup:'비커', before:'넣기 전', after:'{n}개 넣은 후', pcs:'개', base:'밑변', height:'높이', top:'윗변', bottom:'아랫변', shaded:'색칠', depth:'깊이', reflex:'우각', inner:'내각', angle:'각', card:'종이 1 m × 60 cm (4×3)', eachR:'반지름', smallR:'작은 반지름', diag:'📐 그림' },
+    'es':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','X','J','V','S'], north:'N', cup:'Vaso', before:'Antes', after:'Después ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Cóncavo', inner:'Int.', angle:'∠', card:'Cartón 1 m × 60 cm (4×3)', eachR:'Radio', smallR:'Radio p.', diag:'📐 Diagrama' },
+    'it':    { cols:['h','da','u'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['D','L','M','M','G','V','S'], north:'N', cup:'Bicch.', before:'Prima', after:'Dopo ({n})', pcs:'×', base:'Base', height:'h', top:'Base min.', bottom:'Base mag.', shaded:'Area', depth:'Prof.', reflex:'Concavo', inner:'Int.', angle:'∠', card:'Foglio 1 m × 60 cm (4×3)', eachR:'Raggio', smallR:'Raggio p.', diag:'📐 Figura' },
+    'fr':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','L','M','M','J','V','S'], north:'N', cup:'Verre', before:'Avant', after:'Après ({n})', pcs:'×', base:'Base', height:'h', top:'Petite b.', bottom:'Grande b.', shaded:'Grisé', depth:'Prof.', reflex:'Rent.', inner:'Int.', angle:'∠', card:'Carton 1 m × 60 cm (4×3)', eachR:'Rayon', smallR:'Petit r', diag:'📐 Schéma' },
+    'de':    { cols:['H','Z','E'], addBeads:'(+{n})', hr:'Uhr', ym:'{m}/{y}', wds:['So','Mo','Di','Mi','Do','Fr','Sa'], north:'N', cup:'Becher', before:'Vorher', after:'Nachher ({n})', pcs:'×', base:'Basis', height:'h', top:'Oben', bottom:'Unten', shaded:'Fläche', depth:'Tiefe', reflex:'Überst.', inner:'Innen', angle:'∠', card:'Pappe 1 m × 60 cm (4×3)', eachR:'Radius', smallR:'Klein r', diag:'📐 Skizze' },
+    'ru':    { cols:['С','Д','Е'], addBeads:'(+{n})', hr:'ч', ym:'{m}.{y}', wds:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], north:'С', cup:'Сосуд', before:'До', after:'После ({n})', pcs:'×', base:'Осн.', height:'h', top:'Верх', bottom:'Низ', shaded:'Закр.', depth:'Глуб.', reflex:'Вып.', inner:'Внутр.', angle:'∠', card:'Картон 1 м × 60 см (4×3)', eachR:'Радиус', smallR:'Мал. r', diag:'📐 Схема' },
+    'pt':    { cols:['C','D','U'], addBeads:'(+{n})', hr:'h', ym:'{m}/{y}', wds:['D','S','T','Q','Q','S','S'], north:'N', cup:'Copo', before:'Antes', after:'Depois ({n})', pcs:'×', base:'Base', height:'h', top:'Base sup.', bottom:'Base inf.', shaded:'Área', depth:'Prof.', reflex:'Côncavo', inner:'Int.', angle:'∠', card:'Cartão 1 m × 60 cm (4×3)', eachR:'Raio', smallR:'Raio p.', diag:'📐 Diagrama' },
+    'nl':    { cols:['H','T','E'], addBeads:'(+{n})', hr:'u', ym:'{m}/{y}', wds:['Zo','Ma','Di','Wo','Do','Vr','Za'], north:'N', cup:'Maat', before:'Voor', after:'Na ({n})', pcs:'×', base:'Basis', height:'h', top:'Boven', bottom:'Onder', shaded:'Vlak', depth:'Diepte', reflex:'Inspr.', inner:'Binnen', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Straal', smallR:'Kleine r', diag:'📐 Figuur' },
+    'pl':    { cols:['S','D','J'], addBeads:'(+{n})', hr:':00', ym:'{m}.{y}', wds:['Nd','Pn','Wt','Śr','Cz','Pt','So'], north:'N', cup:'Nacz.', before:'Przed', after:'Po ({n})', pcs:'×', base:'Podst.', height:'h', top:'Góra', bottom:'Dół', shaded:'Pole', depth:'Głęb.', reflex:'Wklęsły', inner:'Wewn.', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Promień', smallR:'Mały r', diag:'📐 Rysunek' },
+    'el':    { cols:['Ε','Δ','Μ'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Κ','Δ','Τ','Τ','Π','Π','Σ'], north:'Β', cup:'Δοχ.', before:'Πριν', after:'Μετά ({n})', pcs:'×', base:'Βάση', height:'υ', top:'Άνω β.', bottom:'Κάτω β.', shaded:'Σκιασ.', depth:'Βάθος', reflex:'Μη κυρτή', inner:'Εσωτ.', angle:'∠', card:'Χαρτόνι 1 m × 60 cm (4×3)', eachR:'Ακτίνα', smallR:'Μικρή r', diag:'📐 Σχήμα' },
+    'fi':    { cols:['S','K','Y'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Su','Ma','Ti','Ke','To','Pe','La'], north:'P', cup:'Mitta', before:'Ennen', after:'Jälkeen ({n})', pcs:'×', base:'Kanta', height:'h', top:'Ylä', bottom:'Ala', shaded:'Ala', depth:'Syvyys', reflex:'Kupera', inner:'Sisä', angle:'∠', card:'Pahvi 1 m × 60 cm (4×3)', eachR:'Säde', smallR:'Pieni r', diag:'📐 Kaavio' },
+    'tr':    { cols:['Y','O','B'], addBeads:'(+{n})', hr:':00', ym:'{m}/{y}', wds:['Pz','Pt','Sa','Ça','Pe','Cu','Ct'], north:'K', cup:'Kap', before:'Önce', after:'Sonra ({n})', pcs:'×', base:'Taban', height:'h', top:'Üst', bottom:'Alt', shaded:'Taralı', depth:'Derin.', reflex:'Geniş+', inner:'İç', angle:'∠', card:'Karton 1 m × 60 cm (4×3)', eachR:'Yarıçap', smallR:'Küçük r', diag:'📐 Şekil' }
+  };
+
+  function getL(lang) {
+    return SVG_I18N[lang] || SVG_I18N['zh-HK'];
+  }
+
+  function renderExamSvg(spec, lang) {
+    if (!spec || !spec.kind) return '';
+    var k = spec.kind;
+    var L = getL(lang || 'zh-HK');
+
+    // 1. Abacus (3/5/6 columns)
+    if (k === 'abacus_3col' || k === 'abacus_5col' || k === 'abacus_6col') {
+      var cols = spec.columns || L.cols;
+      var beads = spec.beads || [];
+      var n = cols.length;
+      var gap = n >= 6 ? 40 : (n === 5 ? 44 : 52);
+      var w = 36 + n * gap;
+      var body = '<rect x="14" y="92" width="' + (w - 28) + '" height="8" rx="3" fill="#92400E" stroke="#1E293B" stroke-width="1.4"/>';
+      for (var i = 0; i < n; i++) {
+        var x = 18 + gap / 2 + i * gap;
+        body += '<line x1="' + x + '" y1="16" x2="' + x + '" y2="92" stroke="#475569" stroke-width="2.2"/>' +
+          '<text x="' + x + '" y="113" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(cols[i]) + '</text>';
+        var cnt = Math.min(9, beads[i] || 0);
+        for (var b = 0; b < cnt; b++) {
+          var by = 86 - b * 7.6;
+          body += '<ellipse cx="' + x + '" cy="' + by.toFixed(1) + '" rx="9.5" ry="3.2" fill="#0284C7" stroke="#0F172A" stroke-width="0.9"/>';
+        }
+      }
+      if (spec.addBeads) {
+        body += '<text x="' + (w / 2) + '" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#B45309">' + esc(L.addBeads.replace('{n}', spec.addBeads)) + '</text>';
+      }
+      return '<svg viewBox="0 0 ' + w + ' 122" width="' + Math.min(310, w) + '" height="118" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+    }
+
+    // 2. Ruler measurement (cm or mm)
+    if (k === 'ruler_measure' || k === 'ruler_measure_mm') {
+      var maxCm = spec.rulerMaxCm || 15;
+      var items = spec.items || [];
+      var scale = 280 / maxCm;
+      var h = 72 + items.length * 24;
+      var s = '<rect x="18" y="' + (h - 38) + '" width="284" height="28" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.5"/>';
+      for (var c = 0; c <= maxCm; c++) {
+        var cx = 20 + c * scale;
+        s += '<line x1="' + cx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + cx.toFixed(1) + '" y2="' + (h - 24) + '" stroke="#1E293B" stroke-width="1.3"/>';
+        if (maxCm <= 10 || c % 2 === 0 || c === maxCm) {
+          s += '<text x="' + cx.toFixed(1) + '" y="' + (h - 13) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E293B">' + c + '</text>';
+        }
+        if (c < maxCm) {
+          var mx = cx + scale / 2;
+          s += '<line x1="' + mx.toFixed(1) + '" y1="' + (h - 38) + '" x2="' + mx.toFixed(1) + '" y2="' + (h - 30) + '" stroke="#64748B" stroke-width="0.9"/>';
+        }
+      }
+      var colors = ['#3B82F6', '#10B981', '#F59E0B'];
+      items.forEach(function (it, idx) {
+        var st = it.startCm != null ? it.startCm : (it.startMm / 10);
+        var en = it.endCm != null ? it.endCm : (it.endMm / 10);
+        var x1 = 20 + st * scale, x2 = 20 + en * scale, y = 14 + idx * 24;
+        s += '<rect x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(8, x2 - x1).toFixed(1) + '" height="14" rx="4" fill="' + colors[idx % 3] + '" opacity="0.85" stroke="#1E293B" stroke-width="1.2"/>' +
+          '<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y + 10.5) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">' + esc(it.name) + '</text>' +
+          '<line x1="' + x1.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x1.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>' +
+          '<line x1="' + x2.toFixed(1) + '" y1="' + (y + 14) + '" x2="' + x2.toFixed(1) + '" y2="' + (h - 38) + '" stroke="#DC2626" stroke-width="0.9" stroke-dasharray="2,2"/>';
+      });
+      return '<svg viewBox="0 0 320 ' + h + '" width="310" height="' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 3. Analog clock & clock angle MC
+    if (k === 'analog_clock' || k === 'clock_angle_mc') {
+      function drawClock(cx, cy, r, hr, mn, lbl) {
+        var out = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>';
+        for (var n = 1; n <= 12; n++) {
+          var ang = (n * 30 - 90) * Math.PI / 180;
+          var tx = cx + (r - 11) * Math.cos(ang), ty = cy + (r - 11) * Math.sin(ang) + 3.5;
+          out += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="middle" font-size="' + (r < 36 ? 7.5 : 10) + '" font-weight="800" fill="#1E293B">' + n + '</text>';
+        }
+        var hAng = (((hr % 12) + mn / 60) * 30 - 90) * Math.PI / 180;
+        var mAng = (mn * 6 - 90) * Math.PI / 180;
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.52 * Math.cos(hAng)).toFixed(1) + '" y2="' + (cy + r * 0.52 * Math.sin(hAng)).toFixed(1) + '" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>';
+        out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + r * 0.76 * Math.cos(mAng)).toFixed(1) + '" y2="' + (cy + r * 0.76 * Math.sin(mAng)).toFixed(1) + '" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#0F172A"/>';
+        if (lbl) out += '<text x="' + cx + '" y="' + (cy + r + 14) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">' + esc(lbl) + '</text>';
+        return out;
+      }
+      if (k === 'analog_clock') {
+        return '<svg viewBox="0 0 150 130" width="142" height="124" xmlns="http://www.w3.org/2000/svg">' + drawClock(75, 64, 52, spec.hour || 4, spec.minute || 0, '') + '</svg>';
+      }
+      var clks = spec.clocks || ['2:00', '3:00', '5:00', '6:00'];
+      var letters = ['A', 'B', 'C', 'D'];
+      var allC = clks.map(function (t, i) {
+        var ps = String(t).split(':');
+        return drawClock(42 + i * 78, 44, 32, parseInt(ps[0], 10) || 12, parseInt(ps[1], 10) || 0, letters[i] + '. ' + ps[0] + L.hr);
+      }).join('');
+      return '<svg viewBox="0 0 320 96" width="312" height="94" xmlns="http://www.w3.org/2000/svg">' + allC + '</svg>';
+    }
+
+    // 4. Monthly calendar
+    if (k === 'calendar_month') {
+      var days = spec.days || 31, fw = spec.firstWeekday || 0;
+      var wds = L.wds;
+      var ymTxt = L.ym.replace('{y}', spec.year || 2026).replace('{m}', spec.month || 5);
+      var s = '<rect x="10" y="6" width="238" height="22" rx="4" fill="#7C583B"/>' +
+        '<text x="129" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">' + esc(ymTxt) + '</text>';
+      for (var i = 0; i < 7; i++) {
+        s += '<text x="' + (27 + i * 34) + '" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="' + (i === 0 ? '#DC2626' : '#334155') + '">' + esc(wds[i]) + '</text>';
+      }
+      var row = 0, col = fw;
+      for (var d = 1; d <= days; d++) {
+        s += '<text x="' + (27 + col * 34) + '" y="' + (60 + row * 19) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + (col === 0 ? '#DC2626' : '#0F172A') + '">' + d + '</text>';
+        col++;
+        if (col === 7) { col = 0; row++; }
+      }
+      var ch = 66 + (row + 1) * 19;
+      return '<svg viewBox="0 0 258 ' + ch + '" width="248" height="' + ch + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 5. Compass 4-dir / 8-dir grid map & bus route
+    if (k === 'grid_map_4dir' || k === 'grid_map_8dir' || k === 'bus_route_8dir') {
+      var grid = spec.grid || [['A', 'B', 'C'], ['D', 'E', 'F'], ['G', 'H', 'I']];
+      var arrow = spec.northArrow || 'up';
+      var rot = arrow === 'left' ? -90 : (arrow === 'up_left' ? -45 : (arrow === 'right' ? 90 : (arrow === 'down' ? 180 : 0)));
+      var s = '<g transform="translate(278,34) rotate(' + rot + ')"><circle cx="0" cy="0" r="18" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/><path d="M0 -13 L5 2 L0 -1 L-5 2 Z" fill="#DC2626"/><text x="0" y="13" text-anchor="middle" font-size="9.5" font-weight="900" fill="#92400E">' + esc(L.north) + '</text></g>';
+      if (k === 'bus_route_8dir' && Array.isArray(spec.stops)) {
+        var pts = spec.stops.map(function (st) { return [40 + st.pos[0] * 85, 28 + st.pos[1] * 42, st.name]; });
+        for (var i = 0; i < pts.length - 1; i++) {
+          s += '<line x1="' + pts[i][0] + '" y1="' + pts[i][1] + '" x2="' + pts[i + 1][0] + '" y2="' + pts[i + 1][1] + '" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="4,2"/>';
+        }
+        pts.forEach(function (p) {
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#0284C7"/><text x="' + p[0] + '" y="' + (p[1] - 10) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0F172A">' + esc(p[2]) + '</text>';
+        });
+        return '<svg viewBox="0 0 310 135" width="300" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      for (var r = 0; r < grid.length; r++) {
+        for (var c = 0; c < grid[r].length; c++) {
+          var gx = 12 + c * 80, gy = 10 + r * 38;
+          var txt = String(grid[r][c] || '');
+          var fsz = txt.length > 9 ? 8 : (txt.length > 6 ? 9 : 10.5);
+          s += '<rect x="' + gx + '" y="' + gy + '" width="74" height="32" rx="6" fill="#FFFDF9" stroke="#94A3B8" stroke-width="1.3"/>' +
+            '<text x="' + (gx + 37) + '" y="' + (gy + 20) + '" text-anchor="middle" font-size="' + fsz + '" font-weight="800" fill="#0F172A">' + esc(txt) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 310 132" width="304" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 6. Bar chart / Compound bar chart / Pictogram
+    if (k === 'bar_chart' || k === 'compound_bar_chart' || k === 'pictogram_1to1') {
+      var items = spec.items || [];
+      var title = spec.title || '';
+      var s = '<text x="160" y="15" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(title) + '</text>';
+      if (k === 'pictogram_1to1') {
+        var ph = 32 + items.length * 22;
+        items.forEach(function (it, idx) {
+          var y = 34 + idx * 22;
+          var lb = String(it.label || '');
+          s += '<text x="74" y="' + y + '" text-anchor="end" font-size="' + (lb.length > 8 ? 8.5 : 10) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+          for (var j = 0; j < Math.min(12, it.count || 0); j++) {
+            s += '<circle cx="' + (88 + j * 17) + '" cy="' + (y - 3.5) + '" r="5.8" fill="#F59E0B" stroke="#92400E" stroke-width="1"/>';
+          }
+        });
+        return '<svg viewBox="0 0 310 ' + ph + '" width="302" height="' + ph + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'compound_bar_chart') {
+        var maxV = 10;
+        items.forEach(function (it) { maxV = Math.max(maxV, it.v1 || 0, it.v2 || 0, spec.style === 'stacked' ? (it.v1 + it.v2) : 0); });
+        var ser = spec.series || ['A', 'B'];
+        s += '<rect x="175" y="20" width="9" height="9" fill="#2563EB"/><text x="187" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[0]) + '</text>' +
+          '<rect x="245" y="20" width="9" height="9" fill="#F59E0B"/><text x="257" y="28" font-size="8.5" font-weight="700" fill="#1E293B">' + esc(ser[1]) + '</text>' +
+          '<line x1="36" y1="32" x2="36" y2="112" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="112" x2="302" y2="112" stroke="#334155" stroke-width="1.4"/>';
+        var bw = 250 / Math.max(1, items.length);
+        items.forEach(function (it, i) {
+          var bx = 46 + i * bw;
+          var h1 = Math.round(((it.v1 || 0) / maxV) * 72);
+          var h2 = Math.round(((it.v2 || 0) / maxV) * 72);
+          if (spec.style === 'stacked') {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="24" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + bx + '" y="' + (112 - h1 - h2) + '" width="24" height="' + h2 + '" fill="#F59E0B"/>';
+          } else {
+            s += '<rect x="' + bx + '" y="' + (112 - h1) + '" width="14" height="' + h1 + '" fill="#2563EB"/>' +
+              '<rect x="' + (bx + 16) + '" y="' + (112 - h2) + '" width="14" height="' + h2 + '" fill="#F59E0B"/>';
+          }
+          s += '<text x="' + (bx + 14) + '" y="125" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">' + esc(it.label) + '</text>';
+        });
+        return '<svg viewBox="0 0 320 134" width="310" height="130" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var mx = 1;
+      items.forEach(function (it) { mx = Math.max(mx, it.value || 0); });
+      s += '<line x1="38" y1="24" x2="38" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="38" y1="108" x2="304" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var stepX = 256 / Math.max(1, items.length);
+      items.forEach(function (it, i) {
+        var x = 48 + i * stepX, bh = Math.round(((it.value || 0) / mx) * 74);
+        var lb = String(it.label || '');
+        s += '<rect x="' + x + '" y="' + (108 - bh) + '" width="' + Math.min(28, stepX - 14) + '" height="' + bh + '" rx="2" fill="#0284C7"/>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="' + (104 - bh) + '" text-anchor="middle" font-size="9" font-weight="800" fill="#0F172A">' + it.value + '</text>' +
+          '<text x="' + (x + Math.min(28, stepX - 14) / 2) + '" y="122" text-anchor="middle" font-size="' + (lb.length > 7 ? 8 : 9) + '" font-weight="800" fill="#334155">' + esc(lb) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 7. Line chart & Travel graph
+    if (k === 'line_chart' || k === 'travel_graph') {
+      var pts = k === 'travel_graph'
+        ? (spec.points || []).map(function (p) { return { label: p[0], value: p[1] }; })
+        : (spec.items || []);
+      var mx = 1;
+      pts.forEach(function (p) { mx = Math.max(mx, p.value || 0); });
+      var s = '<text x="160" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>' +
+        '<line x1="36" y1="24" x2="36" y2="108" stroke="#334155" stroke-width="1.4"/><line x1="36" y1="108" x2="302" y2="108" stroke="#334155" stroke-width="1.4"/>';
+      var coords = pts.map(function (p, i) {
+        var x = 44 + (pts.length > 1 ? i * (248 / (pts.length - 1)) : 0);
+        var y = 108 - ((p.value || 0) / mx) * 76;
+        return [x, y, p.label, p.value];
+      });
+      s += '<polyline fill="none" stroke="#2563EB" stroke-width="2.2" points="' + coords.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ') + '"/>';
+      coords.forEach(function (c) {
+        s += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.4" fill="#DC2626"/>' +
+          '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - 6).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0F172A">' + c[3] + '</text>' +
+          '<text x="' + c[0].toFixed(1) + '" y="122" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">' + esc(c[2]) + '</text>';
+      });
+      return '<svg viewBox="0 0 320 132" width="310" height="128" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 8. Pie chart (pct or angles)
+    if (k === 'pie_chart' || k === 'pie_chart_angles') {
+      var slices = spec.slices || [];
+      var cols = ['#3B82F6', '#F59E0B', '#10B981', '#EC4899', '#8B5CF6'];
+      var cx = 74, cy = 66, r = 46, cur = -90;
+      var s = '<text x="155" y="14" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(spec.title || '') + '</text>';
+      slices.forEach(function (sl, idx) {
+        var sweep = sl.deg != null ? sl.deg : (sl.pct * 3.6);
+        var a1 = cur * Math.PI / 180, a2 = (cur + sweep) * Math.PI / 180;
+        var x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        var x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        var large = sweep > 180 ? 1 : 0;
+        s += '<path d="M ' + cx + ' ' + cy + ' L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z" fill="' + cols[idx % cols.length] + '" stroke="#FFF" stroke-width="1.4"/>';
+        var ly = 32 + idx * 18;
+        s += '<rect x="142" y="' + (ly - 8) + '" width="10" height="10" rx="2" fill="' + cols[idx % cols.length] + '"/>' +
+          '<text x="157" y="' + ly + '" font-size="10" font-weight="800" fill="#1E293B">' + esc(sl.label) + ' ' + (sl.deg != null ? (sl.deg + '°') : (sl.pct + '%')) + '</text>';
+        cur += sweep;
+      });
+      return '<svg viewBox="0 0 310 124" width="300" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 9. Measuring cups & Displacement
+    if (k === 'measuring_cup' || k === 'measuring_cup_compare' || k === 'measuring_cup_multi' || k === 'displacement_cup') {
+      function cup(x, maxMl, wMl, lbl) {
+        var h = Math.round(Math.min(1, wMl / maxMl) * 66);
+        return '<rect x="' + x + '" y="24" width="58" height="72" rx="3" fill="#FFF" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="' + (x + 1.5) + '" y="' + (95 - h) + '" width="55" height="' + h + '" fill="#7DD3FC" opacity="0.85"/>' +
+          '<text x="' + (x + 29) + '" y="18" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">' + esc(lbl || (maxMl + ' mL')) + '</text>' +
+          '<text x="' + (x + 29) + '" y="' + (92 - h) + '" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0369A1">' + wMl + ' mL</text>';
+      }
+      if (k === 'measuring_cup') {
+        return '<svg viewBox="0 0 140 108" width="136" height="104" xmlns="http://www.w3.org/2000/svg">' + cup(41, spec.maxMl || 500, spec.waterMl || 350, (spec.maxMl || 500) + ' mL ' + L.cup) + '</svg>';
+      }
+      if (k === 'displacement_cup') {
+        return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          cup(22, spec.maxMl || 1000, spec.beforeMl || 450, L.before) +
+          '<text x="115" y="64" text-anchor="middle" font-size="16" font-weight="900" fill="#64748B">→</text>' +
+          cup(142, spec.maxMl || 1000, spec.afterMl || 790, L.after.replace('{n}', spec.itemCount || 1)) + '</svg>';
+      }
+      if (k === 'measuring_cup_compare') {
+        return '<svg viewBox="0 0 230 110" width="224" height="106" xmlns="http://www.w3.org/2000/svg">' +
+          cup(26, spec.cupA.maxMl, spec.cupA.waterMl, spec.cupA.name) +
+          cup(136, spec.cupB.maxMl, spec.cupB.waterMl, spec.cupB.name) + '</svg>';
+      }
+      var cs = (spec.cups || []).map(function (c, i) { return cup(28 + i * 86, c.maxMl, c.waterMl, L.cup + ' ' + (i + 1)); }).join('');
+      return '<svg viewBox="0 0 210 108" width="204" height="104" xmlns="http://www.w3.org/2000/svg">' + cs + '</svg>';
+    }
+
+    // 10. Circles, Semicircles, Quarter-circles, Annulus, Square-minus-circle
+    if (k === 'semicircle_perimeter' && H.SVG) return H.SVG.semiOrTrack('semi_d', spec.diameterM || 28, 0, 'm');
+    if (k === 'quarter_circle_perimeter' && H.SVG) return H.SVG.semiOrTrack('quarter', spec.radiusCm || 10, 0, 'cm');
+    if (k === 'concentric_ring_area' && H.SVG) return H.SVG.ringOrSquare('ring', spec.outerRCm || 10, spec.innerRCm || 6, 'm');
+    if (k === 'square_minus_circle_corners' && H.SVG) return H.SVG.ringOrSquare('sq_minus_c', spec.squareSideCm || 20, 0, 'cm');
+    if (k === 'circle_parts' && H.SVG) return H.SVG.circle(spec.radiusCm || 8, false, 'cm');
+
+    // 11. Balance scale / symbols
+    if (k === 'balance_scale' || k === 'balance_symbols') {
+      var lTxt = k === 'balance_scale'
+        ? (spec.left[0].count + ' × ' + spec.left[0].item)
+        : (spec.left.count + ' ' + L.pcs + ' ' + spec.left.symbol);
+      var rTxt = k === 'balance_scale'
+        ? (spec.rightWeightsG || []).map(function (w) { return w + 'g'; }).join(' + ')
+        : (spec.right.count + ' ' + L.pcs + ' ' + spec.right.symbol);
+      return '<svg viewBox="0 0 280 94" width="272" height="92" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="140,48 124,84 156,84" fill="#94A3B8" stroke="#1E293B" stroke-width="1.5"/>' +
+        '<line x1="36" y1="48" x2="244" y2="48" stroke="#1E293B" stroke-width="3"/>' +
+        '<rect x="20" y="20" width="96" height="26" rx="6" fill="#FEF3C7" stroke="#92400E" stroke-width="1.4"/>' +
+        '<text x="68" y="37" text-anchor="middle" font-size="10.5" font-weight="800" fill="#78350F">' + esc(lTxt) + '</text>' +
+        '<rect x="156" y="20" width="112" height="26" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.4"/>' +
+        '<text x="212" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#1E3A8A">' + esc(rTxt) + '</text>' +
+      '</svg>';
+    }
+
+    // 12. Fraction grids & Decimal hundred grid
+    if (k === 'fraction_grid' || k === 'equivalent_fraction_bars' || k === 'decimal_hundred_grid' || k === 'fraction_grid_diagonal') {
+      if (k === 'fraction_grid') {
+        var r = spec.rows || 2, c = spec.cols || 5, sh = spec.shaded || 3, cells = '';
+        for (var i = 0; i < r * c; i++) {
+          var rx = 20 + (i % c) * 34, ry = 14 + Math.floor(i / c) * 34;
+          cells += '<rect x="' + rx + '" y="' + ry + '" width="34" height="34" fill="' + (i < sh ? '#60A5FA' : '#FFFFFF') + '" stroke="#1E293B" stroke-width="1.5"/>';
+        }
+        return '<svg viewBox="0 0 ' + (40 + c * 34) + ' ' + (28 + r * 34) + '" width="205" height="94" xmlns="http://www.w3.org/2000/svg">' + cells + '</svg>';
+      }
+      if (k === 'equivalent_fraction_bars') {
+        var s = '';
+        [spec.bar1, spec.bar2].forEach(function (b, row) {
+          var bw = 200 / b.parts;
+          for (var i = 0; i < b.parts; i++) {
+            s += '<rect x="' + (24 + i * bw).toFixed(1) + '" y="' + (14 + row * 36) + '" width="' + bw.toFixed(1) + '" height="24" fill="' + (i < b.shaded ? '#38BDF8' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+          }
+        });
+        return '<svg viewBox="0 0 248 84" width="242" height="82" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'decimal_hundred_grid') {
+        var wg = spec.wholeGrids || 2, shH = spec.shadedHundredths || 6, s = '';
+        for (var g = 0; g < wg; g++) {
+          s += '<rect x="' + (14 + g * 72) + '" y="14" width="60" height="60" fill="#2563EB" stroke="#1E293B" stroke-width="1.6"/>' +
+            '<text x="' + (44 + g * 72) + '" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#FFF">1</text>';
+        }
+        var gx = 14 + wg * 72;
+        s += '<rect x="' + gx + '" y="14" width="60" height="60" fill="#FFF" stroke="#1E293B" stroke-width="1.6"/>';
+        for (var i = 0; i < shH; i++) {
+          s += '<rect x="' + (gx + (i % 10) * 6) + '" y="' + (14 + Math.floor(i / 10) * 6) + '" width="6" height="6" fill="#2563EB"/>';
+        }
+        for (var l = 1; l < 10; l++) {
+          s += '<line x1="' + (gx + l * 6) + '" y1="14" x2="' + (gx + l * 6) + '" y2="74" stroke="#CBD5E1" stroke-width="0.6"/>' +
+               '<line x1="' + gx + '" y1="' + (14 + l * 6) + '" x2="' + (gx + 60) + '" y2="' + (14 + l * 6) + '" stroke="#CBD5E1" stroke-width="0.6"/>';
+        }
+        return '<svg viewBox="0 0 ' + (gx + 76) + ' 88" width="230" height="86" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      var s3 = '';
+      for (var i = 0; i < 9; i++) {
+        var cx = 24 + (i % 3) * 32, cy = 10 + Math.floor(i / 3) * 32;
+        s3 += '<rect x="' + cx + '" y="' + cy + '" width="32" height="32" fill="' + (i < (spec.fullCells || 3) ? '#60A5FA' : '#FFF') + '" stroke="#1E293B" stroke-width="1.4"/>';
+      }
+      s3 += '<polygon points="24,42 56,42 24,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>' +
+        '<polygon points="56,42 88,42 56,74" fill="#60A5FA" stroke="#1E293B" stroke-width="1.2"/>';
+      return '<svg viewBox="0 0 144 114" width="138" height="110" xmlns="http://www.w3.org/2000/svg">' + s3 + '</svg>';
+    }
+
+    // 13. Polygons & Area
+    if (k === 'parallelogram_area' || k === 'parallelogram_find_base' || k === 'parallelogram_find_h' || k === 'parallelogram_alg_area' || k === 'parallelogram_sides') {
+      var bLbl = spec.baseCm ? (spec.baseCm + ' cm') : (spec.baseM ? (spec.baseM + ' m') : (spec.ab ? ('AB=' + spec.ab + ' cm') : (L.base + ' = ?')));
+      var hLbl = spec.heightCm ? (spec.heightCm + ' cm') : (spec.heightM ? (spec.heightM + ' m') : (spec.heightExpr ? (spec.heightExpr + ' m') : ''));
+      var sLbl = spec.slantCm ? (spec.slantCm + ' cm') : (spec.slantM ? (spec.slantM + ' m') : (spec.bc ? ('BC=' + spec.bc + ' cm') : ''));
+      return '<svg viewBox="0 0 240 112" width="232" height="108" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="54,22 204,22 174,88 24,88" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+        (hLbl ? '<line x1="54" y1="22" x2="54" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/><rect x="54" y="78" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.4"/><text x="72" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hLbl) + '</text>' : '') +
+        '<text x="100" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + esc(bLbl) + '</text>' +
+        (sLbl ? '<text x="200" y="62" font-size="10.5" font-weight="800" fill="#475569">' + esc(sLbl) + '</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'obtuse_triangle_ext_height' || k === 'triangle_area_basic') {
+      var bT = (spec.baseCm || 25) + ' cm', hT = (spec.heightCm || 24) + ' cm';
+      if (k === 'obtuse_triangle_ext_height') {
+        return '<svg viewBox="0 0 260 114" width="250" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<polygon points="44,20 130,86 236,86" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="44" y1="86" x2="130" y2="86" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4,3"/>' +
+          '<line x1="44" y1="20" x2="44" y2="86" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+          '<rect x="44" y="76" width="10" height="10" fill="none" stroke="#DC2626" stroke-width="1.3"/>' +
+          '<text x="22" y="56" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(hT) + '</text>' +
+          '<text x="87" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">' + (spec.extCm || 20) + ' cm</text>' +
+          '<text x="183" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 220 110" width="212" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="104,18 28,88 192,88" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+        '<line x1="104" y1="18" x2="104" y2="88" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4,2"/>' +
+        '<text x="128" y="60" font-size="10.5" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hT) + '</text>' +
+        '<text x="110" y="104" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.base) + ' ' + esc(bT) + '</text>' +
+      '</svg>';
+    }
+    if (k === 'trapezium_area' || k === 'trapezium_shaded_tri_height' || k === 'isosceles_trapezium' || k === 'isosceles_trapezium_alg') {
+      var u = spec.topM ? 'm' : 'cm';
+      var topV = (spec.topM || spec.topCm || 12) + ' ' + u;
+      var botV = (spec.bottomM || spec.bottomCm || (spec.topCm && spec.bottomRatio ? '?' : 18)) + (spec.bottomRatio ? '' : (' ' + u));
+      var hV = spec.heightM ? (spec.heightM + ' m') : (spec.heightCm ? (spec.heightCm + ' cm') : '');
+      return '<svg viewBox="0 0 240 114" width="232" height="110" xmlns="http://www.w3.org/2000/svg">' +
+        '<polygon points="62,24 178,24 212,88 28,88" fill="#ECFDF5" stroke="#1E293B" stroke-width="2"/>' +
+        (k === 'trapezium_shaded_tri_height' ? '<polygon points="62,24 212,88 28,88" fill="#93C5FD" opacity="0.65" stroke="#1D4ED8" stroke-width="1.4"/><text x="112" y="74" text-anchor="middle" font-size="10" font-weight="900" fill="#1E3A8A">' + esc(L.shaded) + ' ' + spec.triAreaCm2 + ' cm²</text>' : '') +
+        (hV ? '<line x1="62" y1="24" x2="62" y2="88" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,2"/><text x="82" y="60" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.height) + ' ' + esc(hV) + '</text>' : '') +
+        '<text x="120" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.top) + ' ' + esc(topV) + '</text>' +
+        '<text x="120" y="105" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + esc(L.bottom) + ' ' + esc(botV) + '</text>' +
+        (spec.legExpr ? '<text x="34" y="58" font-size="11" font-weight="800" fill="#DC2626">' + esc(spec.legExpr) + ' cm</text>' : '') +
+      '</svg>';
+    }
+    if (k === 'staircase_perimeter' || k === 'concaved_u_perimeter' || k === 'composite_l_area' || k === 'hollow_frame_area' || k === 'overlapping_rects_cross') {
+      if (k === 'staircase_perimeter') {
+        return '<svg viewBox="0 0 210 116" width="202" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 48 16 L 106 16 L 106 44 L 146 44 L 146 68 L 178 68 L 178 96 L 48 96 Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="24" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalH || 24) + ' cm</text>' +
+          '<text x="113" y="111" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">' + (spec.totalW || 18) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'concaved_u_perimeter') {
+        return '<svg viewBox="0 0 220 116" width="212" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M 38 18 L 86 18 L 86 48 L 134 48 L 134 18 L 182 18 L 182 96 L 38 96 Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="18" y="60" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerW || 14) + ' cm</text>' +
+          '<text x="110" y="111" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + (spec.outerL || 20) + ' cm</text>' +
+          '<text x="110" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#DC2626">' + esc(L.depth) + ' ' + (spec.cutDepth || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'overlapping_rects_cross') {
+        return '<svg viewBox="0 0 180 116" width="174" height="112" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="44" width="128" height="28" fill="#93C5FD" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="10" width="28" height="96" fill="#FDE68A" opacity="0.75" stroke="#1E293B" stroke-width="1.8"/>' +
+          '<rect x="76" y="44" width="28" height="28" fill="#86EFAC" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="164" y="62" font-size="10" font-weight="800" fill="#0F172A">' + (spec.rectWid || 2) + '</text>' +
+        '</svg>';
+      }
+      if (k === 'hollow_frame_area') {
+        return '<svg viewBox="0 0 210 114" width="202" height="110" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="35" y="16" width="140" height="80" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>' +
+          '<rect x="65" y="34" width="80" height="44" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="105" y="12" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.outerL + ' × ' + spec.outerW + ' cm</text>' +
+          '<text x="105" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">' + spec.innerL + ' × ' + spec.innerW + ' cm</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 210 110" width="202" height="106" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="36" y="18" width="84" height="60" fill="#BAE6FD" stroke="#1E293B" stroke-width="2"/>' +
+        '<rect x="120" y="30" width="48" height="48" fill="#FDE68A" stroke="#1E293B" stroke-width="2"/>' +
+        '<text x="78" y="52" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectA[0] + '×' + spec.rectA[1] + '</text>' +
+        '<text x="144" y="58" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">' + spec.rectB[0] + '×' + spec.rectB[1] + '</text>' +
+      '</svg>';
+    }
+
+    // 14. Reflex angle / Angle compare
+    if (k === 'reflex_angle_measure' || k === 'angle_compare') {
+      if (k === 'reflex_angle_measure') {
+        return '<svg viewBox="0 0 200 112" width="194" height="108" xmlns="http://www.w3.org/2000/svg">' +
+          '<line x1="100" y1="60" x2="166" y2="60" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<line x1="100" y1="60" x2="64" y2="18" stroke="#1E293B" stroke-width="2.2"/>' +
+          '<path d="M 128 60 A 28 28 0 1 1 82 38" fill="none" stroke="#DC2626" stroke-width="2.2"/>' +
+          '<text x="100" y="102" text-anchor="middle" font-size="10" font-weight="800" fill="#DC2626">' + esc(L.reflex) + ' ' + esc(spec.label || 'PQR') + ' (' + esc(L.inner) + ' ' + (spec.innerDeg || 115) + '°)</text>' +
+        '</svg>';
+      }
+      var angs = spec.angles || [{ label: 'A', deg: 55 }, { label: 'B', deg: 125 }, { label: 'C', deg: 90 }];
+      var s = angs.map(function (a, i) {
+        var x = 44 + i * 96, y = 74, rad = a.deg * Math.PI / 180, len = i === 0 ? 44 : 34;
+        return '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len) + '" y2="' + y + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<line x1="' + x + '" y1="' + y + '" x2="' + (x + len * Math.cos(rad)).toFixed(1) + '" y2="' + (y - len * Math.sin(rad)).toFixed(1) + '" stroke="#1E293B" stroke-width="2"/>' +
+          '<text x="' + (x + 12) + '" y="94" font-size="11" font-weight="800" fill="#0F172A">' + esc(L.angle) + ' ' + esc(a.label) + '</text>';
+      }).join('');
+      return '<svg viewBox="0 0 300 104" width="292" height="100" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+
+    // 15. Cube net / Circles
+    if (k === 'cube_net_opposite_face' || k === 'paper_cut_cube_net') {
+      var sz = 28, ox = 60, oy = 14;
+      var lb = spec.labels || { top: 'A', row: ['B', 'C', 'D', 'E'], bottom: 'F' };
+      var cells = [[1, 0, lb.top], [0, 1, lb.row[0]], [1, 1, lb.row[1]], [2, 1, lb.row[2]], [3, 1, lb.row[3]], [1, 2, lb.bottom]];
+      var s = cells.map(function (c) {
+        var x = ox + c[0] * sz, y = oy + c[1] * sz;
+        return '<rect x="' + x + '" y="' + y + '" width="' + sz + '" height="' + sz + '" fill="#E0F2FE" stroke="#1E293B" stroke-width="1.6"/>' +
+          '<text x="' + (x + sz / 2) + '" y="' + (y + 18) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#0F172A">' + esc(k === 'paper_cut_cube_net' ? '' : c[2]) + '</text>';
+      }).join('');
+      if (k === 'paper_cut_cube_net') {
+        s = '<rect x="44" y="8" width="150" height="96" fill="#FFFDF9" stroke="#92400E" stroke-width="1.6" stroke-dasharray="4,2"/>' + s +
+          '<text x="119" y="116" text-anchor="middle" font-size="10" font-weight="800" fill="#78350F">' + esc(L.card) + '</text>';
+        return '<svg viewBox="0 0 240 124" width="234" height="120" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      return '<svg viewBox="0 0 230 112" width="224" height="108" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+    }
+    if (k === 'four_overlapping_circles_line' || k === 'square_four_circles' || k === 'rect_two_circles' || k === 'three_tangent_circles_triangle' || k === 'nested_3_circles_in_square') {
+      if (k === 'four_overlapping_circles_line') {
+        var s = '';
+        for (var i = 0; i < 4; i++) {
+          var cx = 56 + i * 38;
+          s += '<circle cx="' + cx + '" cy="52" r="38" fill="none" stroke="#0284C7" stroke-width="2"/><circle cx="' + cx + '" cy="52" r="2.5" fill="#DC2626"/>';
+        }
+        s += '<line x1="18" y1="98" x2="208" y2="98" stroke="#1E293B" stroke-width="1.6"/><text x="113" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">AB = ' + (spec.totalLenCm || 80) + ' cm</text>';
+        return '<svg viewBox="0 0 226 118" width="220" height="114" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+      }
+      if (k === 'square_four_circles') {
+        return '<svg viewBox="0 0 140 124" width="136" height="120" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="26" y="10" width="88" height="88" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="48" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="32" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="48" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="92" cy="76" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.eachR) + ' ' + (spec.radiusCm || 5) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'rect_two_circles') {
+        return '<svg viewBox="0 0 200 108" width="194" height="104" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="24" y="14" width="144" height="72" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+          '<circle cx="60" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="132" cy="50" r="36" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<text x="184" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#DC2626">' + (spec.rectWidthBC || 12) + ' cm</text>' +
+        '</svg>';
+      }
+      if (k === 'three_tangent_circles_triangle') {
+        return '<svg viewBox="0 0 220 120" width="212" height="116" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="64" cy="64" r="42" fill="#E0F2FE" opacity="0.65" stroke="#0284C7" stroke-width="1.6"/>' +
+          '<circle cx="134" cy="64" r="28" fill="#FEF3C7" opacity="0.7" stroke="#D97706" stroke-width="1.6"/>' +
+          '<circle cx="116" cy="24" r="16" fill="#DCFCE7" opacity="0.75" stroke="#16A34A" stroke-width="1.6"/>' +
+          '<polygon points="64,64 134,64 116,24" fill="none" stroke="#DC2626" stroke-width="2"/>' +
+          '<text x="64" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">X</text>' +
+          '<text x="134" y="68" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Y</text>' +
+          '<text x="116" y="28" text-anchor="middle" font-size="10" font-weight="900" fill="#0F172A">Z</text>' +
+        '</svg>';
+      }
+      return '<svg viewBox="0 0 140 120" width="136" height="116" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="24" y="10" width="92" height="92" fill="#FFF" stroke="#1E293B" stroke-width="2"/>' +
+        '<circle cx="70" cy="56" r="46" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/>' +
+        '<circle cx="93" cy="56" r="23" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>' +
+        '<circle cx="104.5" cy="56" r="11.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>' +
+        '<text x="70" y="114" text-anchor="middle" font-size="10" font-weight="800" fill="#0F172A">' + esc(L.smallR) + ' ' + (spec.smallRadiusCm || 3) + ' cm</text>' +
+      '</svg>';
+    }
+
+    // 16. Clean schematic fallback
+    var labelParts = [];
+    Object.keys(spec).forEach(function (key) {
+      if (key === 'kind') return;
+      var v = spec[key];
+      if (typeof v === 'string' || typeof v === 'number') labelParts.push(key + ': ' + v);
+    });
+    return '<svg viewBox="0 0 280 54" width="272" height="52" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="4" y="4" width="272" height="46" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4,3"/>' +
+      '<text x="140" y="23" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">' + esc(L.diag) + ' (' + esc(k) + ')</text>' +
+      '<text x="140" y="40" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">' + esc(labelParts.slice(0, 4).join(' | ')) + '</text>' +
+    '</svg>';
+  }
+
+  H.SVG_EXAM = { render: renderExamSvg };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+  var H = root.LM_MATH_HELPERS;
+  root.LM_MATH_BANKS_BY_LANG = root.LM_MATH_BANKS_BY_LANG || {};
+  var B = root.LM_MATH_BANKS_BY_LANG["it"] = root.LM_MATH_BANKS_BY_LANG["it"] || {};
+  B["P2"] = B["P2"] || {};
+  var ADDON = {"MATH-P2-01-NUM3D":[[1,"Scrivi 608 in lettere: ______","seicentootto",[],"La cifra delle centinaia è 6 (seicento), la cifra delle decine è 0 e la cifra delle unità è 8 (otto), quindi si scrive 'seicentootto'. | Regola di valutazione: errori ortografici valgono 0 punti.","fill","Leggere e scrivere numeri con uno zero al posto delle decine",null],[1,"Scrivi 'ottocentocinquanta' in cifre: ______","850",[],"Ottocento indica 8 al posto delle centinaia, cinquanta indica 5 al posto delle decine e si mette 0 al posto delle unità, ottenendo 850. | Regola di valutazione: assegnare il punteggio pieno per la risposta esatta.","fill","Zero segnaposto finale",null],[1,"Nel numero 839: (a) la cifra '3' occupa il posto delle ______; (b) la cifra '8' vale ______.","(a) decine; (b) 800",[],"Da destra a sinistra, le posizioni sono unità, decine e centinaia. '3' è al posto delle decine; '8' è al posto delle centinaia, quindi il suo valore è 800. | Regola di valutazione: (a) e (b) valgono lo stesso punteggio; scrivere 'centinaia' al posto di '800' in (b) vale 0 punti.","fill","Confondere il nome della posizione con il valore posizionale",null],[1,"Completa gli spazi con i numeri adatti: 574 = 70 + ______ + ______","500, 4 (in qualsiasi ordine)",[],"574 è formato da 500, 70 e 4. Poiché 70 è già dato, le parti rimanenti sono 500 e 4. | Regola di valutazione: entrambi gli spazi devono essere corretti per ottenere il punteggio; le due risposte possono essere in qualsiasi ordine.","fill","Scomposizione in forma estesa in ordine sparso",null],[1,"Ordina i seguenti numeri dal più grande al più piccolo: 472, 742, 427, 724 (tutti devono essere corretti per ottenere il punteggio)","742 > 724 > 472 > 427",[],"Confronta prima le cifre delle centinaia (7 > 4), poi confronta le cifre delle decine (742 > 724; 472 > 427). | Regola di valutazione: deve essere completamente ordinato dal più grande al più piccolo; qualsiasi numero errato o ordine invertito vale 0 punti.","fill","Ordinamento tutto o niente",null],[1,"Completa gli spazi seguendo la sequenza: (a) 350, 400, ______, 500, ______; (b) 900, ______, 700, ______, 500","(a) 450, 550; (b) 800, 600",[],"(a) Conta in avanti aggiungendo 50 ogni volta; (b) Conta all'indietro sottraendo 100 ogni volta. | Regola di valutazione: 1 punto per spazio.","fill","Confondere il conteggio in avanti con il conteggio all'indietro",null],[1,"Qual è il più grande numero pari di 3 cifre?","998",["900","990","999"],"Il numero più grande di 3 cifre è 999 (dispari). Sottraendo 1 si ottiene il più grande numero pari di 3 cifre, 998. | Regola di valutazione: assegnare il punteggio pieno scegliendo 998.","mc","Concetto di numero pari e dispari più grande/più piccolo",null],[2,"Usa le carte dei numeri '0, 4, 7' per formare il più piccolo numero dispari di 3 cifre: ______","407",[],"0 non può essere messo al posto delle centinaia e un numero dispari deve avere una cifra dispari al posto delle unità (solo 7 è dispari). Quindi metti 4 al posto delle centinaia, 0 al posto delle decine e 7 al posto delle unità per ottenere 407. | Regola di valutazione: scrivere '047' o '470' vale 0 punti.","fill","Lo zero non può stare alle centinaia; vincolo pari/dispari",null],[1,"Osserva l'abaco:\n(a) Scrivi in lettere il numero mostrato sull'abaco: ______; (b) La cifra al posto delle decine è ______, che vale ______.","(a) seicentocinque; (b) 0, 0",[],"Ci sono 6 palline nella colonna delle centinaia, 0 palline nella colonna delle decine e 5 palline nella colonna delle unità, che mostrano 605, ovvero 'seicentocinque'. | Regola di valutazione: (a) deve essere scritto in lettere; (b) entrambi gli spazi devono essere corretti per ottenere il punteggio.","fill","Zero segnaposto sull'asta delle decine vuota",{"kind":"abacus_3col","columns":["C","da","u"],"beads":[6,0,5]}],[3,"Aggiungi altre 2 palline all'abaco (che attualmente mostra 524) per formare il più grande numero dispari di 3 cifre possibile. Questo numero è ______.","625",[],"Per rendere il numero più grande possibile, metti prima le palline al posto delle centinaia. Tuttavia, la cifra delle unità è attualmente 4 (pari), quindi dobbiamo aggiungere 1 pallina alle unità per farla diventare 5 (dispari) e aggiungere l'altra pallina alle centinaia per farle diventare 6, ottenendo 625. | Regola di valutazione: rispondere 724 (ignorando la condizione di numero dispari) vale 0 punti.","fill","Aggiungere palline su un abaco per ottenere il più grande numero dispari",{"kind":"abacus_3col","columns":["C","da","u"],"beads":[5,2,4],"addBeads":2}]],"MATH-P2-02-ADDSUB3D":[[1,"487 + 356 = ?","843",[],"Unità: 7 + 6 = 13 (riporto 1); Decine: 8 + 5 + 1 = 14 (riporto 1); Centinaia: 4 + 3 + 1 = 8, ottenendo 843. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Riporti consecutivi",null],[1,"268 + 195 + 347 = ?","810",[],"268 + 195 = 463; 463 + 347 = 810. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Addizione ripetuta di tre numeri di 3 cifre",null],[1,"82 - 37 = ?","45",[],"Al posto delle unità, 2 è minore di 7, quindi prendi in prestito 1 decina dalle decine: 12 - 7 = 5; al posto delle decine, 7 - 3 = 4, ottenendo 45. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Sottrazione con prestito",null],[1,"91 - 36 - 28 = ?","27",[],"Calcola da sinistra a destra: 91 - 36 = 55; 55 - 28 = 27. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta; spesso gli alunni calcolano erroneamente prima 36 - 28.","fill","Sottrazione ripetuta di numeri di 2 cifre",null],[2,"348 + □ = 523, □ = ______","175",[],"Sottrai l'addendo noto dalla somma: 523 - 348 = 175. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Trovare un addendo mancante",null],[2,"Quale delle seguenti espressioni è la più adatta per stimare il risultato di 289 + 412?","300 + 400",["200 + 400","300 + 500","200 + 500"],"289 è più vicino a 300 e 412 è più vicino a 400, quindi 300 + 400 è la stima più adatta. | Regola di valutazione: assegnare il punteggio pieno scegliendo 300 + 400.","mc","Arrotondamento al centinaio più vicino per la stima",null],[3,"Inserisci le cifre mancanti nell'addizione in colonna in modo che il calcolo sia corretto: 2□7 + △68 = 645. Quindi □ = ______, △ = ______.","□ = 7, △ = 3",[],"Unità: 7 + 8 = 15 (scrivi 5, riporto 1); Decine: □ + 6 + 1 termina con 4, quindi □ = 7 (riporto 1); Centinaia: 2 + △ + 1 = 6, quindi △ = 3. Verifica: 277 + 368 = 645. | Regola di valutazione: entrambi gli spazi devono essere corretti per il punteggio pieno; un errore comune è dimenticare di aggiungere il riporto di 1 dalle unità.","fill","Procedere a ritroso nell'addizione in colonna con riporto",{"kind":"vertical_fill_add","top":["2","?","7"],"bot":["?","6","8"],"sum":["6","4","5"]}],[1,"Una pasticceria ha venduto 368 tortine all'uovo ieri e 275 tortine all'uovo oggi. Quante tortine all'uovo sono state vendute in tutto nei due giorni?","643 tortine all'uovo",[],"Numero totale di tortine all'uovo vendute nei due giorni:\n368 + 275 = 643 (tortine all'uovo)\nRisposta: Nei due giorni sono state vendute in tutto 643 tortine all'uovo. | Regola di valutazione: operazione in riga 1,5 punti, risultato 1 punto, frase di risposta e unità 0,5 punti; un'operazione in riga errata vale 0 punti per l'intero problema.","word","Regola di valutazione dei problemi di HK",null],[1,"Un fioraio aveva inizialmente 94 tulipani. 28 tulipani sono stati venduti al mattino e 37 tulipani sono stati venduti al pomeriggio. Quanti tulipani restano nel negozio?","29 tulipani",[],"Numero di tulipani rimasti:\n94 - 28 - 37 = 29 (tulipani)\nRisposta: Nel negozio restano 29 tulipani. | Regola di valutazione: assegnare i punti per un'operazione in riga corretta; è accettato anche trovare prima il totale venduto e poi sottrarre.","word","Trovare il resto dopo due vendite",null],[2,"In un cesto di frutta ci sono 24 biscotti, 38 fragole e 126 acini d'uva. Quanti frutti ci sono in tutto nel cesto?","164 frutti",[],"I biscotti non sono frutta, quindi 24 è un dato superfluo.\nTotale dei frutti: 38 + 126 = 164 (frutti)\nRisposta: Nel cesto ci sono in tutto 164 frutti. | Regola di valutazione: includere i 24 biscotti rende l'operazione in riga errata e vale 0 punti per l'intero problema!","word","Distrattore con dati superflui: filtro per categoria",null]],"MATH-P2-03-MIXEDAS":[[1,"420 - 38 + 75 = ?","457",[],"Calcola da sinistra a destra: 420 - 38 = 382; 382 + 75 = 457. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta; spesso gli alunni calcolano erroneamente prima 38 + 75.","fill","Addizioni e sottrazioni miste da sinistra a destra",null],[2,"84 - □ = 39, □ = ______","45",[],"Sottraendo = Minuendo - Differenza = 84 - 39 = 45. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta; spesso gli alunni sommano erroneamente i due numeri.","fill","Trovare un sottraendo mancante",null],[2,"Un negozio di modellismo ha venduto ieri 178 scatole di mattoncini, cioè 36 scatole in meno rispetto a oggi. Quante scatole di mattoncini sono state vendute oggi?","214 scatole",[],"Ieri ne sono state vendute meno di oggi, il che significa che oggi ne sono state vendute di più di ieri, quindi usiamo l'addizione.\nNumero di scatole vendute oggi:\n178 + 36 = 214 (scatole)\nRisposta: Oggi sono state vendute 214 scatole di mattoncini. | Regola di valutazione: un'operazione in riga errata (scrivere 178 - 36) vale 0 punti per l'intero problema!","word","Confronto inverso",null],[2,"Dopo che Wing Sze ha speso $245 per un paio di scarpe sportive, le sono rimasti $168. Quanti soldi aveva Wing Sze all'inizio?","$413",[],"Somma iniziale = Somma spesa + Somma rimasta.\nSomma che Wing Sze aveva all'inizio:\n245 + 168 = 413 (dollari)\nRisposta: Wing Sze aveva $413 all'inizio. | Regola di valutazione: scrivere 245 - 168 nell'operazione in riga vale 0 punti per l'intero problema.","word","Procedere a ritroso per trovare la quantità iniziale",null],[2,"Il cugino ha comprato 45 uova. Dopo aver usato due dozzine di uova per preparare dei budini, quante uova restano?","21 uova",[],"Una dozzina = 12 uova, quindi due dozzine = 24 uova.\nNumero di uova rimaste: 45 - 24 = 21 (uova)\nRisposta: Restano 21 uova. | Regola di valutazione: considerare due dozzine come 2 o 20 rende errata l'operazione in riga e vale 0 punti.","word","Quantità nascosta: mezza dozzina / due dozzine",null],[3,"Se ★ + ★ = 16 e ★ + ▲ = 15, allora ▲ = ?","7",["6","8","9"],"Da ★ + ★ = 16 otteniamo ★ = 8. Sostituendo in 8 + ▲ = 15 si ottiene ▲ = 7. | Regola di valutazione: assegnare il punteggio pieno scegliendo 7.","mc","Pensiero algebrico figurato",null]],"MATH-P2-04-MULT":[[1,"8 × 7 = ?","56",[],"Dalla tabellina dell'8: 8 × 7 = 56. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Padronanza delle tabelline",null],[1,"9 × 0 = ______; se 100 × □ = 0, allora □ = ______.","0; 0",[],"Qualsiasi numero moltiplicato per 0 fa 0; 100 moltiplicato per 0 fa 0. | Regola di valutazione: 1 punto per spazio; spesso gli alunni rispondono erroneamente 9 o 1.","fill","Moltiplicare qualsiasi numero per 0 dà 0",null],[1,"(a) 6 × □ = 48; (b) □ × 9 = 63","(a) 8; (b) 7",[],"(a) 6 × 8 = 48, quindi scrivi 8; (b) 7 × 9 = 63, quindi scrivi 7. | Regola di valutazione: 1 punto per spazio.","fill","Tabelline inverse",null],[1,"Quale delle seguenti espressioni dà lo stesso risultato di 7 × 4?","7 + 7 + 7 + 7",["7 + 4","4 + 4 + 4 + 4","7 + 7 + 7"],"7 × 4 significa sommare 7 quattro volte, cioè 7 + 7 + 7 + 7 = 28. | Regola di valutazione: assegnare il punteggio pieno scegliendo 7 + 7 + 7 + 7.","mc","Conversione tra addizione ripetuta e moltiplicazione",null],[1,"Completa lo spazio con il numero adatto: 9 × 4 = 4 × □, □ = ______.","9",[],"Per la proprietà commutativa della moltiplicazione, 9 × 4 = 4 × 9 = 36, quindi scrivi 9. | Regola di valutazione: rispondere 36 (scrivendo il prodotto invece del fattore) vale 0 punti.","fill","Proprietà commutativa della moltiplicazione",null],[1,"Osserva il disegno e completa gli spazi:\n(a) ______ gruppi da ______; (b) Moltiplicazione: ______ × ______ = ______ stelle.","(a) 5 gruppi da 6; (b) 6 × 5 = 30 stelle (anche 5 × 6 è accettato secondo il sistema HK)",[],"Ci sono 6 stelle su ciascun piatto e 5 piatti in totale, cioè 5 gruppi da 6: 6 × 5 = 30 stelle. | Regola di valutazione: tutti gli spazi devono essere corretti per ottenere il punteggio.","fill","Concetto di elementi per gruppo × numero di gruppi",{"kind":"equal_groups","groups":5,"perGroup":6,"item":"star"}],[2,"Completa gli spazi con due numeri adatti (non possono essere 0): 8 × ______ = 4 × ______","es. 1 e 2 (oppure 2 e 4, 3 e 6, 4 e 8, ecc., dove il secondo numero è il doppio del primo)",[],"Poiché 8 è il doppio di 4, quando il fattore a sinistra è k, il fattore a destra deve essere 2k (es. 8 × 3 = 4 × 6 = 24). | Regola di valutazione: assegnare i punti per qualsiasi coppia diversa da zero che renda uguali entrambi i membri.","fill","Equivalenza tramite raddoppio e dimezzamento",null],[1,"Ogni scatola di pastelli colorati contiene 50 pastelli. La biblioteca ha comprato 6 scatole. Ci sono ______ gruppi da 50, cioè ______ pastelli in totale.","6; 300",[],"6 scatole significano 6 gruppi da 50; 50 × 6 = 300 pastelli. | Regola di valutazione: 1 punto per spazio.","fill","Multipli di 50 e 100",null],[2,"Un libro di storie scientifiche ha 135 pagine. Un libro di storie poliziesche ha 48 pagine in più del libro di storie scientifiche. Quante pagine hanno i due libri in tutto?","318 pagine",[],"Trova prima il numero di pagine del libro poliziesco: 135 + 48 = 183 (pagine)\nTotale delle pagine dei due libri: 135 + 183 = 318 (pagine)\n(Oppure operazione in riga: 135 + 48 + 135 = 318)\nRisposta: I due libri hanno in tutto 318 pagine. | Regola di valutazione: molto spesso gli alunni dimenticano di aggiungere il primo libro (rispondendo solo 183 pagine), perdendo i punti dell'operazione in riga o ricevendo solo punti parziali per il procedimento.","word","Confronto in due passaggi e poi somma",null],[2,"Chun Hei e 5 compagni di classe comprano ciascuno un cartone di succo di frutta che costa $8. Devono pagare $______ in totale.","48",[],"Chun Hei più 5 compagni fanno 1 + 5 = 6 persone in totale; $8 × 6 = $48. | Regola di valutazione: rispondere 40 (dimenticando di contare Chun Hei stesso) vale 0 punti.","fill","Quantità nascosta: protagonista e N amici",null],[2,"Lok Yi si esercita su 6 brani al pianoforte ogni giorno. Su quanti brani si esercita in una settimana?","42 brani",[],"Ci sono 7 giorni in una settimana.\nNumero di brani su cui si esercita in una settimana: 6 × 7 = 42 (brani)\nRisposta: Si esercita su 42 brani in una settimana. | Regola di valutazione: operazione in riga 6 × 7 = 42 (brani), con frase di risposta completa e unità.","word","Quantità nascosta: una settimana",null],[2,"Una scatola di involtini dolci all'uovo contiene 8 involtini e costa $15. Papà ha comprato 4 scatole. Quanti involtini dolci all'uovo ha comprato in tutto?","32 involtini dolci all'uovo",[],"La domanda chiede 'quanti involtini dolci all'uovo', quindi il prezzo $15 è un dato superfluo.\nTotale di involtini comprati: 8 × 4 = 32 (involtini dolci all'uovo)\nRisposta: Ha comprato in tutto 32 involtini dolci all'uovo. | Regola di valutazione: calcolare erroneamente 15 × 4 vale 0 punti per l'intero problema.","word","Distrattore con dati superflui: prezzo contro quantità",null],[3,"Lungo un sentiero del parco c'è una fila di 9 lampioni, con 5 metri tra ogni due lampioni vicini. La distanza dal 1° lampione al 9° lampione è di ______ metri.","40",[],"Ci sono 9 - 1 = 8 intervalli tra 9 lampioni; 5 × 8 = 40 metri. | Regola di valutazione: l'errore più comune è calcolare 5 × 9 = 45 metri (0 punti).","fill","Problema degli intervalli / piantagione di alberi (N - 1)",null]],"MATH-P2-11-NOTES":[[2,"Tsz Long, che ha 8 anni, visita un acquario con suo Papà e sua Mamma. Un biglietto per adulti costa $295 e un biglietto per bambini costa $160. Quanto deve pagare in tutto la famiglia di Tsz Long per i biglietti?","$750",[],"'Che ha 8 anni' ci dice solo che Tsz Long ha bisogno di un biglietto per bambini; Papà e Mamma sono 2 adulti.\nImporto totale da pagare: 295 + 295 + 160 = 750 (dollari)\nRisposta: La famiglia di Tsz Long deve pagare in tutto $750 per i biglietti. | Regola di valutazione: errori comuni includono sommare un solo biglietto per adulti (295 + 160) o sommare erroneamente 8.","word","Quantità nascosta: membri della famiglia; dato superfluo: età",null],[3,"Un panino dolce all'ananas costa $6. Ora c'è una promozione 'Prendi 5 e ne hai 1 gratis'. Il fratello maggiore vuole comprare 6 panini dolci all'ananas. Deve pagare solo $______.","30",[],"Comprando 5 panini si riceve 1 panino gratis (6 panini in totale), quindi deve pagare solo per 5 panini: $6 × 5 = $30. | Regola di valutazione: rispondere 36 vale 0 punti.","fill","Logica della promozione Prendi N e hai 1 gratis",null],[1,"$24.60 equivale a ______ dollari e ______ monete da 10 centesimi.","24, 6",[],"Il numero prima del punto decimale è 24 dollari e la prima cifra dopo il punto decimale (.60 = 60 centesimi) equivale a 6 monete da 10 centesimi. | Regola di valutazione: scrivere 60 invece di 6 per le monete da 10 centesimi vale 0 punti.","fill","Convertire i cartellini dei prezzi decimali in dollari e unità da 10 centesimi",null],[1,"Un cartone di latte costa $20. Siu Ki paga usando solo monete da $5. Deve pagare con ______ monete da $5.","4",[],"5 × 4 = 20, quindi deve pagare con 4 monete da $5. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Contare le monete necessarie",null],[1,"Il latte fresco costa $14 al cartone e un panino costa $19 ciascuno. La mamma paga $50 per comprare un cartone di latte fresco e un panino. Quanto resto deve ricevere?","$17",[],"Resto che deve ricevere:\n50 - 14 - 19 = 17 (dollari)\nRisposta: Deve ricevere $17 di resto. | Regola di valutazione: deve indicare 'resto'; l'operazione in riga deve essere corretta per ottenere i punti.","word","Sottrazione ripetuta in due passaggi per il resto",null],[2,"Uno zaino costa $288, una borraccia costa $165 e un portapranzo costa $215. Tsz Hin ha $400. Quali due oggetti può comprare contemporaneamente?","Borraccia e portapranzo",[],"Controlla ogni coppia: zaino + borraccia = $453 (supera $400); zaino + portapranzo = $503 (supera $400); borraccia + portapranzo = $165 + $215 = $380 (≤ $400). | Regola di valutazione: entrambi gli oggetti devono essere corretti per ottenere il punteggio.","fill","Verifica di combinazione con budget",null]],"MATH-P2-08-METER":[[2,"Completa gli spazi usando unità semplici o composte: (a) 4 m 7 cm = ______ cm; (b) 325 cm = ______ m ______ cm.","(a) 407; (b) 3, 25",[],"1 m = 100 cm. (a) 400 + 7 = 407 cm; (b) 325 = 300 + 25 = 3 m 25 cm. | Regola di valutazione: in (a) gli alunni scrivono molto facilmente 47 cm (dimenticando lo zero segnaposto); tutte le parti di ogni sottodomanda devono essere corrette.","fill","Conversione di unità composte con uno zero segnaposto",null],[1,"Completa gli spazi con le unità di lunghezza adatte (cm / m): (a) La porta dell'aula è alta circa 210 ______; (b) Un campo da pallacanestro regolamentare è lungo circa 28 ______.","(a) cm; (b) m",[],"Una porta è alta circa 2 m, cioè circa 210 cm (210 m sarebbe decisamente troppo alta); un campo da pallacanestro è lungo circa 28 m. | Regola di valutazione: 1 punto per spazio; è necessario usare le unità metriche standard (centimetri / metri).","fill","Senso reale della lunghezza (centimetri vs metri)",null],[1,"Quale dei seguenti strumenti di misura è il più adatto per misurare la lunghezza della pista di corsa del cortile scolastico?","Odometro a rotella",["Righello in centimetri","Metro rigido da un metro","Metro a nastro"],"La pista di corsa di un cortile scolastico è lunga e ha delle curve, quindi l'odometro a rotella è lo strumento più adatto per misurarla. | Regola di valutazione: assegnare il punteggio pieno scegliendo Odometro a rotella.","mc","Scelta dello strumento di misura adatto",null],[2,"Osserva attentamente il disegno del righello:\n(a) Il pennarello è lungo ______ cm; (b) La graffetta è più corta del pennarello di ______ cm.","(a) 9; (b) 5",[],"Il pennarello parte da 2 cm anziché da 0 cm, quindi la sua lunghezza è 11 - 2 = 9 cm; la differenza è 9 - 4 = 5 cm. | Regola di valutazione: leggere direttamente la tacca finale 11 cm per (a) vale 0 punti.","fill","Misurare partendo da una tacca diversa da zero su un righello",{"kind":"ruler_measure","rulerMaxCm":15,"items":[{"name":"Pennarello","startCm":2,"endCm":11},{"name":"Graffetta","startCm":0,"endCm":4}]}],[1,"Un piede di Ming Hin è lungo circa 18 cm. Misura la lunghezza di una scarpiera usando i suoi piedi, ed è esattamente lunga 5 lunghezze di piede. La scarpiera è lunga circa ______ cm.","90",[],"18 × 5 = 90 (oppure 18 + 18 + 18 + 18 + 18 = 90) cm. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Stimare una lunghezza usando un'unità non convenzionale",null],[1,"Ordina i seguenti oggetti dal più spesso al più sottile in base al loro spessore reale (scrivi le lettere; tutte devono essere corrette per ottenere il punteggio):\nA. Scatola di fazzoletti  B. Tessera Octopus  C. Libro di matematica","A > C > B",[],"Una scatola di fazzoletti è la più spessa, seguita da un libro di matematica, e una tessera Octopus è la più sottile. | Regola di valutazione: tutte devono essere corrette per ottenere il punteggio.","fill","Ordinamento reale dello spessore; tutto o niente",null]],"MATH-P2-09-TIME3":[[1,"Scrivi l'ora indicata sul quadrante dell'orologio:\n______ : ______ (in ore e minuti)","4:48 (4 ore e 48 minuti)",[],"La lancetta delle ore ha superato il 4 ma non ha ancora raggiunto il 5, quindi l'ora è 4; la lancetta dei minuti è a 3 tacche piccole dopo il 9 (45 minuti), cioè 48 minuti. | Regola di valutazione: gli alunni leggono molto facilmente 5:48 per errore (0 punti per l'intero quesito).","fill","Leggere erroneamente l'ora successiva quando la lancetta dei minuti è vicina al 12",{"kind":"analog_clock","hour":4,"minute":48}],[1,"Sze Wing ha iniziato a fare colazione alle 7:16 a.m. e ha finito alle 7:49 a.m. Ha impiegato ______ minuti per fare colazione.","33",[],"49 - 16 = 33 minuti. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Intervallo di tempo entro la stessa ora",null],[1,"1 ora e 35 minuti equivalgono a ______ minuti in totale.","95",[],"1 ora = 60 minuti; 60 + 35 = 95 minuti. | Regola di valutazione: usare erroneamente la base 100 e scrivere 135 minuti vale 0 punti.","fill","Convertire le ore in minuti (base 60)",null]],"MATH-P2-10-AMPM":[[2,"Un concerto inizia alle `11:25 a.m.` e dura 1 ora e 45 minuti. Il concerto finisce alle ______ (includi a.m. o p.m.).","1:10 p.m.",[],"25 min + 45 min = 70 min = 1 ora e 10 minuti; 11:00 a.m. + 1 ora + 1 ora e 10 minuti = 1:10 p.m. | Regola di valutazione: tutte le parti devono essere corrette; dimenticare di cambiare a.m. in p.m. fa perdere punti o vale 0.","fill","Superamento del mezzogiorno (da a.m. a p.m.) e riporto in base 60",null],[1,"(a) Il 2024 è un anno bisestile. Ci sono ______ giorni in quest'anno, ______ giorni a febbraio, e il prossimo anno bisestile sarà il ______.\n(b) Il primo giorno della settimana è ______; le 12 di ______ segnano la fine di un giorno (inserisci 'mezzogiorno' o 'mezzanotte').","(a) 366, 29, 2028; (b) domenica, mezzanotte",[],"Un anno bisestile ha 366 giorni (29 giorni a febbraio) e ricorre ogni 4 anni (2024 + 4 = 2028); il primo giorno della settimana sul calendario è domenica; le 12 di mezzanotte segnano la fine di un giorno. | Regola di valutazione: 1 punto per spazio.","fill","Anno comune, anno bisestile e nozioni sul calendario",null],[2,"La scuola organizza una fiera del libro di 4 giorni che inizia il 14 maggio. L'ultimo giorno della fiera del libro è il ______.","17 maggio",[],"Contando in modo inclusivo: 14, 15, 16 e 17 maggio fanno 4 giorni (14 + 4 - 1 = 17). | Regola di valutazione: l'errore più comune degli alunni è rispondere 18 maggio (14 + 4), che vale 0 punti.","fill","Conteggio inclusivo dei giorni (aggiungi i giorni meno 1)",null],[3,"Il Museo della Scienza è chiuso per manutenzione dal 30 luglio al 2 agosto. Il Museo della Scienza resta chiuso per ______ giorni in totale.","4",[],"Luglio è un mese di 31 giorni, quindi i giorni di chiusura sono 30 luglio, 31 luglio, 1 agosto e 2 agosto, per un totale di 4 giorni. | Regola di valutazione: ricorda che luglio ha 31 giorni (considerarlo di 30 giorni fa mancare 1 giorno).","fill","Conteggio inclusivo dei giorni a cavallo tra due mesi",null],[2,"Osserva il calendario di maggio 2026 (il 1° maggio è venerdì e il mese ha 31 giorni):\n(a) Il secondo sabato di questo mese è il ______;\n(b) Ci sono ______ venerdì a maggio.","(a) 9 maggio; (b) 5",[],"Il 1° maggio è venerdì, quindi i sabati sono 2, 9, 16, 23 e 30 maggio (il secondo è il 9 maggio); i venerdì sono 1, 8, 15, 22 e 29 maggio, per un totale di 5 venerdì. | Regola di valutazione: ogni sottodomanda deve essere completamente corretta per ottenere il punteggio.","fill","Ragionamento sui giorni della settimana nel calendario; tutto o niente",{"kind":"calendar_month","year":2026,"month":5,"firstWeekday":5,"days":31}]],"MATH-P2-14-PERP":[[1,"Osserva attentamente le seguenti lettere: `H  O  P  T  S  B` (tutte devono essere corrette per ottenere il punteggio)\n(a) Lettere formate solo da linee rette: ______; (b) Lettere formate sia da linee rette sia da linee curve: ______.","(a) H, T; (b) P, B",[],"H e T sono formate solo da linee rette; O e S sono formate solo da linee curve; P e B contengono sia linee rette sia linee curve. | Regola di valutazione: omettere o aggiungere qualsiasi lettera in più in una sottodomanda vale 0 punti.","fill","Classificazione tutto o niente",null],[1,"Scrivi tutte le lettere qui sotto che contengono linee perpendicolari (tutte devono essere corrette per ottenere il punteggio): `A  E  L  N  H  S`","E, L, H",[],"E, L e H contengono tutte linee orizzontali e verticali che si incontrano formando angoli retti (linee perpendicolari); A e N hanno linee oblique che si incontrano e S è curva. | Regola di valutazione: tutte devono essere corrette per ottenere il punteggio.","fill","Individuazione di linee perpendicolari",null]],"MATH-P2-13-ANGLES":[[1,"Confronta le ampiezze dei tre angoli qui sotto e ordinali dal più grande al più piccolo (scrivi le lettere; tutte devono essere corrette per ottenere il punteggio):\n______ > ______ > ______","B > C > A",[],"L'ampiezza di un angolo dipende da quanto sono aperti i due lati, non dalla lunghezza dei lati. Angolo ottuso B (125°) > angolo retto C (90°) > angolo acuto A (55°). | Regola di valutazione: tutte devono essere corrette per ottenere il punteggio; l'angolo acuto è disegnato apposta con lati più lunghi per verificare la reale comprensione del concetto.","fill","L'ampiezza dell'angolo è indipendente dalla lunghezza dei lati; tutto o niente",{"kind":"angle_compare","angles":[{"label":"A","deg":55},{"label":"B","deg":125},{"label":"C","deg":90}]}],[1,"Osserva il quadrilatero nella figura:\nQuesta figura ha ______ angolo/i retto/i, ______ angolo/i acuto/i e ______ angolo/i ottuso/i.","2, 1, 1",[],"L'angolo in alto a sinistra e l'angolo in basso a sinistra sono angoli retti (2), l'angolo in alto a destra è un angolo ottuso (1) e l'angolo in basso a destra è un angolo acuto (1). | Regola di valutazione: 1 punto per spazio.","fill","Contare gli angoli interni per tipo in un poligono",{"kind":"polygon_angles","shape":"right_trapezium","rightAngles":2,"obtuse":1,"acute":1}],[2,"A quale delle seguenti ore esatte la lancetta delle ore e la lancetta dei minuti di un orologio formano un angolo acuto?","Le 2 in punto",["Le 3 in punto","Le 5 in punto","Le 6 in punto"],"Alle 2 in punto, le lancette distano 2 divisioni grandi (60°, angolo acuto); alle 3 in punto formano un angolo retto di 90°; alle 5 in punto formano un angolo ottuso di 150°; alle 6 in punto formano un angolo piatto di 180°. | Regola di valutazione: assegnare il punteggio pieno scegliendo Le 2 in punto.","mc","Angoli acuti, retti e ottusi formati dalle lancette dell'orologio",{"kind":"clock_angle_mc","clocks":["2:00","3:00","5:00","6:00"]}]],"MATH-P2-15-QUADS":[[1,"Una piramide pentagonale ha ______ facce in totale. La sua base è un ______ e tutte le sue facce laterali sono ______.","6, pentagono, triangoli",[],"Una piramide con base di n lati ha n + 1 facce (1 base poligonale di n lati + n facce laterali triangolari), quindi una piramide pentagonale ha 6 facce. | Regola di valutazione: 1 punto per spazio.","fill","Numero di facce e forma della base di una piramide",null],[1,"Un prisma esagonale ha ______ facce in totale. Entrambe le sue basi sono ______ e le sue facce laterali sono ______.","8, esagoni, rettangoli (o quadrilateri)",[],"Un prisma con base di n lati ha n + 2 facce (2 basi poligonali di n lati + n facce laterali rettangolari), quindi un prisma esagonale ha 8 facce. | Regola di valutazione: 1 punto per spazio.","fill","Numero di facce e proprietà delle basi/facce laterali di un prisma",null],[2,"Durante una lezione di arte e immagine, ci sono 1 cartoncino esagonale e 6 cartoncini triangolari. Unendoli insieme esattamente, quale solido 3D si forma? Una ______.","piramide esagonale",[],"1 esagono come base e 6 triangoli come facce laterali formano una piramide esagonale. | Regola di valutazione: bisogna scrivere chiaramente 'piramide esagonale' (scrivere solo 'piramide' non dà il punteggio pieno).","fill","Identificare un solido 3D dalle sue facce 2D",{"kind":"net_parts_3d","faces":["hexagon","triangle","triangle","triangle","triangle","triangle","triangle"]}],[1,"Quale dei seguenti solidi 3D ha 'solo una superficie curva e nessuna faccia piana', e può rotolare in qualsiasi direzione?","Sfera",["Cilindro","Cono","Prisma triangolare"],"Un cilindro ha 2 facce piane e 1 superficie curva; un cono ha 1 faccia piana e 1 superficie curva; solo una sfera ha soltanto una superficie curva. | Regola di valutazione: assegnare il punteggio pieno scegliendo Sfera.","mc","Superfici curve e proprietà di rotolamento dei solidi 3D",null],[1,"Osserva le figure e classificale (tutte devono essere corrette per ottenere il punteggio):\n(a) Quadrilateri: ______; (b) Pentagoni: ______; (c) Esagoni: ______.","(a) B, E; (b) C; (c) D",[],"Sia il quadrato sia il rettangolo hanno 4 lati dritti, quindi entrambi sono quadrilateri (secondo la definizione inclusiva). | Regola di valutazione: omettere il quadrato B in (a) vale 0 punti.","fill","Definizione inclusiva d'insieme: un quadrato è un quadrilatero",{"kind":"shape_classify","shapes":["circle","square","pentagon","hexagon","rectangle","triangle"]}]],"MATH-P2-16-COMPASS":[[1,"Sum Yu è in piedi rivolta verso ovest. La sua schiena è rivolta verso ______.","est",[],"Est è opposto a ovest, e sud è opposto a nord; quando è rivolta verso ovest, la sua schiena è rivolta verso est. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta.","fill","Punti cardinali opposti",null],[2,"Long Hin è rivolto verso est. Dopo aver girato di un angolo retto alla sua destra, sarà rivolto verso ______.","sud",[],"L'ordine in senso orario è nord → est → sud → ovest. Essendo rivolto verso est e girando a destra (in senso orario) di 90°, si ritroverà rivolto verso sud. | Regola di valutazione: assegnare il punteggio pieno per la risposta corretta; spesso gli alunni confondono girare a sinistra con girare a destra.","fill","Punto cardinale dopo un quarto di giro a sinistra/destra",null],[2,"Osserva la mappa del quartiere (il nord è in alto):\n[Prima riga: Biblioteca, Parco, Piscina | Riga centrale: Ufficio postale, Piazza Centrale, Scuola | Riga inferiore: Panificio, Stazione MTR, Supermercato]\n(a) La Scuola si trova a ______ di Piazza Centrale;\n(b) Piazza Centrale si trova a ______ della Stazione MTR;\n(c) Siu Ching parte dal Panificio, cammina per 1 quadretto verso est e poi per 2 quadretti verso nord. Arriva al ______.","(a) est; (b) nord; (c) Parco",[],"(a) Prendendo Piazza Centrale come riferimento, la Scuola è sulla destra, cioè a est; (b) Prendendo la Stazione MTR come riferimento, Piazza Centrale è sopra di essa, cioè a nord; (c) Dal Panificio, camminando verso est si raggiunge la Stazione MTR, poi camminando per 2 quadretti verso nord si supera Piazza Centrale e si arriva al Parco. | Regola di valutazione: 1 punto per sottodomanda; in (b), un errore comune è invertire il punto di riferimento e rispondere 'sud'.","fill","Trappola dell'inversione del punto di riferimento",{"kind":"grid_map_4dir","northArrow":"up","grid":[["Biblioteca","Parco","Piscina"],["Ufficio postale","Piazza Centrale","Scuola"],["Panificio","Stazione MTR","Supermercato"]]}]],"MATH-P2-17-PICTO":[[1,"Osserva attentamente il pittogramma 'Attività extrascolastiche preferite della classe 2B' (ogni simbolo rappresenta 1 alunno): Badminton 7, Disegno 9, Nuoto 6, Scacchi 4, Ciclismo 5.\n(a) L'attività più popolare è ______, con ______ alunni;\n(b) Gli alunni che preferiscono Disegno rispetto a Scacchi sono ______ in più;\n(c) In totale ci sono ______ alunni nella classe 2B.","(a) Disegno, 9; (b) 5; (c) 31",[],"(a) L'attività più popolare è Disegno (9 alunni); (b) 9 - 4 = 5 alunni; (c) 7 + 9 + 6 + 4 + 5 = 31 alunni. | Regola di valutazione: 1 punto per spazio.","fill","Sommare la frequenza totale senza dimenticare nessuna categoria",{"kind":"pictogram_1to1","title":"Attività extrascolastiche preferite della classe 2B","unitPerIcon":1,"items":[{"label":"Badminton","count":7},{"label":"Disegno","count":9},{"label":"Nuoto","count":6},{"label":"Scacchi","count":4},{"label":"Ciclismo","count":5}]}],[3,"Osserva il pittogramma del banco della frutta (ogni simbolo rappresenta 1 frutto: Mele 8, Arance 6, Pere 5, Mango 9). Se al pomeriggio vengono vendute altre 4 arance, quale tipo di frutta ha il totale di vendite più alto per l'intera giornata? Quanti frutti di questo tipo sono stati venduti in totale?","Arance, 10",[],"Inizialmente erano state vendute 6 arance; aggiungendone altre 4 al pomeriggio si arriva a 10 arance, superando il mango (9) e diventando il totale più alto. | Regola di valutazione: entrambe le parti devono essere corrette per ottenere il punteggio.","fill","Pittogramma combinato con ragionamento condizionale",{"kind":"pictogram_1to1","title":"Frutta venduta al banco della frutta la mattina","unitPerIcon":1,"items":[{"label":"Mele","count":8},{"label":"Arance","count":6},{"label":"Pere","count":5},{"label":"Mango","count":9}]}]]};
+  Object.keys(ADDON).forEach(function (tid) {
+    B["P2"][tid] = B["P2"][tid] || [];
+    ADDON[tid].forEach(function (row) {
+      B["P2"][tid].push(function () {
+        var svgHtml = (row[7] && H.SVG_EXAM) ? H.SVG_EXAM.render(row[7], "it") : '';
+        return H.mkQ(row[0], row[1], row[2], row[3], row[4], { mode: row[5], trap: row[6], svg: svgHtml });
+      });
+    });
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
+/* __LM_HK_EXAM_ADDON_END__ */
