@@ -1,0 +1,12 @@
+LearnMore Commercial-Safe Hong Kong Stroke Vector Pack (v2, 4,760 characters)
+=============================================================================
+All vector stroke polygons in this directory are derived exclusively from
+commercial-safe open-source libraries, reordered strictly to factual Hong Kong
+Education Bureau (EDB) Lexical List stroke-order rules (no EDB artwork copied):
+
+1. AnimCJK (svgsZhHant) — Arphic Public License / LGPL
+   https://github.com/parsimonhi/animcjk
+2. MakeMeAHanzi — Arphic Public License
+   https://github.com/skishore/makemeahanzi
+3. Free Hong Kong Kai (自由香港楷書 v1.02) — CC-BY 4.0
+   https://freehkfonts.opensource.hk/
