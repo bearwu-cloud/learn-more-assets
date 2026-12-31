@@ -1,0 +1,12 @@
+{
+  "version": 3,
+  "buckets": 128,
+  "totalChars": 4762,
+  "freeHkKaiChars": 4760,
+  "v2FallbackChars": 2,
+  "emptyStrokeFallbacks": 1,
+  "totalBytes": 20777906,
+  "maxBucketBytes": 221238,
+  "generatedAt": "2026-12-31T02:43:06.759Z",
+  "optimized": "dp_eps_2.0_compact"
+}
