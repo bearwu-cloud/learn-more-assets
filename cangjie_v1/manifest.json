@@ -3,9 +3,9 @@
   "buckets": 32,
   "totalChars": 4762,
   "curatedCount": 24,
-  "idsGuidedCount": 4603,
-  "piercingChars": 157,
-  "totalBytes": 743262,
-  "maxBucketBytes": 26586,
-  "generatedAt": "2026-12-31T03:55:18.640Z"
+  "idsGuidedCount": 4604,
+  "piercingChars": 244,
+  "totalBytes": 743187,
+  "maxBucketBytes": 26564,
+  "generatedAt": "2026-12-31T04:29:19.195Z"
 }
